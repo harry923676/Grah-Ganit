@@ -20,6 +20,18 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Install Dependencies & Build Web App
+        env:
+          VITE_GOOGLE_MAPS_API_KEY: ${{ secrets.VITE_GOOGLE_MAPS_API_KEY }}
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL || 'https://ais-pre-edm3wpsgdxc5bj43k57xml-16208643546.asia-southeast1.run.app' }}
+          VITE_WEB_APP_URL: ${{ vars.VITE_WEB_APP_URL || 'https://ais-pre-edm3wpsgdxc5bj43k57xml-16208643546.asia-southeast1.run.app' }}
+        run: |
+          if [ -f package-lock.json ]; then npm ci --legacy-peer-deps; else npm install --legacy-peer-deps --no-audit --no-fund; fi
+          npm run build
+
+      - name: Sync Capacitor Android Project
+        run: npx cap sync android
+
       - name: Set up Java 21 (Temurin)
         uses: actions/setup-java@v4
         with:
@@ -28,18 +40,6 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
-
-      - name: Install Dependencies & Build Web App
-        env:
-          VITE_GOOGLE_MAPS_API_KEY: ${{ secrets.VITE_GOOGLE_MAPS_API_KEY }}
-          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL || 'https://ais-pre-edm3wpsgdxc5bj43k57xml-16208643546.asia-southeast1.run.app' }}
-          VITE_WEB_APP_URL: ${{ vars.VITE_WEB_APP_URL || 'https://ais-pre-edm3wpsgdxc5bj43k57xml-16208643546.asia-southeast1.run.app' }}
-        run: |
-          if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
-          npm run build
-
-      - name: Sync Capacitor Android Project
-        run: npx cap sync android
 
       - name: Make Gradle Wrapper Executable
         working-directory: android

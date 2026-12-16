@@ -479,9 +479,9 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
               value={panDate}
               onChange={setPanDate}
               language={language}
-              className="w-40 shrink-0"
+              className="w-full sm:w-40 shrink-0"
             />
-            <div className="min-w-[260px] sm:min-w-[340px] flex-1">
+            <div className="w-full sm:w-auto sm:min-w-[300px] flex-1 min-w-0">
               <LiveLocationInput
                 compact
                 value={panLocation.placeName}
@@ -651,7 +651,7 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <div className="relative flex-1 min-w-[240px]">
+          <div className="relative w-full sm:w-auto flex-1 min-w-0 sm:min-w-[240px]">
             <Search className="w-4 h-4 absolute left-3 top-2.5 text-[#8A8073]" />
             <input
               type="text"

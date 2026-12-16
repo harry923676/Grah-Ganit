@@ -162,13 +162,13 @@ export const BirthProfileDrawer: React.FC<BirthProfileDrawerProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-[1px] no-print">
-      <div className="w-full max-w-xl h-full bg-[#FBF9F5] dark:bg-[#141210] border-l border-[#E2DACB] dark:border-[#2D2924] flex flex-col overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E2DACB] dark:border-[#2D2924]">
-          <div>
-            <h2 className="font-serif text-2xl font-semibold text-[#1C1917] dark:text-[#F2EDE4]">
+      <div className="w-full max-w-xl h-full pt-safe pb-safe bg-[#FBF9F5] dark:bg-[#141210] border-l border-[#E2DACB] dark:border-[#2D2924] flex flex-col overflow-hidden">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-[#E2DACB] dark:border-[#2D2924]">
+          <div className="min-w-0 pr-2">
+            <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#1C1917] dark:text-[#F2EDE4] truncate">
               {isHi ? 'जन्म विवरण एवं क्लाउड कुंडली' : 'Birth Details & Cloud Library'}
             </h2>
-            <p className="text-xs text-[#6B6257] dark:text-[#A39A8E] mt-0.5">
+            <p className="text-xs text-[#6B6257] dark:text-[#A39A8E] mt-0.5 truncate">
               {userEmail
                 ? isHi
                   ? `${userEmail} से साइन इन · लाइव क्लाउड सिंक`
@@ -182,14 +182,14 @@ export const BirthProfileDrawer: React.FC<BirthProfileDrawerProps> = ({
             type="button"
             onClick={onClose}
             aria-label={isHi ? 'बंद करें' : 'Close drawer'}
-            className="p-2 text-[#6B6257] hover:text-[#1C1917] dark:text-[#A39A8E] dark:hover:text-[#F2EDE4] rounded-md"
+            className="min-h-[40px] min-w-[40px] flex items-center justify-center p-2 text-[#6B6257] hover:text-[#1C1917] dark:text-[#A39A8E] dark:hover:text-[#F2EDE4] rounded-md shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Segmented Tab Bar */}
-        <div className="px-6 pt-4 pb-2 flex items-center justify-between gap-3">
+        <div className="px-4 sm:px-6 pt-3 sm:pt-4 pb-2 flex items-center justify-between gap-3 overflow-x-auto">
           <div className="inline-flex p-1 rounded-md bg-[#EFE9DC] dark:bg-[#1E1B17]">
             <button
               type="button"
@@ -530,7 +530,7 @@ export const BirthProfileDrawer: React.FC<BirthProfileDrawerProps> = ({
           ) : (
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="relative flex-1 min-w-[200px]">
+                <div className="relative w-full sm:w-auto flex-1 min-w-0 sm:min-w-[200px]">
                   <Search className="w-4 h-4 absolute left-3 top-2.5 text-[#8A8073]" />
                   <input
                     type="text"

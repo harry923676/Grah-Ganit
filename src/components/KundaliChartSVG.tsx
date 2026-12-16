@@ -104,6 +104,7 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
   forceLight = false,
 }) => {
   const isHi = language === 'hi';
+  const maxWidthClass = size <= 260 ? 'max-w-[260px]' : 'max-w-[340px]';
   const planetsByHouse = (house: number) =>
     planets.filter((p) => {
       const h = useHouseOverride && p.house ? p.house : ((p.rashiIndex - ascendantSign + 12) % 12) + 1;
@@ -152,13 +153,13 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
   };
 
   return (
-    <div className="flex flex-col items-center">
-      <div className="w-full flex items-baseline justify-between mb-2 px-1">
-        <h3 className={`font-serif text-lg font-semibold ${forceLight ? 'text-[#1C1917]' : 'text-[#1C1917] dark:text-[#F2EDE4]'}`}>
+    <div className="flex flex-col items-center w-full">
+      <div className={`w-full ${maxWidthClass} mx-auto flex items-baseline justify-between gap-2 mb-2 px-0.5`}>
+        <h3 className={`font-serif text-lg font-semibold truncate ${forceLight ? 'text-[#1C1917]' : 'text-[#1C1917] dark:text-[#F2EDE4]'}`}>
           {title}
         </h3>
         {subtitle && (
-          <span className={`text-xs font-mono tabular-nums ${forceLight ? 'text-[#6B6257]' : 'text-[#6B6257] dark:text-[#A39A8E]'}`}>
+          <span className={`text-xs font-mono tabular-nums whitespace-nowrap shrink-0 ${forceLight ? 'text-[#6B6257]' : 'text-[#6B6257] dark:text-[#A39A8E]'}`}>
             {subtitle}
           </span>
         )}
@@ -166,9 +167,7 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
 
       <svg
         viewBox="0 0 300 300"
-        width={size}
-        height={size}
-        className={`w-full max-w-[340px] h-auto rounded-sm border ${
+        className={`w-full ${maxWidthClass} aspect-square h-auto rounded-sm border ${
           forceLight
             ? 'border-[#D8CEBC] bg-[#FBF9F5]'
             : 'border-[#D8CEBC] dark:border-[#342E27] bg-[#FBF9F5] dark:bg-[#171512]'

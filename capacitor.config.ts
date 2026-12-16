@@ -12,6 +12,10 @@ const config: CapacitorConfig = {
     allowMixedContent: false,
   },
   plugins: {
+    SystemBars: {
+      insetsHandling: 'disable',
+      style: 'LIGHT',
+    },
     StatusBar: {
       overlaysWebView: false,
       style: 'LIGHT',

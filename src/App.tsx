@@ -501,9 +501,9 @@ function GrahaGanitaWorkspace() {
   ];
 
   const appShell = (
-    <div className="min-h-screen flex flex-col bg-[#FBF9F5] text-[#1C1917] dark:bg-[#11100E] dark:text-[#F2EDE4]">
+    <div className="min-h-dvh w-full max-w-full flex flex-col overflow-x-clip bg-[#FBF9F5] text-[#1C1917] dark:bg-[#11100E] dark:text-[#F2EDE4]">
       {mapsQuotaExceeded && (
-        <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm no-print">
+        <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-3.5 sm:px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm no-print">
           <span>
             Google Maps Platform quota reached. If you are the app owner, visit{' '}
             <a
@@ -519,7 +519,7 @@ function GrahaGanitaWorkspace() {
         </div>
       )}
       {/* Top Bar: Strict 3-Zone Contract */}
-      <header className="sticky top-0 z-30 min-h-14 pt-safe px-4 lg:px-8 border-b border-[#E2DACB] dark:border-[#2D2924] bg-[#FBF9F5]/95 dark:bg-[#11100E]/95 backdrop-blur-sm flex items-center justify-between gap-3 md:gap-8 no-print">
+      <header className="sticky top-0 z-30 min-h-[52px] pt-safe pl-safe pr-safe px-3.5 sm:px-6 lg:px-8 py-1.5 border-b border-[#E2DACB] dark:border-[#2D2924] bg-[#FBF9F5]/95 dark:bg-[#11100E]/95 backdrop-blur-sm flex items-center justify-between gap-2 sm:gap-4 md:gap-8 no-print">
         {/* Zone 1: Single-line Brand Wordmark */}
         <button
           type="button"
@@ -527,7 +527,7 @@ function GrahaGanitaWorkspace() {
             setTopSection('kundali');
             setKundaliModule('basic');
           }}
-          className="font-serif text-xl sm:text-2xl font-bold tracking-tight text-[#1C1917] dark:text-[#F2EDE4] whitespace-nowrap shrink-0 min-h-[44px] flex items-center"
+          className="font-serif text-lg sm:text-2xl font-bold tracking-tight text-[#1C1917] dark:text-[#F2EDE4] whitespace-nowrap truncate min-h-[40px] flex items-center"
         >
           {t.brand}
         </button>
@@ -557,7 +557,7 @@ function GrahaGanitaWorkspace() {
         </nav>
 
         {/* Zone 3: Install Prompt, Google Account & Primary Action */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <PWAInstallButton language={language} />
           <GoogleAuthControl
             user={user}
@@ -584,7 +584,7 @@ function GrahaGanitaWorkspace() {
               setDrawerTab('form');
               setDrawerOpen(true);
             }}
-            className="min-h-[44px] sm:min-h-0 px-3.5 py-1.5 text-xs font-semibold rounded-md bg-[#9A3412] hover:bg-[#7C2D12] dark:bg-[#D97706] dark:hover:bg-[#B45309] text-white transition-colors whitespace-nowrap shrink-0"
+            className="min-h-[40px] sm:min-h-0 px-3 sm:px-3.5 py-1.5 text-xs font-semibold rounded-md bg-[#9A3412] hover:bg-[#7C2D12] dark:bg-[#D97706] dark:hover:bg-[#B45309] text-white transition-colors whitespace-nowrap shrink-0"
           >
             {t.newChart}
           </button>
@@ -592,19 +592,19 @@ function GrahaGanitaWorkspace() {
       </header>
 
       {/* Workspace Utility Strip (Secondary Calculation & Display Controls) */}
-      <div className="px-4 lg:px-8 py-2 border-b border-[#E2DACB] dark:border-[#2D2924] bg-[#F3EFE6]/60 dark:bg-[#161411] flex flex-wrap items-center justify-between gap-2.5 text-xs no-print">
-        <div className="flex items-center gap-2.5 min-w-0">
+      <div className="px-3.5 sm:px-6 lg:px-8 pl-safe pr-safe py-2 border-b border-[#E2DACB] dark:border-[#2D2924] bg-[#F3EFE6]/60 dark:bg-[#161411] flex flex-col md:flex-row md:flex-wrap md:items-center md:justify-between gap-2 text-xs no-print">
+        <div className="flex items-center gap-2 min-w-0 w-full md:w-auto">
           {topSection === 'kundali' && (
             <button
               type="button"
               onClick={() => setMobileNavOpen(!mobileNavOpen)}
               aria-label="Toggle module navigation"
-              className="lg:hidden min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 flex items-center justify-center p-2 rounded border border-[#D8CEBC] dark:border-[#342E27]"
+              className="lg:hidden min-h-[38px] min-w-[38px] shrink-0 flex items-center justify-center p-1.5 rounded border border-[#D8CEBC] dark:border-[#342E27] bg-[#FBF9F5] dark:bg-[#1C1916]"
             >
               {mobileNavOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
           )}
-          <div className="flex md:hidden items-center gap-2 overflow-x-auto">
+          <div className="flex md:hidden items-center gap-1.5 overflow-x-auto min-w-0 flex-1 py-0.5">
             {([
               ['kundali', t.navKundali],
               ['matchmaking', t.navMatch],
@@ -616,8 +616,10 @@ function GrahaGanitaWorkspace() {
                 key={k}
                 type="button"
                 onClick={() => setTopSection(k)}
-                className={`px-2 py-1 rounded whitespace-nowrap ${
-                  topSection === k ? 'bg-[#9A3412] text-white' : 'text-[#575047] dark:text-[#B8AFA3]'
+                className={`px-2.5 py-1.5 rounded whitespace-nowrap shrink-0 transition-colors ${
+                  topSection === k
+                    ? 'bg-[#9A3412] dark:bg-[#D97706] text-white font-medium'
+                    : 'text-[#575047] dark:text-[#B8AFA3] hover:bg-[#EFE9DC] dark:hover:bg-[#221E1A]'
                 }`}
               >
                 {label}
@@ -673,61 +675,86 @@ function GrahaGanitaWorkspace() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <select
-            aria-label="Chart layout style"
-            value={settings.chartStyle}
-            onChange={(e) => {
-              const next = { ...settings, chartStyle: e.target.value as ChartStyle };
-              setSettings(next);
-              persistPreferencePatch(next, language, theme);
-            }}
-            className="px-2 py-1 rounded border border-[#D8CEBC] dark:border-[#342E27] bg-[#FBF9F5] dark:bg-[#1C1916]"
-          >
-            <option value="north">{t.northIndian}</option>
-            <option value="south">{t.southIndian}</option>
-            <option value="east">{t.eastIndian}</option>
-          </select>
+        <div className="flex flex-wrap items-center justify-between md:justify-end gap-2 w-full md:w-auto">
+          <div className="flex md:hidden items-center gap-1.5 min-w-0 flex-1 text-[#575047] dark:text-[#B8AFA3]">
+            <span className="font-medium text-[#1C1917] dark:text-[#F2EDE4] truncate">{birthInput.name}</span>
+            <span aria-hidden="true">·</span>
+            <button
+              type="button"
+              disabled={quickSaveStatus === 'saving'}
+              onClick={() => { void handleQuickSaveActiveChart(); }}
+              className="inline-flex items-center gap-1 text-[#9A3412] dark:text-[#F59E0B] font-medium whitespace-nowrap shrink-0 disabled:opacity-60"
+            >
+              {quickSaveStatus === 'saved' ? (
+                <BookmarkCheck className="w-3.5 h-3.5" />
+              ) : (
+                <BookmarkPlus className="w-3.5 h-3.5" />
+              )}
+              <span>
+                {quickSaveStatus === 'saved'
+                  ? (language === 'hi' ? 'सहेजा गया' : 'Saved')
+                  : quickSaveStatus === 'saving'
+                    ? '...'
+                    : (language === 'hi' ? 'सहेजें' : 'Save')}
+              </span>
+            </button>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <select
+              aria-label="Chart layout style"
+              value={settings.chartStyle}
+              onChange={(e) => {
+                const next = { ...settings, chartStyle: e.target.value as ChartStyle };
+                setSettings(next);
+                persistPreferencePatch(next, language, theme);
+              }}
+              className="min-h-[34px] px-2 py-1 rounded border border-[#D8CEBC] dark:border-[#342E27] bg-[#FBF9F5] dark:bg-[#1C1916]"
+            >
+              <option value="north">{t.northIndian}</option>
+              <option value="south">{t.southIndian}</option>
+              <option value="east">{t.eastIndian}</option>
+            </select>
 
-          <select
-            aria-label="Ayanamsa system"
-            value={settings.ayanamsa}
-            onChange={(e) => {
-              const next = { ...settings, ayanamsa: e.target.value as AyanamsaId };
-              setSettings(next);
-              persistPreferencePatch(next, language, theme);
-            }}
-            className="px-2 py-1 rounded border border-[#D8CEBC] dark:border-[#342E27] bg-[#FBF9F5] dark:bg-[#1C1916]"
-          >
-            {AYANAMSA_OPTIONS.map((a) => (
-              <option key={a.id} value={a.id}>{trAyanamsaName(a.label, language)}</option>
-            ))}
-          </select>
+            <select
+              aria-label="Ayanamsa system"
+              value={settings.ayanamsa}
+              onChange={(e) => {
+                const next = { ...settings, ayanamsa: e.target.value as AyanamsaId };
+                setSettings(next);
+                persistPreferencePatch(next, language, theme);
+              }}
+              className="min-h-[34px] max-w-[140px] sm:max-w-none px-2 py-1 rounded border border-[#D8CEBC] dark:border-[#342E27] bg-[#FBF9F5] dark:bg-[#1C1916] truncate"
+            >
+              {AYANAMSA_OPTIONS.map((a) => (
+                <option key={a.id} value={a.id}>{trAyanamsaName(a.label, language)}</option>
+              ))}
+            </select>
 
-          <button
-            type="button"
-            onClick={() => {
-              const nextLang: LanguageCode = language === 'en' ? 'hi' : 'en';
-              setLanguage(nextLang);
-              persistPreferencePatch(settings, nextLang, theme);
-            }}
-            className="px-2.5 py-1 rounded border border-[#D8CEBC] dark:border-[#342E27] bg-[#FBF9F5] dark:bg-[#1C1916] font-medium whitespace-nowrap"
-          >
-            {language === 'en' ? 'हिन्दी' : 'English'}
-          </button>
+            <button
+              type="button"
+              onClick={() => {
+                const nextLang: LanguageCode = language === 'en' ? 'hi' : 'en';
+                setLanguage(nextLang);
+                persistPreferencePatch(settings, nextLang, theme);
+              }}
+              className="min-h-[34px] px-2.5 py-1 rounded border border-[#D8CEBC] dark:border-[#342E27] bg-[#FBF9F5] dark:bg-[#1C1916] font-medium whitespace-nowrap"
+            >
+              {language === 'en' ? 'हिन्दी' : 'English'}
+            </button>
 
-          <button
-            type="button"
-            aria-label="Toggle light and dark theme"
-            onClick={() => {
-              const nextTheme = theme === 'light' ? 'dark' : 'light';
-              setTheme(nextTheme);
-              persistPreferencePatch(settings, language, nextTheme);
-            }}
-            className="p-1.5 rounded border border-[#D8CEBC] dark:border-[#342E27] bg-[#FBF9F5] dark:bg-[#1C1916]"
-          >
-            {theme === 'light' ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
-          </button>
+            <button
+              type="button"
+              aria-label="Toggle light and dark theme"
+              onClick={() => {
+                const nextTheme = theme === 'light' ? 'dark' : 'light';
+                setTheme(nextTheme);
+                persistPreferencePatch(settings, language, nextTheme);
+              }}
+              className="min-h-[34px] min-w-[34px] flex items-center justify-center p-1.5 rounded border border-[#D8CEBC] dark:border-[#342E27] bg-[#FBF9F5] dark:bg-[#1C1916]"
+            >
+              {theme === 'light' ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -760,43 +787,67 @@ function GrahaGanitaWorkspace() {
       {/* Main Content Shell */}
       <div className="flex-1 flex max-w-[1440px] w-full mx-auto">
         {topSection === 'kundali' && (
-          <aside
-            className={`${
-              mobileNavOpen ? 'block fixed inset-y-14 left-0 z-40 w-64 shadow-lg' : 'hidden'
-            } lg:block lg:static w-60 shrink-0 border-r border-[#E2DACB] dark:border-[#2D2924] bg-[#FBF9F5] dark:bg-[#11100E] px-4 py-6 overflow-y-auto no-print`}
-          >
-            <div className="space-y-6">
-              {SIDEBAR_GROUPS.map((group) => (
-                <div key={group.heading}>
-                  <div className="px-2.5 text-[11px] font-semibold tracking-wide text-[#7C7163] dark:text-[#8F867A] mb-1.5">
-                    {group.heading}
-                  </div>
-                  <div className="space-y-0.5">
-                    {group.items.map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => {
-                          setKundaliModule(item.id);
-                          setMobileNavOpen(false);
-                        }}
-                        className={`w-full text-left px-2.5 py-2 text-xs rounded-md transition-colors whitespace-nowrap truncate ${
-                          kundaliModule === item.id
-                            ? 'bg-[#EFE9DC] dark:bg-[#221E1A] text-[#9A3412] dark:text-[#F59E0B] font-semibold'
-                            : 'text-[#575047] dark:text-[#B8AFA3] hover:bg-[#F3EFE6] dark:hover:bg-[#191613] hover:text-[#1C1917] dark:hover:text-[#F2EDE4]'
-                        }`}
-                      >
-                        {item.label}
-                      </button>
-                    ))}
-                  </div>
+          <>
+            {mobileNavOpen && (
+              <div
+                className="fixed inset-0 z-40 bg-black/45 backdrop-blur-[1px] lg:hidden no-print"
+                onClick={() => setMobileNavOpen(false)}
+                aria-hidden="true"
+              />
+            )}
+            <aside
+              className={`${
+                mobileNavOpen
+                  ? 'fixed inset-y-0 left-0 z-50 w-72 max-w-[82vw] pt-safe pb-safe shadow-2xl block'
+                  : 'hidden'
+              } lg:block lg:static lg:w-60 shrink-0 border-r border-[#E2DACB] dark:border-[#2D2924] bg-[#FBF9F5] dark:bg-[#11100E] px-4 py-6 overflow-y-auto no-print`}
+            >
+              {mobileNavOpen && (
+                <div className="flex items-center justify-between pb-4 mb-4 border-b border-[#E2DACB] dark:border-[#2D2924] lg:hidden">
+                  <span className="font-serif text-lg font-bold">{t.brand}</span>
+                  <button
+                    type="button"
+                    onClick={() => setMobileNavOpen(false)}
+                    aria-label="Close navigation menu"
+                    className="p-2 rounded-md border border-[#D8CEBC] dark:border-[#342E27]"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
                 </div>
-              ))}
-            </div>
-          </aside>
+              )}
+              <div className="space-y-6">
+                {SIDEBAR_GROUPS.map((group) => (
+                  <div key={group.heading}>
+                    <div className="px-2.5 text-[11px] font-semibold tracking-wide text-[#7C7163] dark:text-[#8F867A] mb-1.5">
+                      {group.heading}
+                    </div>
+                    <div className="space-y-0.5">
+                      {group.items.map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => {
+                            setKundaliModule(item.id);
+                            setMobileNavOpen(false);
+                          }}
+                          className={`w-full text-left px-2.5 py-2.5 lg:py-2 text-xs rounded-md transition-colors whitespace-nowrap truncate ${
+                            kundaliModule === item.id
+                              ? 'bg-[#EFE9DC] dark:bg-[#221E1A] text-[#9A3412] dark:text-[#F59E0B] font-semibold'
+                              : 'text-[#575047] dark:text-[#B8AFA3] hover:bg-[#F3EFE6] dark:hover:bg-[#191613] hover:text-[#1C1917] dark:hover:text-[#F2EDE4]'
+                          }`}
+                        >
+                          {item.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </aside>
+          </>
         )}
 
-        <main className="flex-1 min-w-0 px-4 sm:px-6 lg:px-10 py-8">
+        <main className="flex-1 min-w-0 w-full px-3.5 sm:px-6 lg:px-10 py-5 sm:py-8 overflow-x-clip">
           {topSection === 'kundali' ? (
             <>
               {(['basic', 'planets', 'divisionals', 'strengths', 'yogas'] as const).includes(kundaliModule as 'basic') && (
@@ -848,7 +899,7 @@ function GrahaGanitaWorkspace() {
       </div>
 
       {/* Quiet Editorial Footer */}
-      <footer className="border-t border-[#E2DACB] dark:border-[#2D2924] px-6 py-4 pb-safe text-xs text-[#6B6257] dark:text-[#A39A8E] flex flex-wrap items-center justify-between gap-2 no-print">
+      <footer className="border-t border-[#E2DACB] dark:border-[#2D2924] px-3.5 sm:px-6 py-4 pb-safe pl-safe pr-safe text-xs text-[#6B6257] dark:text-[#A39A8E] flex flex-wrap items-center justify-between gap-2 no-print">
         <span>
           {language === 'hi'
             ? 'ग्रहगणित · VSOP87 / IAU2000B खगोलीय एवं शास्त्रीय वैदिक ज्योतिष प्रणाली'

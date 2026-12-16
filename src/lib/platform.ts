@@ -233,11 +233,10 @@ export async function syncSystemThemeChrome(theme: 'light' | 'dark'): Promise<vo
   }
   if (!isNativePlatform()) return;
   try {
-    await StatusBar.setOverlaysWebView({ overlay: false });
-    await StatusBar.setBackgroundColor({ color: bg });
     await StatusBar.setStyle({ style: theme === 'dark' ? Style.Dark : Style.Light });
+    await StatusBar.setBackgroundColor({ color: bg });
   } catch {
-    // Ignore on platforms where StatusBar plugin calls are unsupported
+    // Ignore on platforms/API levels where backgroundColor is ignored
   }
 }
 

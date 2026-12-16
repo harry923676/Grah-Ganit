@@ -81,14 +81,15 @@ export const GoogleAuthControl: React.FC<GoogleAuthControlProps> = ({
         type="button"
         onClick={onSignIn}
         disabled={signingIn}
-        className="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium rounded-md border border-[#D8CEBC] dark:border-[#3A342C] bg-white dark:bg-[#1B1815] text-[#1C1917] dark:text-[#F2EDE4] hover:bg-[#F3EFE6] dark:hover:bg-[#24201B] transition-colors whitespace-nowrap shrink-0 disabled:opacity-60"
+        className="inline-flex items-center gap-1.5 sm:gap-2 min-h-[40px] sm:min-h-0 px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-md border border-[#D8CEBC] dark:border-[#3A342C] bg-white dark:bg-[#1B1815] text-[#1C1917] dark:text-[#F2EDE4] hover:bg-[#F3EFE6] dark:hover:bg-[#24201B] transition-colors whitespace-nowrap shrink-0 disabled:opacity-60"
       >
         {signingIn ? (
           <Loader2 className="w-3.5 h-3.5 animate-spin text-[#9A3412] dark:text-[#F59E0B]" />
         ) : (
           <GoogleLogoSVG className="w-3.5 h-3.5 shrink-0" />
         )}
-        <span>{language === 'hi' ? 'गूगल साइन इन' : 'Sign in with Google'}</span>
+        <span className="sm:hidden">{language === 'hi' ? 'साइन इन' : 'Sign in'}</span>
+        <span className="hidden sm:inline">{language === 'hi' ? 'गूगल साइन इन' : 'Sign in with Google'}</span>
       </button>
     );
   }

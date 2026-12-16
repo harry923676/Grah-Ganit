@@ -153,52 +153,61 @@ export async function verifyHostedAuthBridge(candidateUrl?: string): Promise<Aut
     return { ok: false, url: baseUrl, reason: 'dev_url' };
   }
 
-  // Probe /api/health first (CORS-enabled on Express & Vercel)
+  let saw404 = false;
+
+  // 1. Probe /manifest.webmanifest first (static asset with CORS enabled on Vercel & GitHub Pages, independent of API cold starts)
+  try {
+    const manifestRes = await fetchWithTimeout(`${baseUrl}/manifest.webmanifest`);
+    if (manifestRes.redirected && manifestRes.url.includes('__cookie_check')) {
+      return { ok: false, url: baseUrl, reason: 'dev_url', status: manifestRes.status };
+    }
+    if (manifestRes.ok) {
+      const contentType = (manifestRes.headers.get('content-type') || '').toLowerCase();
+      if (contentType.includes('json') || contentType.includes('manifest')) {
+        return { ok: true, url: baseUrl, status: manifestRes.status };
+      }
+      // Some hosts serve manifest.webmanifest as text/plain; verify JSON payload isn't HTML fallback
+      const rawText = await manifestRes.text();
+      try {
+        const parsed = JSON.parse(rawText) as { name?: string };
+        if (parsed && typeof parsed.name === 'string') {
+          return { ok: true, url: baseUrl, status: manifestRes.status };
+        }
+      } catch {
+        // Not valid JSON manifest
+      }
+    } else if (manifestRes.status === 404) {
+      saw404 = true;
+    }
+  } catch {
+    // Fall through to /api/health probe
+  }
+
+  // 2. Fallback probe: /api/health (CORS-enabled Express / Vercel endpoint)
   try {
     const healthRes = await fetchWithTimeout(`${baseUrl}/api/health`);
     if (healthRes.redirected && healthRes.url.includes('__cookie_check')) {
       return { ok: false, url: baseUrl, reason: 'dev_url', status: healthRes.status };
     }
     if (healthRes.ok) {
-      const contentType = healthRes.headers.get('content-type') || '';
+      const contentType = (healthRes.headers.get('content-type') || '').toLowerCase();
       if (contentType.includes('application/json')) {
         return { ok: true, url: baseUrl, status: healthRes.status };
       }
     }
     if (healthRes.status === 404) {
-      // Static-only deployments (e.g. GitHub Pages) won't have /api/health; verify /manifest.webmanifest
-      try {
-        const manifestRes = await fetchWithTimeout(`${baseUrl}/manifest.webmanifest`);
-        if (manifestRes.ok) {
-          return { ok: true, url: baseUrl, status: manifestRes.status };
-        }
-        return {
-          ok: false,
-          url: baseUrl,
-          reason: manifestRes.status === 404 ? 'not_published_404' : 'unreachable',
-          status: manifestRes.status,
-        };
-      } catch {
-        return { ok: false, url: baseUrl, reason: 'not_published_404', status: 404 };
-      }
+      saw404 = true;
     }
   } catch {
-    // Fallback probe on static hosts if /api/health threw CORS/network error
-    try {
-      const manifestRes = await fetchWithTimeout(`${baseUrl}/manifest.webmanifest`);
-      if (manifestRes.ok) {
-        return { ok: true, url: baseUrl, status: manifestRes.status };
-      }
-      if (manifestRes.status === 404) {
-        return { ok: false, url: baseUrl, reason: 'not_published_404', status: 404 };
-      }
-    } catch {
-      // Fall through to unreachable
-    }
-    return { ok: false, url: baseUrl, reason: 'unreachable' };
+    // Ignore and return failure below
   }
 
-  return { ok: false, url: baseUrl, reason: 'unreachable' };
+  return {
+    ok: false,
+    url: baseUrl,
+    reason: saw404 ? 'not_published_404' : 'unreachable',
+    status: saw404 ? 404 : undefined,
+  };
 }
 
 export async function openInSystemBrowser(url: string): Promise<void> {

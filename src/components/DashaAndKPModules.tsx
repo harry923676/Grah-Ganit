@@ -257,7 +257,12 @@ export const DashaAndKPModules: React.FC<DashaAndKPProps> = ({ bundle, language,
     rashiIndex: p.rashiIndex,
     house: p.houseBhava,
     degree: p.degreeInRashi,
+    siderealLongitude: p.siderealLongitude,
+    nakshatraIndex: p.nakshatraIndex,
+    pada: p.pada,
+    dignity: p.dignity,
     isRetrograde: p.isRetrograde,
+    isCombust: p.isCombust,
   }));
 
   const horaryTokens: ChartPlanetToken[] = horaryResult.planets.map((p) => ({
@@ -265,7 +270,12 @@ export const DashaAndKPModules: React.FC<DashaAndKPProps> = ({ bundle, language,
     rashiIndex: p.rashiIndex,
     house: p.houseBhava,
     degree: p.degreeInRashi,
+    siderealLongitude: p.siderealLongitude,
+    nakshatraIndex: p.nakshatraIndex,
+    pada: p.pada,
+    dignity: p.dignity,
     isRetrograde: p.isRetrograde,
+    isCombust: p.isCombust,
   }));
 
   return (

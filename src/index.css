@@ -50,9 +50,111 @@
   padding-right: max(env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px));
 }
 
+@keyframes kundaliFrameReveal {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes kundaliCellReveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes kundaliTokenReveal {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes kundaliTooltipReveal {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.kundali-anim-frame {
+  animation: kundaliFrameReveal 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.kundali-anim-cell {
+  animation: kundaliCellReveal 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.kundali-anim-token {
+  animation: kundaliTokenReveal 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.kundali-anim-tooltip {
+  animation: kundaliTooltipReveal 140ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.kundali-d0 { animation-delay: 20ms; }
+.kundali-d1 { animation-delay: 42ms; }
+.kundali-d2 { animation-delay: 64ms; }
+.kundali-d3 { animation-delay: 86ms; }
+.kundali-d4 { animation-delay: 108ms; }
+.kundali-d5 { animation-delay: 130ms; }
+.kundali-d6 { animation-delay: 152ms; }
+.kundali-d7 { animation-delay: 174ms; }
+.kundali-d8 { animation-delay: 196ms; }
+.kundali-d9 { animation-delay: 218ms; }
+.kundali-d10 { animation-delay: 240ms; }
+.kundali-d11 { animation-delay: 262ms; }
+
+.kundali-t0 { animation-delay: 110ms; }
+.kundali-t1 { animation-delay: 128ms; }
+.kundali-t2 { animation-delay: 146ms; }
+.kundali-t3 { animation-delay: 164ms; }
+.kundali-t4 { animation-delay: 182ms; }
+.kundali-t5 { animation-delay: 200ms; }
+.kundali-t6 { animation-delay: 218ms; }
+.kundali-t7 { animation-delay: 236ms; }
+.kundali-t8 { animation-delay: 254ms; }
+.kundali-t9 { animation-delay: 272ms; }
+.kundali-t10 { animation-delay: 290ms; }
+.kundali-t11 { animation-delay: 308ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .kundali-anim-frame,
+  .kundali-anim-cell,
+  .kundali-anim-token,
+  .kundali-anim-tooltip {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+  }
+}
+
 @media print {
   .no-print {
     display: none !important;
+  }
+  .kundali-anim-frame,
+  .kundali-anim-cell,
+  .kundali-anim-token,
+  .kundali-anim-tooltip {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
   }
   body {
     background: #ffffff !important;

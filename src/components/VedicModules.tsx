@@ -55,18 +55,28 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
     rashiIndex: p.rashiIndex,
     house: p.houseBhava,
     degree: p.degreeInRashi,
+    siderealLongitude: p.siderealLongitude,
+    nakshatraIndex: p.nakshatraIndex,
+    pada: p.pada,
+    dignity: p.dignity,
     isRetrograde: p.isRetrograde,
     isCombust: p.isCombust,
   }));
 
   const divTokens = (code: DivisionalCode): ChartPlanetToken[] => {
     const chart = bundle.divisionals[code];
-    return (Object.keys(chart.planets) as VedicPlanetId[]).map((id) => ({
-      id,
-      rashiIndex: chart.planets[id].rashiIndex,
-      degree: chart.planets[id].degree,
-      isRetrograde: chart.planets[id].isRetrograde,
-    }));
+    return (Object.keys(chart.planets) as VedicPlanetId[]).map((id) => {
+      const natal = bundle.vedicPlanets.find((p) => p.id === id);
+      return {
+        id,
+        rashiIndex: chart.planets[id].rashiIndex,
+        degree: chart.planets[id].degree,
+        nakshatraIndex: natal?.nakshatraIndex,
+        pada: natal?.pada,
+        isRetrograde: chart.planets[id].isRetrograde,
+        isCombust: natal?.isCombust,
+      };
+    });
   };
 
   if (view === 'basic') {

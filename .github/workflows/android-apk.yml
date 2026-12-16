@@ -26,8 +26,8 @@ jobs:
       - name: Install Dependencies & Build Web App
         env:
           VITE_GOOGLE_MAPS_API_KEY: ${{ secrets.VITE_GOOGLE_MAPS_API_KEY }}
-          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL || 'https://ais-pre-edm3wpsgdxc5bj43k57xml-16208643546.asia-southeast1.run.app' }}
-          VITE_WEB_APP_URL: ${{ vars.VITE_WEB_APP_URL || 'https://ais-pre-edm3wpsgdxc5bj43k57xml-16208643546.asia-southeast1.run.app' }}
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL || 'https://grah-ganit-sigma.vercel.app' }}
+          VITE_WEB_APP_URL: ${{ vars.VITE_WEB_APP_URL || 'https://grah-ganit-sigma.vercel.app' }}
         run: |
           if [ -f package-lock.json ]; then npm ci --legacy-peer-deps; else npm install --legacy-peer-deps --no-audit --no-fund; fi
           npm run build

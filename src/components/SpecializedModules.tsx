@@ -194,16 +194,32 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
   };
 
   if (mode === 'lalkitab') {
-    const lkNatalTokens: ChartPlanetToken[] = (Object.keys(lkData.natalHouses) as VedicPlanetId[]).map((id) => ({
-      id,
-      rashiIndex: lkData.natalHouses[id] - 1,
-      house: lkData.natalHouses[id],
-    }));
-    const lkVarshTokens: ChartPlanetToken[] = (Object.keys(lkData.varshaphalHouses) as VedicPlanetId[]).map((id) => ({
-      id,
-      rashiIndex: lkData.varshaphalHouses[id] - 1,
-      house: lkData.varshaphalHouses[id],
-    }));
+    const lkNatalTokens: ChartPlanetToken[] = (Object.keys(lkData.natalHouses) as VedicPlanetId[]).map((id) => {
+      const natal = bundle.vedicPlanets.find((p) => p.id === id);
+      return {
+        id,
+        rashiIndex: lkData.natalHouses[id] - 1,
+        house: lkData.natalHouses[id],
+        degree: natal?.degreeInRashi,
+        nakshatraIndex: natal?.nakshatraIndex,
+        pada: natal?.pada,
+        isRetrograde: natal?.isRetrograde,
+        isCombust: natal?.isCombust,
+      };
+    });
+    const lkVarshTokens: ChartPlanetToken[] = (Object.keys(lkData.varshaphalHouses) as VedicPlanetId[]).map((id) => {
+      const natal = bundle.vedicPlanets.find((p) => p.id === id);
+      return {
+        id,
+        rashiIndex: lkData.varshaphalHouses[id] - 1,
+        house: lkData.varshaphalHouses[id],
+        degree: natal?.degreeInRashi,
+        nakshatraIndex: natal?.nakshatraIndex,
+        pada: natal?.pada,
+        isRetrograde: natal?.isRetrograde,
+        isCombust: natal?.isCombust,
+      };
+    });
 
     return (
       <div className="space-y-6">
@@ -407,7 +423,12 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
       id: p.id as VedicPlanetId,
       rashiIndex: p.rashiIndex,
       degree: p.degreeInRashi,
+      siderealLongitude: p.siderealLongitude,
+      nakshatraIndex: p.nakshatraIndex,
+      pada: p.pada,
+      dignity: p.dignity,
       isRetrograde: p.isRetrograde,
+      isCombust: p.isCombust,
     }));
 
     return (
@@ -699,7 +720,12 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
       rashiIndex: p.rashiIndex,
       house: p.houseBhava,
       degree: p.degreeInRashi,
+      siderealLongitude: p.siderealLongitude,
+      nakshatraIndex: p.nakshatraIndex,
+      pada: p.pada,
+      dignity: p.dignity,
       isRetrograde: p.isRetrograde,
+      isCombust: p.isCombust,
     }));
 
     return (
@@ -776,10 +802,18 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
                 title={t.navamshaChart}
                 style={bundle.settings.chartStyle}
                 ascendantSign={bundle.divisionals.D9.ascendantSign}
-                planets={(Object.keys(bundle.divisionals.D9.planets) as VedicPlanetId[]).map((id) => ({
-                  id,
-                  rashiIndex: bundle.divisionals.D9.planets[id].rashiIndex,
-                }))}
+                planets={(Object.keys(bundle.divisionals.D9.planets) as VedicPlanetId[]).map((id) => {
+                  const natal = bundle.vedicPlanets.find((p) => p.id === id);
+                  return {
+                    id,
+                    rashiIndex: bundle.divisionals.D9.planets[id].rashiIndex,
+                    degree: bundle.divisionals.D9.planets[id].degree,
+                    nakshatraIndex: natal?.nakshatraIndex,
+                    pada: natal?.pada,
+                    isRetrograde: bundle.divisionals.D9.planets[id].isRetrograde,
+                    isCombust: natal?.isCombust,
+                  };
+                })}
                 language={language}
               />
             </div>
@@ -790,10 +824,18 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
                 title={isHi ? 'दशमांश (D10)' : 'Dashamsha (D10)'}
                 style={bundle.settings.chartStyle}
                 ascendantSign={bundle.divisionals.D10.ascendantSign}
-                planets={(Object.keys(bundle.divisionals.D10.planets) as VedicPlanetId[]).map((id) => ({
-                  id,
-                  rashiIndex: bundle.divisionals.D10.planets[id].rashiIndex,
-                }))}
+                planets={(Object.keys(bundle.divisionals.D10.planets) as VedicPlanetId[]).map((id) => {
+                  const natal = bundle.vedicPlanets.find((p) => p.id === id);
+                  return {
+                    id,
+                    rashiIndex: bundle.divisionals.D10.planets[id].rashiIndex,
+                    degree: bundle.divisionals.D10.planets[id].degree,
+                    nakshatraIndex: natal?.nakshatraIndex,
+                    pada: natal?.pada,
+                    isRetrograde: bundle.divisionals.D10.planets[id].isRetrograde,
+                    isCombust: natal?.isCombust,
+                  };
+                })}
                 language={language}
               />
             </div>
@@ -936,7 +978,17 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
             subtitle={`${bundle.input.birthDate} · ${trRashi(ascSign, language)}`}
             style={bundle.settings.chartStyle}
             ascendantSign={ascSign}
-            planets={bundle.vedicPlanets.map((p) => ({ id: p.id as VedicPlanetId, rashiIndex: p.rashiIndex, degree: p.degreeInRashi }))}
+            planets={bundle.vedicPlanets.map((p) => ({
+              id: p.id as VedicPlanetId,
+              rashiIndex: p.rashiIndex,
+              degree: p.degreeInRashi,
+              siderealLongitude: p.siderealLongitude,
+              nakshatraIndex: p.nakshatraIndex,
+              pada: p.pada,
+              dignity: p.dignity,
+              isRetrograde: p.isRetrograde,
+              isCombust: p.isCombust,
+            }))}
             language={language}
           />
           <KundaliChartSVG
@@ -944,7 +996,17 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
             subtitle={`${compareBundle.input.birthDate} · ${trRashi(cAsc, language)}`}
             style={bundle.settings.chartStyle}
             ascendantSign={cAsc}
-            planets={compareBundle.vedicPlanets.map((p) => ({ id: p.id as VedicPlanetId, rashiIndex: p.rashiIndex, degree: p.degreeInRashi }))}
+            planets={compareBundle.vedicPlanets.map((p) => ({
+              id: p.id as VedicPlanetId,
+              rashiIndex: p.rashiIndex,
+              degree: p.degreeInRashi,
+              siderealLongitude: p.siderealLongitude,
+              nakshatraIndex: p.nakshatraIndex,
+              pada: p.pada,
+              dignity: p.dignity,
+              isRetrograde: p.isRetrograde,
+              isCombust: p.isCombust,
+            }))}
             language={language}
           />
         </div>

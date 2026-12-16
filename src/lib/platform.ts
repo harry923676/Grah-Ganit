@@ -3,7 +3,8 @@ import { App as CapApp } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
 import { StatusBar, Style } from '@capacitor/status-bar';
 
-const DEFAULT_HOSTED_APP_URL = 'https://ais-pre-edm3wpsgdxc5bj43k57xml-16208643546.asia-southeast1.run.app';
+const DEFAULT_HOSTED_APP_URL = 'https://grah-ganit-sigma.vercel.app';
+const LEGACY_UNPUBLISHED_PRE_URL = 'https://ais-pre-edm3wpsgdxc5bj43k57xml-16208643546.asia-southeast1.run.app';
 const STORAGE_WEB_APP_URL_KEY = 'grahaganita_web_app_url';
 
 function normalizeOriginUrl(raw?: string | null): string {
@@ -26,9 +27,23 @@ const RAW_WEB_URL = normalizeOriginUrl(
   (import.meta.env.VITE_WEB_APP_URL as string | undefined) || DEFAULT_HOSTED_APP_URL,
 );
 
+export function isAiStudioDevUrl(url: string): boolean {
+  return /:\/\/ais-dev-[^/]+\.run\.app/i.test(url);
+}
+
+function isStaleUnpublishedPreUrl(url: string): boolean {
+  return url === LEGACY_UNPUBLISHED_PRE_URL;
+}
+
 export function getStoredWebAppUrl(): string {
   try {
-    return normalizeOriginUrl(window.localStorage.getItem(STORAGE_WEB_APP_URL_KEY));
+    const stored = normalizeOriginUrl(window.localStorage.getItem(STORAGE_WEB_APP_URL_KEY));
+    if (!stored) return '';
+    if (isAiStudioDevUrl(stored) || isStaleUnpublishedPreUrl(stored)) {
+      window.localStorage.removeItem(STORAGE_WEB_APP_URL_KEY);
+      return '';
+    }
+    return stored;
   } catch {
     return '';
   }
@@ -53,10 +68,6 @@ export function clearStoredWebAppUrl(): void {
   } catch {
     // Ignore storage errors
   }
-}
-
-export function isAiStudioDevUrl(url: string): boolean {
-  return /:\/\/ais-dev-[^/]+\.run\.app/i.test(url);
 }
 
 export function isNativePlatform(): boolean {
@@ -92,7 +103,11 @@ export function apiUrl(path: string): string {
 }
 
 export function getHostedWebAppUrl(): string {
-  return getStoredWebAppUrl() || RAW_WEB_URL || RAW_API_BASE || '';
+  const candidate = getStoredWebAppUrl() || RAW_WEB_URL || RAW_API_BASE || '';
+  if (isStaleUnpublishedPreUrl(candidate)) {
+    return DEFAULT_HOSTED_APP_URL;
+  }
+  return candidate;
 }
 
 export type AuthBridgePreflightReason =
@@ -130,12 +145,17 @@ export class AuthBridgePreflightError extends Error {
   }
 }
 
-async function fetchWithTimeout(url: string, timeoutMs = 4500): Promise<Response> {
+async function fetchWithTimeout(
+  url: string,
+  timeoutMs = 4500,
+  mode: RequestMode = 'cors',
+): Promise<Response> {
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), timeoutMs);
   try {
     return await fetch(url, {
       method: 'GET',
+      mode,
       cache: 'no-store',
       signal: controller.signal,
     });
@@ -154,8 +174,9 @@ export async function verifyHostedAuthBridge(candidateUrl?: string): Promise<Aut
   }
 
   let saw404 = false;
+  let sawCorsOrNetworkError = false;
 
-  // 1. Probe /manifest.webmanifest first (static asset with CORS enabled on Vercel & GitHub Pages, independent of API cold starts)
+  // 1. Probe /manifest.webmanifest first (static asset with CORS enabled on Vercel & GitHub Pages)
   try {
     const manifestRes = await fetchWithTimeout(`${baseUrl}/manifest.webmanifest`);
     if (manifestRes.redirected && manifestRes.url.includes('__cookie_check')) {
@@ -166,7 +187,6 @@ export async function verifyHostedAuthBridge(candidateUrl?: string): Promise<Aut
       if (contentType.includes('json') || contentType.includes('manifest')) {
         return { ok: true, url: baseUrl, status: manifestRes.status };
       }
-      // Some hosts serve manifest.webmanifest as text/plain; verify JSON payload isn't HTML fallback
       const rawText = await manifestRes.text();
       try {
         const parsed = JSON.parse(rawText) as { name?: string };
@@ -180,7 +200,7 @@ export async function verifyHostedAuthBridge(candidateUrl?: string): Promise<Aut
       saw404 = true;
     }
   } catch {
-    // Fall through to /api/health probe
+    sawCorsOrNetworkError = true;
   }
 
   // 2. Fallback probe: /api/health (CORS-enabled Express / Vercel endpoint)
@@ -199,7 +219,17 @@ export async function verifyHostedAuthBridge(candidateUrl?: string): Promise<Aut
       saw404 = true;
     }
   } catch {
-    // Ignore and return failure below
+    sawCorsOrNetworkError = true;
+  }
+
+  // 3. Fallback TLS/DNS reachability probe when CORS headers aren't yet deployed on a live host (skip unpublished run.app URLs)
+  if (!saw404 && sawCorsOrNetworkError && !/\.run\.app$/i.test(new URL(baseUrl).hostname)) {
+    try {
+      await fetchWithTimeout(`${baseUrl}/manifest.webmanifest`, 4000, 'no-cors');
+      return { ok: true, url: baseUrl };
+    } catch {
+      // Genuine network/DNS offline failure
+    }
   }
 
   return {

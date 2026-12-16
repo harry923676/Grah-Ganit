@@ -71,13 +71,27 @@ export const MobileWebsiteSetupModal: React.FC<MobileWebsiteSetupModalProps> = (
     setStatusError(null);
     setBusy(true);
     try {
-      const normalized = setStoredWebAppUrl(urlInput);
-      setHasCustomStored(true);
+      const trimmed = urlInput.trim().replace(/\/+$/, '');
+      let normalized = '';
+      try {
+        const parsed = new URL(trimmed.startsWith('http://') || trimmed.startsWith('https://') ? trimmed : `https://${trimmed}`);
+        if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+          normalized = parsed.origin;
+        }
+      } catch {
+        // Handled below
+      }
+      if (!normalized) {
+        setStatusError(isHi ? 'कृपया मान्य https:// वेबसाइट URL दर्ज करें।' : 'Please enter a valid https:// website URL.');
+        setBusy(false);
+        return;
+      }
+
       if (isAiStudioDevUrl(normalized)) {
         setStatusError(
           isHi
-            ? 'कृपया ais-dev-... URL के बजाय अपनी लाइव Vercel या प्रकाशित (ais-pre-...) वेबसाइट का URL डालें।'
-            : 'Please enter your live Vercel or published (ais-pre-...) URL instead of an ais-dev-... editor URL.',
+            ? 'कृपया ais-dev-... URL के बजाय अपनी लाइव Vercel वेबसाइट (https://grah-ganit-sigma.vercel.app) का URL डालें।'
+            : 'Please enter your live Vercel URL (https://grah-ganit-sigma.vercel.app) instead of an ais-dev-... editor URL.',
         );
         setBusy(false);
         return;
@@ -102,8 +116,10 @@ export const MobileWebsiteSetupModal: React.FC<MobileWebsiteSetupModalProps> = (
         return;
       }
 
+      const savedUrl = setStoredWebAppUrl(normalized);
+      setHasCustomStored(true);
       onLaunchedBrowser();
-      await openMobileAuthInBrowser(language, normalized);
+      await openMobileAuthInBrowser(language, savedUrl);
       onClose();
     } catch (err) {
       setStatusError(err instanceof Error ? err.message : 'Invalid website URL.');
@@ -165,7 +181,7 @@ export const MobileWebsiteSetupModal: React.FC<MobileWebsiteSetupModalProps> = (
               id="hosted-web-url"
               type="url"
               required
-              placeholder="https://your-grahaganita.vercel.app"
+              placeholder="https://grah-ganit-sigma.vercel.app"
               value={urlInput}
               onChange={(e) => setUrlInput(e.target.value)}
               className="w-full px-3 py-2.5 rounded-md border border-[#D8CEBC] dark:border-[#342E27] bg-white dark:bg-[#12100E] text-xs font-mono text-[#1C1917] dark:text-[#F2EDE4] focus:outline-none focus:ring-2 focus:ring-[#9A3412]/40 dark:focus:ring-[#F59E0B]/40"

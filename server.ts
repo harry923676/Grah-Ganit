@@ -53,9 +53,25 @@ function createRateLimiter(maxReq: number, windowMs: number) {
   };
 }
 
+// Allow Capacitor Android APK (https://localhost) and PWA origins to call stateless /api/* endpoints cleanly
+app.use('/api', (req, res, next) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization');
+  if (req.method === 'OPTIONS') {
+    res.status(204).end();
+    return;
+  }
+  next();
+});
+
 const apiLimiter = createRateLimiter(120, 60_000);
 const aiLimiter = createRateLimiter(20, 60_000);
 app.use('/api', apiLimiter);
+
+app.get('/api/health', (_req, res) => {
+  res.json({ ok: true, service: 'grahaganita', authBridge: true });
+});
 
 app.use((_req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');

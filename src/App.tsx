@@ -23,20 +23,22 @@ import {
 } from './lib/firestoreStore.ts';
 import { UI_STRINGS, trAyanamsaName } from './lib/i18n.ts';
 import {
+  AuthBridgePreflightError,
   getHostedWebAppUrl,
   isNativePlatform,
   onSystemBrowserFinished,
-  openInSystemBrowser,
   openMobileAuthInBrowser,
   registerAndroidBackHandler,
   registerAuthDeepLinkHandler,
   syncSystemThemeChrome,
+  type AuthBridgePreflightReason,
 } from './lib/platform.ts';
 import { BirthProfileDrawer } from './components/BirthProfileDrawer.tsx';
 import { DashaAndKPModules } from './components/DashaAndKPModules.tsx';
 import { GoogleAuthControl } from './components/GoogleAuthControl.tsx';
 import { MapsProviderContext } from './components/LiveLocationInput.tsx';
 import { MobileAuthBridge } from './components/MobileAuthBridge.tsx';
+import { MobileWebsiteSetupModal } from './components/MobileWebsiteSetupModal.tsx';
 import { OfflineIndicator } from './components/OfflineIndicator.tsx';
 import { PWAInstallButton } from './components/PWAInstallButton.tsx';
 import { SpecializedModules } from './components/SpecializedModules.tsx';
@@ -96,6 +98,11 @@ function GrahaGanitaWorkspace() {
   const [quickSaveStatus, setQuickSaveStatus] = useState<'idle' | 'saving' | 'saved'>('idle');
   const [bannerError, setBannerError] = useState<string | null>(null);
   const [mapsQuotaExceeded, setMapsQuotaExceeded] = useState(false);
+  const [mobileWebSetup, setMobileWebSetup] = useState<{
+    open: boolean;
+    reason: AuthBridgePreflightReason | null;
+    checkedUrl: string;
+  }>({ open: false, reason: null, checkedUrl: '' });
 
   const prefTimerRef = useRef<number | null>(null);
   const completingDeepLinkRef = useRef(false);
@@ -307,11 +314,19 @@ function GrahaGanitaWorkspace() {
         await openMobileAuthInBrowser(defaultsRef.current.language);
       } catch (err) {
         setSigningIn(false);
-        setBannerError(
-          err instanceof Error
-            ? err.message
-            : 'Unable to open secure Chrome sign-in tab. Check your network connection and try again.',
-        );
+        if (err instanceof AuthBridgePreflightError) {
+          setMobileWebSetup({
+            open: true,
+            reason: err.reason,
+            checkedUrl: err.checkedUrl,
+          });
+        } else {
+          setBannerError(
+            err instanceof Error
+              ? err.message
+              : 'Unable to open secure Chrome sign-in tab. Check your network connection and try again.',
+          );
+        }
       }
       return false;
     }
@@ -720,15 +735,19 @@ function GrahaGanitaWorkspace() {
         <div className="px-4 sm:px-6 py-2.5 text-xs bg-[#B91C1C]/10 border-b border-[#B91C1C]/30 text-[#B91C1C] dark:text-[#F87171] flex flex-wrap items-center justify-between gap-2 no-print">
           <span className="flex-1 min-w-[220px]">{bannerError}</span>
           <div className="flex items-center gap-3 shrink-0">
-            {isNativePlatform() && getHostedWebAppUrl() && (
+            {isNativePlatform() && (
               <button
                 type="button"
                 onClick={() => {
-                  void openInSystemBrowser(getHostedWebAppUrl());
+                  setMobileWebSetup({
+                    open: true,
+                    reason: null,
+                    checkedUrl: getHostedWebAppUrl(),
+                  });
                 }}
                 className="underline font-semibold hover:opacity-80"
               >
-                {language === 'hi' ? 'Chrome में खोलें' : 'Open in Chrome'}
+                {language === 'hi' ? 'वेबसाइट URL सेट करें' : 'Configure Website URL'}
               </button>
             )}
             <button type="button" onClick={() => setBannerError(null)} className="hover:underline">
@@ -861,6 +880,18 @@ function GrahaGanitaWorkspace() {
         onDeleteProfile={handleDeleteProfile}
         onImportProfiles={handleImportProfiles}
         language={language}
+      />
+
+      <MobileWebsiteSetupModal
+        open={mobileWebSetup.open}
+        language={language}
+        failureReason={mobileWebSetup.reason}
+        checkedUrl={mobileWebSetup.checkedUrl}
+        onClose={() => setMobileWebSetup((prev) => ({ ...prev, open: false }))}
+        onLaunchedBrowser={() => {
+          setBannerError(null);
+          setSigningIn(true);
+        }}
       />
     </div>
   );

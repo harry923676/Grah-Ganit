@@ -90,7 +90,7 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "revision": "ac9a4f9efb255767921b26bbc2ab39ee"
   }, {
     "url": "index.html",
-    "revision": "c1fc7f2a2ba87a5e4320e21da2eced17"
+    "revision": "050a495a775991390439b3714fcc2853"
   }, {
     "url": "icon.svg",
     "revision": "d82afff493f6d27be88f0364fe6b1d8e"
@@ -104,34 +104,34 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "url": "apple-touch-icon.png",
     "revision": "c3076233105a689f47c65e39836b54d5"
   }, {
-    "url": "assets/web-a1jFhCTp.js",
+    "url": "assets/web-DqMIoHkz.js",
     "revision": null
   }, {
-    "url": "assets/web-DNjuABhN.js",
+    "url": "assets/web-Dnp8LgBc.js",
     "revision": null
   }, {
-    "url": "assets/web-D2FuJSFN.js",
+    "url": "assets/web-DjmVyYgW.js",
     "revision": null
   }, {
-    "url": "assets/web-Bb_loRTN.js",
+    "url": "assets/web-CisEVMze.js",
     "revision": null
   }, {
-    "url": "assets/web-B_dpGYec.js",
+    "url": "assets/web-Bq3PFMK5.js",
     "revision": null
   }, {
     "url": "assets/purify.es-BE41VYJF.js",
     "revision": null
   }, {
-    "url": "assets/index.es-Bxjvj6MW.js",
+    "url": "assets/index.es-BNyYfKqF.js",
     "revision": null
   }, {
-    "url": "assets/index-D7JXx-CR.css",
+    "url": "assets/index-BKV-ejpO.css",
     "revision": null
   }, {
-    "url": "assets/index-BN4HUA3j.js",
+    "url": "assets/index-B8Lp091T.js",
     "revision": null
   }, {
-    "url": "assets/html2canvas-C16ziv8n.js",
+    "url": "assets/html2canvas-CUen2J-X.js",
     "revision": null
   }, {
     "url": "apple-touch-icon.png",
@@ -156,7 +156,9 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "revision": "6c5b8a84a15429d965903de15ad0ca77"
   }], {});
   workbox.cleanupOutdatedCaches();
-  workbox.registerRoute(new workbox.NavigationRoute(workbox.createHandlerBoundToURL("index.html")));
+  workbox.registerRoute(new workbox.NavigationRoute(workbox.createHandlerBoundToURL("index.html"), {
+    denylist: [/^\/api\//, /^\/__\//]
+  }));
   workbox.registerRoute(/^https:\/\/fonts\.googleapis\.com\/.*/i, new workbox.CacheFirst({
     "cacheName": "google-fonts-cache",
     plugins: [new workbox.ExpirationPlugin({

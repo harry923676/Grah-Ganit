@@ -4,17 +4,60 @@ import { Browser } from '@capacitor/browser';
 import { StatusBar, Style } from '@capacitor/status-bar';
 
 const DEFAULT_HOSTED_APP_URL = 'https://ais-pre-edm3wpsgdxc5bj43k57xml-16208643546.asia-southeast1.run.app';
+const STORAGE_WEB_APP_URL_KEY = 'grahaganita_web_app_url';
 
-const RAW_API_BASE = (
-  (import.meta.env.VITE_API_BASE_URL as string | undefined) || DEFAULT_HOSTED_APP_URL
-)
-  .trim()
-  .replace(/\/+$/, '');
-const RAW_WEB_URL = (
-  (import.meta.env.VITE_WEB_APP_URL as string | undefined) || DEFAULT_HOSTED_APP_URL
-)
-  .trim()
-  .replace(/\/+$/, '');
+function normalizeOriginUrl(raw?: string | null): string {
+  if (!raw) return '';
+  const trimmed = raw.trim().replace(/\/+$/, '');
+  if (!trimmed) return '';
+  try {
+    const parsed = new URL(trimmed.startsWith('http://') || trimmed.startsWith('https://') ? trimmed : `https://${trimmed}`);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return '';
+    return parsed.origin;
+  } catch {
+    return '';
+  }
+}
+
+const RAW_API_BASE = normalizeOriginUrl(
+  (import.meta.env.VITE_API_BASE_URL as string | undefined) || DEFAULT_HOSTED_APP_URL,
+);
+const RAW_WEB_URL = normalizeOriginUrl(
+  (import.meta.env.VITE_WEB_APP_URL as string | undefined) || DEFAULT_HOSTED_APP_URL,
+);
+
+export function getStoredWebAppUrl(): string {
+  try {
+    return normalizeOriginUrl(window.localStorage.getItem(STORAGE_WEB_APP_URL_KEY));
+  } catch {
+    return '';
+  }
+}
+
+export function setStoredWebAppUrl(url: string): string {
+  const normalized = normalizeOriginUrl(url);
+  if (!normalized) {
+    throw new Error('Please enter a valid https:// website URL.');
+  }
+  try {
+    window.localStorage.setItem(STORAGE_WEB_APP_URL_KEY, normalized);
+  } catch {
+    // Ignore storage quota errors
+  }
+  return normalized;
+}
+
+export function clearStoredWebAppUrl(): void {
+  try {
+    window.localStorage.removeItem(STORAGE_WEB_APP_URL_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function isAiStudioDevUrl(url: string): boolean {
+  return /:\/\/ais-dev-[^/]+\.run\.app/i.test(url);
+}
 
 export function isNativePlatform(): boolean {
   try {
@@ -34,21 +77,128 @@ export function isNativeAndroid(): boolean {
 
 /**
  * Resolves `/api/*` routes. On web/Vercel, returns a relative `/api/...` URL.
- * Inside a bundled Capacitor APK, uses `VITE_API_BASE_URL` (or the default hosted URL).
+ * Inside a bundled Capacitor APK, uses `VITE_API_BASE_URL`, user-configured URL, or the default hosted URL.
  */
 export function apiUrl(path: string): string {
   const normalized = path.startsWith('/') ? path : `/${path}`;
-  if (isNativePlatform() && RAW_API_BASE) {
-    return `${RAW_API_BASE}${normalized}`;
+  const base = getStoredWebAppUrl() || RAW_API_BASE || RAW_WEB_URL;
+  if (isNativePlatform() && base) {
+    return `${base}${normalized}`;
   }
-  if (!isNativePlatform() && RAW_API_BASE && typeof window !== 'undefined' && window.location.protocol === 'capacitor:') {
-    return `${RAW_API_BASE}${normalized}`;
+  if (!isNativePlatform() && base && typeof window !== 'undefined' && window.location.protocol === 'capacitor:') {
+    return `${base}${normalized}`;
   }
   return normalized;
 }
 
 export function getHostedWebAppUrl(): string {
-  return RAW_WEB_URL || RAW_API_BASE || '';
+  return getStoredWebAppUrl() || RAW_WEB_URL || RAW_API_BASE || '';
+}
+
+export type AuthBridgePreflightReason =
+  | 'not_configured'
+  | 'dev_url'
+  | 'not_published_404'
+  | 'unreachable';
+
+export interface AuthBridgePreflightResult {
+  ok: boolean;
+  url: string;
+  reason?: AuthBridgePreflightReason;
+  status?: number;
+}
+
+export class AuthBridgePreflightError extends Error {
+  readonly reason: AuthBridgePreflightReason;
+  readonly checkedUrl: string;
+  readonly status?: number;
+
+  constructor(reason: AuthBridgePreflightReason, checkedUrl: string, status?: number) {
+    const label =
+      reason === 'dev_url'
+        ? `Cannot use editor-only dev URL (${checkedUrl}) in Android Chrome.`
+        : reason === 'not_published_404'
+          ? `Hosted web app (${checkedUrl}) returned HTTP 404 and is not live yet.`
+          : reason === 'not_configured'
+            ? 'Hosted web app URL is not configured.'
+            : `Hosted web app (${checkedUrl}) could not be reached.`;
+    super(label);
+    this.name = 'AuthBridgePreflightError';
+    this.reason = reason;
+    this.checkedUrl = checkedUrl;
+    this.status = status;
+  }
+}
+
+async function fetchWithTimeout(url: string, timeoutMs = 4500): Promise<Response> {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, {
+      method: 'GET',
+      cache: 'no-store',
+      signal: controller.signal,
+    });
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
+export async function verifyHostedAuthBridge(candidateUrl?: string): Promise<AuthBridgePreflightResult> {
+  const baseUrl = normalizeOriginUrl(candidateUrl ?? getHostedWebAppUrl());
+  if (!baseUrl) {
+    return { ok: false, url: '', reason: 'not_configured' };
+  }
+  if (isAiStudioDevUrl(baseUrl)) {
+    return { ok: false, url: baseUrl, reason: 'dev_url' };
+  }
+
+  // Probe /api/health first (CORS-enabled on Express & Vercel)
+  try {
+    const healthRes = await fetchWithTimeout(`${baseUrl}/api/health`);
+    if (healthRes.redirected && healthRes.url.includes('__cookie_check')) {
+      return { ok: false, url: baseUrl, reason: 'dev_url', status: healthRes.status };
+    }
+    if (healthRes.ok) {
+      const contentType = healthRes.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        return { ok: true, url: baseUrl, status: healthRes.status };
+      }
+    }
+    if (healthRes.status === 404) {
+      // Static-only deployments (e.g. GitHub Pages) won't have /api/health; verify /manifest.webmanifest
+      try {
+        const manifestRes = await fetchWithTimeout(`${baseUrl}/manifest.webmanifest`);
+        if (manifestRes.ok) {
+          return { ok: true, url: baseUrl, status: manifestRes.status };
+        }
+        return {
+          ok: false,
+          url: baseUrl,
+          reason: manifestRes.status === 404 ? 'not_published_404' : 'unreachable',
+          status: manifestRes.status,
+        };
+      } catch {
+        return { ok: false, url: baseUrl, reason: 'not_published_404', status: 404 };
+      }
+    }
+  } catch {
+    // Fallback probe on static hosts if /api/health threw CORS/network error
+    try {
+      const manifestRes = await fetchWithTimeout(`${baseUrl}/manifest.webmanifest`);
+      if (manifestRes.ok) {
+        return { ok: true, url: baseUrl, status: manifestRes.status };
+      }
+      if (manifestRes.status === 404) {
+        return { ok: false, url: baseUrl, reason: 'not_published_404', status: 404 };
+      }
+    } catch {
+      // Fall through to unreachable
+    }
+    return { ok: false, url: baseUrl, reason: 'unreachable' };
+  }
+
+  return { ok: false, url: baseUrl, reason: 'unreachable' };
 }
 
 export async function openInSystemBrowser(url: string): Promise<void> {
@@ -82,12 +232,16 @@ export async function syncSystemThemeChrome(theme: 'light' | 'dark'): Promise<vo
   }
 }
 
-export async function openMobileAuthInBrowser(language: string): Promise<void> {
-  const baseUrl = getHostedWebAppUrl();
-  if (!baseUrl) {
-    throw new Error('Hosted web URL is not configured for mobile sign-in.');
+export async function openMobileAuthInBrowser(language: string, overrideUrl?: string): Promise<void> {
+  const preflight = await verifyHostedAuthBridge(overrideUrl);
+  if (!preflight.ok) {
+    throw new AuthBridgePreflightError(
+      preflight.reason ?? 'unreachable',
+      preflight.url,
+      preflight.status,
+    );
   }
-  const authUrl = `${baseUrl}/?mobile_auth=1&lang=${encodeURIComponent(language === 'hi' ? 'hi' : 'en')}`;
+  const authUrl = `${preflight.url}/?mobile_auth=1&lang=${encodeURIComponent(language === 'hi' ? 'hi' : 'en')}`;
   await Browser.open({
     url: authUrl,
     toolbarColor: '#9A3412',

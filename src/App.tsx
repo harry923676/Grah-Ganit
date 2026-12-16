@@ -5,7 +5,7 @@ import { BookmarkCheck, BookmarkPlus, Menu, Moon, Sun, X } from 'lucide-react';
 import { AYANAMSA_OPTIONS } from './engine/constants.ts';
 import { computeKundali, DEFAULT_BIRTH_INPUT, DEFAULT_SETTINGS } from './engine/kundali.ts';
 import type { AyanamsaId, BirthInput, CalculationSettings, ChartStyle, LanguageCode, MangalDoshaSchool } from './engine/types.ts';
-import { auth, logOut, signInWithGoogle } from './lib/firebase.ts';
+import { auth, logOut, signInWithGoogle, signInWithGoogleCredential } from './lib/firebase.ts';
 import {
   deleteKundaliProfile,
   deleteMatchReport,
@@ -25,14 +25,18 @@ import { UI_STRINGS, trAyanamsaName } from './lib/i18n.ts';
 import {
   getHostedWebAppUrl,
   isNativePlatform,
+  onSystemBrowserFinished,
   openInSystemBrowser,
+  openMobileAuthInBrowser,
   registerAndroidBackHandler,
+  registerAuthDeepLinkHandler,
   syncSystemThemeChrome,
 } from './lib/platform.ts';
 import { BirthProfileDrawer } from './components/BirthProfileDrawer.tsx';
 import { DashaAndKPModules } from './components/DashaAndKPModules.tsx';
 import { GoogleAuthControl } from './components/GoogleAuthControl.tsx';
 import { MapsProviderContext } from './components/LiveLocationInput.tsx';
+import { MobileAuthBridge } from './components/MobileAuthBridge.tsx';
 import { OfflineIndicator } from './components/OfflineIndicator.tsx';
 import { PWAInstallButton } from './components/PWAInstallButton.tsx';
 import { SpecializedModules } from './components/SpecializedModules.tsx';
@@ -58,7 +62,19 @@ type KundaliModule =
   | 'compare'
   | 'print';
 
+function isMobileAuthBridgeMode(): boolean {
+  if (typeof window === 'undefined') return false;
+  return new URLSearchParams(window.location.search).get('mobile_auth') === '1';
+}
+
 export default function App() {
+  if (isMobileAuthBridgeMode()) {
+    return <MobileAuthBridge />;
+  }
+  return <GrahaGanitaWorkspace />;
+}
+
+function GrahaGanitaWorkspace() {
   const [topSection, setTopSection] = useState<TopSection>('kundali');
   const [kundaliModule, setKundaliModule] = useState<KundaliModule>('basic');
   const [birthInput, setBirthInput] = useState<BirthInput>(DEFAULT_BIRTH_INPUT);
@@ -82,6 +98,7 @@ export default function App() {
   const [mapsQuotaExceeded, setMapsQuotaExceeded] = useState(false);
 
   const prefTimerRef = useRef<number | null>(null);
+  const completingDeepLinkRef = useRef(false);
   const defaultsRef = useRef({ settings, language, theme });
   defaultsRef.current = { settings, language, theme };
 
@@ -129,13 +146,57 @@ export default function App() {
     };
   }, []);
 
-  // Step 1: Track Firebase Auth state cleanly
+  // Step 1: Track Firebase Auth state cleanly & handle native Android Chrome Custom Tabs deep-link returns
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, (nextUser) => {
+    const unsubAuth = onAuthStateChanged(auth, (nextUser) => {
       setUser(nextUser);
       setAuthReady(true);
     });
-    return () => unsub();
+
+    const unsubBrowser = onSystemBrowserFinished(() => {
+      if (!completingDeepLinkRef.current) {
+        setSigningIn(false);
+      }
+    });
+
+    const unsubDeepLink = registerAuthDeepLinkHandler((payload) => {
+      if (payload.error) {
+        setBannerError(payload.error);
+        setSigningIn(false);
+        return;
+      }
+      if (!payload.idToken && !payload.accessToken) return;
+
+      completingDeepLinkRef.current = true;
+      setBannerError(null);
+      setSigningIn(true);
+
+      void signInWithGoogleCredential(payload.idToken, payload.accessToken)
+        .then(async (cred) => {
+          const { settings: curSettings, language: curLang, theme: curTheme } = defaultsRef.current;
+          await ensureUserAccount(cred.user, {
+            defaultChartStyle: curSettings.chartStyle,
+            defaultAyanamsa: curSettings.ayanamsa,
+            defaultLanguage: curLang,
+            defaultTheme: curTheme,
+            nodeMode: curSettings.nodeMode,
+            dashaYearDays: curSettings.dashaYearDays,
+          });
+        })
+        .catch((err) => {
+          setBannerError(err instanceof Error ? err.message : 'Google sign-in failed. Please try again.');
+        })
+        .finally(() => {
+          completingDeepLinkRef.current = false;
+          setSigningIn(false);
+        });
+    });
+
+    return () => {
+      unsubAuth();
+      unsubBrowser();
+      unsubDeepLink();
+    };
   }, []);
 
   // Step 2: Hydrate user account & attach bounded Firestore real-time listeners once authReady
@@ -239,6 +300,22 @@ export default function App() {
   const t = UI_STRINGS[language];
 
   const handleSignIn = async (): Promise<boolean> => {
+    if (isNativePlatform()) {
+      setBannerError(null);
+      setSigningIn(true);
+      try {
+        await openMobileAuthInBrowser(defaultsRef.current.language);
+      } catch (err) {
+        setSigningIn(false);
+        setBannerError(
+          err instanceof Error
+            ? err.message
+            : 'Unable to open secure Chrome sign-in tab. Check your network connection and try again.',
+        );
+      }
+      return false;
+    }
+
     setBannerError(null);
     setSigningIn(true);
     try {
@@ -255,24 +332,10 @@ export default function App() {
       return true;
     } catch (err) {
       const code = (err as { code?: string })?.code || '';
-      const rawMsg = err instanceof Error ? err.message : '';
       if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
         return false;
       }
-      if (
-        isNativePlatform() &&
-        (code === 'auth/operation-not-supported-in-this-environment' ||
-          code === 'auth/unauthorized-domain' ||
-          code === 'auth/popup-blocked' ||
-          rawMsg.toLowerCase().includes('disallowed_useragent') ||
-          rawMsg.toLowerCase().includes('web-storage'))
-      ) {
-        setBannerError(
-          language === 'hi'
-            ? 'एंड्रॉइड APK WebView में Google साइन-इन प्रतिबंधित है। क्लाउड सिंक के लिए Chrome में खोलें या ऑफ़लाइन ज्योतिष गणना व PDF निर्यात जारी रखें।'
-            : 'Google Sign-In is restricted inside embedded Android WebView without native Android OAuth setup. Open the hosted web app in Chrome for cloud sync, or continue using local charts & PDF export.',
-        );
-      } else if (code === 'auth/popup-blocked') {
+      if (code === 'auth/popup-blocked') {
         setBannerError(
           language === 'hi'
             ? 'आपके ब्राउज़र ने साइन-इन पॉपअप रोक दिया है। कृपया पॉपअप की अनुमति दें और पुनः प्रयास करें।'

@@ -82,6 +82,106 @@ export async function syncSystemThemeChrome(theme: 'light' | 'dark'): Promise<vo
   }
 }
 
+export async function openMobileAuthInBrowser(language: string): Promise<void> {
+  const baseUrl = getHostedWebAppUrl();
+  if (!baseUrl) {
+    throw new Error('Hosted web URL is not configured for mobile sign-in.');
+  }
+  const authUrl = `${baseUrl}/?mobile_auth=1&lang=${encodeURIComponent(language === 'hi' ? 'hi' : 'en')}`;
+  await Browser.open({
+    url: authUrl,
+    toolbarColor: '#9A3412',
+    presentationStyle: 'popover',
+  });
+}
+
+export async function closeSystemBrowser(): Promise<void> {
+  if (!isNativePlatform()) return;
+  try {
+    await Browser.close();
+  } catch {
+    // Ignore if already closed or unsupported
+  }
+}
+
+export function onSystemBrowserFinished(cb: () => void): () => void {
+  if (!isNativePlatform()) return () => {};
+  let removed = false;
+  let listenerHandle: { remove: () => Promise<void> } | null = null;
+  void Browser.addListener('browserFinished', cb)
+    .then((handle) => {
+      if (removed) void handle.remove();
+      else listenerHandle = handle;
+    })
+    .catch(() => {});
+  return () => {
+    removed = true;
+    if (listenerHandle) void listenerHandle.remove();
+  };
+}
+
+export interface AuthDeepLinkPayload {
+  idToken?: string;
+  accessToken?: string;
+  error?: string;
+}
+
+function parseAuthCallbackUrl(rawUrl: string): AuthDeepLinkPayload | null {
+  if (!rawUrl || !rawUrl.startsWith('com.grahaganita.app://auth')) return null;
+  try {
+    const normalized = rawUrl.replace(/^com\.grahaganita\.app:\/\/auth/, 'https://auth.local');
+    const parsed = new URL(normalized);
+    const hashRaw = parsed.hash.startsWith('#') ? parsed.hash.slice(1) : parsed.hash;
+    const hashParams = new URLSearchParams(hashRaw);
+    const queryParams = parsed.searchParams;
+    const idToken = hashParams.get('id_token') || queryParams.get('id_token') || undefined;
+    const accessToken = hashParams.get('access_token') || queryParams.get('access_token') || undefined;
+    const error = hashParams.get('error') || queryParams.get('error') || undefined;
+    if (!idToken && !accessToken && !error) return null;
+    return { idToken, accessToken, error };
+  } catch {
+    return null;
+  }
+}
+
+export function registerAuthDeepLinkHandler(
+  onAuthPayload: (payload: AuthDeepLinkPayload) => void,
+): () => void {
+  if (!isNativeAndroid()) return () => {};
+  let removed = false;
+  let listenerHandle: { remove: () => Promise<void> } | null = null;
+
+  const handleUrl = (url?: string) => {
+    if (!url || removed) return;
+    const payload = parseAuthCallbackUrl(url);
+    if (!payload) return;
+    void closeSystemBrowser();
+    onAuthPayload(payload);
+  };
+
+  void CapApp.getLaunchUrl()
+    .then((res) => {
+      handleUrl(res?.url);
+    })
+    .catch(() => {});
+
+  void CapApp.addListener('appUrlOpen', (event) => {
+    handleUrl(event.url);
+  })
+    .then((handle) => {
+      if (removed) void handle.remove();
+      else listenerHandle = handle;
+    })
+    .catch(() => {});
+
+  return () => {
+    removed = true;
+    if (listenerHandle) {
+      void listenerHandle.remove();
+    }
+  };
+}
+
 export function registerAndroidBackHandler(onBack: () => boolean): () => void {
   if (!isNativeAndroid()) return () => {};
   let removed = false;

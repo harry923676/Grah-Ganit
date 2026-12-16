@@ -1,5 +1,14 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
+import {
+  getAuth,
+  getRedirectResult,
+  GoogleAuthProvider,
+  signInWithCredential,
+  signInWithPopup,
+  signInWithRedirect,
+  signOut,
+  type UserCredential,
+} from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 
@@ -11,6 +20,28 @@ export const googleAuthProvider = new GoogleAuthProvider();
 googleAuthProvider.setCustomParameters({ prompt: 'select_account' });
 
 export const signInWithGoogle = () => signInWithPopup(auth, googleAuthProvider);
+export const signInWithGoogleRedirect = () => signInWithRedirect(auth, googleAuthProvider);
+export const getGoogleRedirectResult = () => getRedirectResult(auth);
+
+export function extractGoogleTokens(
+  result: UserCredential,
+): { idToken?: string; accessToken?: string } | null {
+  const cred = GoogleAuthProvider.credentialFromResult(result);
+  if (!cred || (!cred.idToken && !cred.accessToken)) return null;
+  return {
+    idToken: cred.idToken,
+    accessToken: cred.accessToken,
+  };
+}
+
+export function signInWithGoogleCredential(
+  idToken?: string | null,
+  accessToken?: string | null,
+): Promise<UserCredential> {
+  const credential = GoogleAuthProvider.credential(idToken ?? null, accessToken ?? null);
+  return signInWithCredential(auth, credential);
+}
+
 export const logOut = () => signOut(auth);
 
 export enum OperationType {

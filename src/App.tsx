@@ -86,6 +86,7 @@ function GrahaGanitaWorkspace() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerTab, setDrawerTab] = useState<'form' | 'cloud'>('form');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);
 
   // Firebase Auth + Firestore real-time synced state
   const [authReady, setAuthReady] = useState(false);
@@ -502,9 +503,9 @@ function GrahaGanitaWorkspace() {
 
   const appShell = (
     <div className="min-h-dvh w-full max-w-full flex flex-col overflow-x-clip bg-[#FBF9F5] text-[#1C1917] dark:bg-[#11100E] dark:text-[#F2EDE4]">
-      <div className="sticky top-0 z-40 w-full bg-[#FBF9F5]/95 dark:bg-[#11100E]/95 backdrop-blur-sm no-print">
+      <div className="sticky top-0 z-40 w-full pt-safe bg-[#FBF9F5]/95 dark:bg-[#11100E]/95 backdrop-blur-sm no-print">
         {mapsQuotaExceeded && (
-          <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-3.5 sm:px-4 py-2.5 text-xs md:text-sm text-center shadow-sm">
+          <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-responsive-safe py-2.5 text-xs md:text-sm text-center shadow-sm">
             <span>
               Google Maps Platform quota reached. If you are the app owner, visit{' '}
               <a
@@ -520,7 +521,7 @@ function GrahaGanitaWorkspace() {
           </div>
         )}
         {/* Top Bar: Strict 3-Zone Contract */}
-        <header className="min-h-[52px] pt-safe pl-safe pr-safe px-3.5 sm:px-6 lg:px-8 py-1.5 border-b border-[#E2DACB] dark:border-[#2D2924] flex items-center justify-between gap-2 sm:gap-4 md:gap-8">
+        <header className="min-h-[52px] px-responsive-safe py-1.5 border-b border-[#E2DACB] dark:border-[#2D2924] flex items-center justify-between gap-2 sm:gap-4 lg:gap-8">
         {/* Zone 1: Single-line Brand Wordmark */}
         <button
           type="button"
@@ -534,7 +535,7 @@ function GrahaGanitaWorkspace() {
         </button>
 
         {/* Zone 2: 5 Concise Single-Line Navigation Links */}
-        <nav className="hidden md:flex items-center gap-5 lg:gap-7 text-sm font-medium">
+        <nav className="hidden md:flex items-center gap-3.5 lg:gap-6 text-sm font-medium">
           {([
             ['kundali', t.navKundali],
             ['matchmaking', t.navMatch],
@@ -593,16 +594,23 @@ function GrahaGanitaWorkspace() {
       </header>
 
       {/* Workspace Utility Strip (Secondary Calculation & Display Controls) */}
-      <div className="px-3.5 sm:px-6 lg:px-8 pl-safe pr-safe py-1.5 sm:py-2 border-b border-[#E2DACB] dark:border-[#2D2924] bg-[#F3EFE6]/85 dark:bg-[#161411]/95 flex flex-col md:flex-row md:flex-wrap md:items-center md:justify-between gap-1.5 sm:gap-2 text-xs">
-        <div className="flex items-center gap-2 min-w-0 w-full md:w-auto">
+      <div className="px-responsive-safe py-2 border-b border-[#E2DACB] dark:border-[#2D2924] bg-[#F3EFE6]/85 dark:bg-[#161411]/95 flex flex-col md:flex-row md:items-center md:justify-between gap-2 md:gap-3 text-xs">
+        <div className="flex items-center gap-2.5 min-w-0 w-full md:w-auto md:flex-1">
           {topSection === 'kundali' && (
             <button
               type="button"
-              onClick={() => setMobileNavOpen(!mobileNavOpen)}
+              onClick={() => {
+                if (typeof window !== 'undefined' && window.innerWidth >= 1024) {
+                  setDesktopSidebarOpen((prev) => !prev);
+                } else {
+                  setMobileNavOpen((prev) => !prev);
+                }
+              }}
               aria-label="Toggle module navigation"
-              className="lg:hidden min-h-[38px] min-w-[38px] shrink-0 flex items-center justify-center p-1.5 rounded border border-[#D8CEBC] dark:border-[#342E27] bg-[#FBF9F5] dark:bg-[#1C1916]"
+              title={language === 'hi' ? 'मॉड्यूल मेनू बदलें' : 'Toggle modules menu'}
+              className="min-h-[38px] min-w-[38px] shrink-0 inline-flex items-center justify-center p-1.5 rounded border border-[#D8CEBC] dark:border-[#342E27] bg-[#FBF9F5] dark:bg-[#1C1916] hover:bg-[#EFE9DC] dark:hover:bg-[#24201B] text-[#1C1917] dark:text-[#F2EDE4] transition-colors"
             >
-              {mobileNavOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+              <Menu className="w-4 h-4" />
             </button>
           )}
           <div className="flex md:hidden items-center gap-1.5 overflow-x-auto min-w-0 flex-1 py-0.5">
@@ -627,12 +635,12 @@ function GrahaGanitaWorkspace() {
               </button>
             ))}
           </div>
-          <div className="hidden md:flex items-center gap-2 text-[#575047] dark:text-[#B8AFA3] truncate">
-            <span className="font-medium text-[#1C1917] dark:text-[#F2EDE4] truncate max-w-[200px]">{birthInput.name}</span>
-            <span aria-hidden="true">·</span>
-            <span className="font-mono tabular-nums whitespace-nowrap">{birthInput.birthDate} {birthInput.birthTime}</span>
-            <span aria-hidden="true">·</span>
-            <span className="truncate max-w-[150px]">{birthInput.placeName}</span>
+          <div className="hidden md:flex items-center gap-2 text-[#575047] dark:text-[#B8AFA3] min-w-0 overflow-hidden">
+            <span className="font-medium text-[#1C1917] dark:text-[#F2EDE4] truncate max-w-[140px] lg:max-w-[190px]">{birthInput.name}</span>
+            <span aria-hidden="true" className="hidden lg:inline">·</span>
+            <span className="hidden lg:inline font-mono tabular-nums whitespace-nowrap">{birthInput.birthDate} {birthInput.birthTime}</span>
+            <span aria-hidden="true" className="hidden xl:inline">·</span>
+            <span className="hidden xl:inline truncate max-w-[150px]">{birthInput.placeName}</span>
             <span aria-hidden="true">·</span>
             <button
               type="button"
@@ -676,7 +684,7 @@ function GrahaGanitaWorkspace() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between md:justify-end gap-2 w-full md:w-auto">
+        <div className="flex flex-wrap items-center justify-between md:justify-end gap-2 w-full md:w-auto shrink-0">
           <div className="flex md:hidden items-center gap-1.5 min-w-0 flex-1 text-[#575047] dark:text-[#B8AFA3]">
             <span className="font-medium text-[#1C1917] dark:text-[#F2EDE4] truncate">{birthInput.name}</span>
             <span aria-hidden="true">·</span>
@@ -800,9 +808,11 @@ function GrahaGanitaWorkspace() {
             <aside
               className={`${
                 mobileNavOpen
-                  ? 'fixed inset-y-0 left-0 z-50 w-72 max-w-[82vw] pt-safe pb-safe shadow-2xl block'
+                  ? 'fixed inset-y-0 left-0 z-50 w-72 max-w-[82vw] py-drawer-safe shadow-2xl block'
                   : 'hidden'
-              } lg:block lg:static lg:w-64 shrink-0 border-r border-[#E2DACB] dark:border-[#2D2924] bg-[#FBF9F5] dark:bg-[#11100E] px-4 py-6 overflow-y-auto no-print`}
+              } ${
+                desktopSidebarOpen ? 'lg:block' : 'lg:hidden'
+              } lg:sticky lg:top-[124px] lg:self-start lg:max-h-[calc(100dvh-124px)] lg:w-64 shrink-0 border-r border-[#E2DACB] dark:border-[#2D2924] bg-[#FBF9F5] dark:bg-[#11100E] px-4 lg:py-6 overflow-y-auto no-print`}
             >
               {mobileNavOpen && (
                 <div className="flex items-center justify-between pb-4 mb-4 border-b border-[#E2DACB] dark:border-[#2D2924] lg:hidden">
@@ -901,7 +911,7 @@ function GrahaGanitaWorkspace() {
       </div>
 
       {/* Quiet Editorial Footer */}
-      <footer className="border-t border-[#E2DACB] dark:border-[#2D2924] px-3.5 sm:px-6 py-4 pb-safe pl-safe pr-safe text-xs text-[#6B6257] dark:text-[#A39A8E] flex flex-wrap items-center justify-between gap-2 no-print">
+      <footer className="border-t border-[#E2DACB] dark:border-[#2D2924] px-responsive-safe pt-4 pb-footer-safe text-xs text-[#6B6257] dark:text-[#A39A8E] flex flex-wrap items-center justify-between gap-2 no-print">
         <span>
           {language === 'hi'
             ? 'ग्रहगणित · VSOP87 / IAU2000B खगोलीय एवं शास्त्रीय वैदिक ज्योतिष प्रणाली'

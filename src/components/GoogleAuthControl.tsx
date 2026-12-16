@@ -88,8 +88,8 @@ export const GoogleAuthControl: React.FC<GoogleAuthControlProps> = ({
         ) : (
           <GoogleLogoSVG className="w-3.5 h-3.5 shrink-0" />
         )}
-        <span className="sm:hidden">{language === 'hi' ? 'साइन इन' : 'Sign in'}</span>
-        <span className="hidden sm:inline">{language === 'hi' ? 'गूगल साइन इन' : 'Sign in with Google'}</span>
+        <span className="lg:hidden">{language === 'hi' ? 'साइन इन' : 'Sign in'}</span>
+        <span className="hidden lg:inline">{language === 'hi' ? 'गूगल साइन इन' : 'Sign in with Google'}</span>
       </button>
     );
   }

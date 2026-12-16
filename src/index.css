@@ -58,20 +58,55 @@
   font-variant-numeric: tabular-nums;
 }
 
+:root {
+  --safe-top: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
+  --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+  --safe-left: max(env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px));
+  --safe-right: max(env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px));
+}
+
 .pt-safe {
-  padding-top: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
+  padding-top: var(--safe-top);
 }
 
 .pb-safe {
-  padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+  padding-bottom: var(--safe-bottom);
 }
 
 .pl-safe {
-  padding-left: max(env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px));
+  padding-left: var(--safe-left);
 }
 
 .pr-safe {
-  padding-right: max(env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px));
+  padding-right: var(--safe-right);
+}
+
+.px-responsive-safe {
+  padding-left: calc(0.875rem + var(--safe-left));
+  padding-right: calc(0.875rem + var(--safe-right));
+}
+
+@media (min-width: 640px) {
+  .px-responsive-safe {
+    padding-left: calc(1.5rem + var(--safe-left));
+    padding-right: calc(1.5rem + var(--safe-right));
+  }
+}
+
+@media (min-width: 1024px) {
+  .px-responsive-safe {
+    padding-left: calc(2rem + var(--safe-left));
+    padding-right: calc(2rem + var(--safe-right));
+  }
+}
+
+.pb-footer-safe {
+  padding-bottom: calc(1rem + var(--safe-bottom));
+}
+
+.py-drawer-safe {
+  padding-top: calc(1.5rem + var(--safe-top));
+  padding-bottom: calc(1.5rem + var(--safe-bottom));
 }
 
 @keyframes kundaliFrameReveal {

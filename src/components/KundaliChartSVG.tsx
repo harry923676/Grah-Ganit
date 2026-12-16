@@ -74,18 +74,18 @@ const NORTH_HOUSES: Array<{
   numX: number;
   numY: number;
 }> = [
-  { house: 1, polygon: '150,10 220,80 150,150 80,80', cx: 150, cy: 76, numX: 150, numY: 136 },
-  { house: 2, polygon: '10,10 150,10 80,80', cx: 80, cy: 36, numX: 80, numY: 68 },
-  { house: 3, polygon: '10,10 80,80 10,150', cx: 36, cy: 80, numX: 66, numY: 84 },
-  { house: 4, polygon: '80,80 150,150 80,220 10,150', cx: 78, cy: 150, numX: 134, numY: 154 },
-  { house: 5, polygon: '10,150 80,220 10,290', cx: 36, cy: 220, numX: 66, numY: 224 },
-  { house: 6, polygon: '10,290 80,220 150,290', cx: 80, cy: 266, numX: 80, numY: 238 },
-  { house: 7, polygon: '150,150 220,220 150,290 80,220', cx: 150, cy: 224, numX: 150, numY: 170 },
-  { house: 8, polygon: '150,290 220,220 290,290', cx: 220, cy: 266, numX: 220, numY: 238 },
-  { house: 9, polygon: '290,290 220,220 290,150', cx: 264, cy: 220, numX: 234, numY: 224 },
-  { house: 10, polygon: '220,80 290,150 220,220 150,150', cx: 222, cy: 150, numX: 166, numY: 154 },
-  { house: 11, polygon: '290,10 290,150 220,80', cx: 264, cy: 80, numX: 234, numY: 84 },
-  { house: 12, polygon: '150,10 290,10 220,80', cx: 220, cy: 36, numX: 220, numY: 68 },
+  { house: 1, polygon: '150,10 220,80 150,150 80,80', cx: 150, cy: 80, numX: 150, numY: 136 },
+  { house: 2, polygon: '10,10 150,10 80,80', cx: 80, cy: 35, numX: 80, numY: 66 },
+  { house: 3, polygon: '10,10 80,80 10,150', cx: 38, cy: 80, numX: 64, numY: 80 },
+  { house: 4, polygon: '80,80 150,150 80,220 10,150', cx: 78, cy: 150, numX: 132, numY: 150 },
+  { house: 5, polygon: '10,150 80,220 10,290', cx: 38, cy: 220, numX: 64, numY: 220 },
+  { house: 6, polygon: '10,290 80,220 150,290', cx: 80, cy: 265, numX: 80, numY: 234 },
+  { house: 7, polygon: '150,150 220,220 150,290 80,220', cx: 150, cy: 220, numX: 150, numY: 168 },
+  { house: 8, polygon: '150,290 220,220 290,290', cx: 220, cy: 265, numX: 220, numY: 234 },
+  { house: 9, polygon: '290,290 220,220 290,150', cx: 262, cy: 220, numX: 236, numY: 220 },
+  { house: 10, polygon: '220,80 290,150 220,220 150,150', cx: 222, cy: 150, numX: 168, numY: 150 },
+  { house: 11, polygon: '290,10 290,150 220,80', cx: 262, cy: 80, numX: 236, numY: 80 },
+  { house: 12, polygon: '150,10 290,10 220,80', cx: 220, cy: 35, numX: 220, numY: 66 },
 ];
 
 // South Indian fixed Rashi cell positions (col 0..3, row 0..3)
@@ -268,7 +268,7 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
   forceLight = false,
 }) => {
   const isHi = language === 'hi';
-  const maxWidthClass = size <= 260 ? 'max-w-[260px]' : 'max-w-[340px]';
+  const maxWidthClass = size <= 260 ? 'max-w-[290px]' : 'max-w-[390px]';
   const containerRef = useRef<HTMLDivElement>(null);
   const [tooltip, setTooltip] = useState<TooltipState | null>(null);
 
@@ -385,20 +385,21 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
     signIdx: number,
     cellOrderIdx: number,
     maxPerRow = 2,
-    fontSize = 10,
+    fontSize = 11.5,
+    customColSpread?: number,
   ) => {
     if (items.length === 0) return null;
     const rows: ChartPlanetToken[][] = [];
     for (let i = 0; i < items.length; i += maxPerRow) {
       rows.push(items.slice(i, i + maxPerRow));
     }
-    const lineH = fontSize + 3.2;
+    const lineH = fontSize + 3.4;
     const startY = cy - ((rows.length - 1) * lineH) / 2;
     const tokenStaggerClass = !forceLight ? `kundali-anim-token ${TOKEN_STAGGER[cellOrderIdx % 12]}` : '';
+    const colSpread = customColSpread ?? fontSize * 1.85;
 
     return rows.map((rowItems, rIdx) => {
       const ty = startY + rIdx * lineH;
-      const colSpread = fontSize * 1.9;
 
       return rowItems.map((token, cIdx) => {
         const tx =
@@ -406,7 +407,7 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
             ? cx
             : cx + (cIdx === 0 ? -colSpread : colSpread);
         const label = formatToken(token, language);
-        const hitW = Math.max(24, label.length * (fontSize * 0.56) + 6);
+        const hitW = Math.max(26, label.length * (fontSize * 0.58) + 6);
         const hitH = lineH + 1;
         const isHighlighted =
           tooltip?.kind === 'planet' &&
@@ -423,7 +424,8 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
               textAnchor="middle"
               dominantBaseline="central"
               fontSize={fontSize}
-              className={`${inkFill} font-mono font-medium select-none pointer-events-none`}
+              fontWeight={600}
+              className={`${inkFill} font-sans tabular-nums select-none pointer-events-none`}
             >
               {label}
             </text>
@@ -479,10 +481,11 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
               textAnchor="middle"
               dominantBaseline="central"
               fontSize={fontSize}
-              className={`font-mono select-none pointer-events-none transition-colors duration-150 ${
+              fontWeight={isHighlighted ? 700 : 600}
+              className={`font-sans tabular-nums select-none pointer-events-none transition-colors duration-150 ${
                 isHighlighted
-                  ? 'fill-[#9A3412] dark:fill-[#F59E0B] font-semibold'
-                  : `${inkFill} font-medium`
+                  ? 'fill-[#9A3412] dark:fill-[#F59E0B]'
+                  : inkFill
               }`}
             >
               {label}
@@ -525,13 +528,13 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
           role="dialog"
           aria-label={trPlanet(p.id, language)}
           onClick={(e) => e.stopPropagation()}
-          className={`kundali-anim-tooltip no-print absolute z-30 w-[254px] max-w-[calc(100%-12px)] rounded-xl border border-[#D8CEBC] dark:border-[#3A332B] bg-[#FBF9F5]/96 dark:bg-[#1C1917]/96 backdrop-blur-sm p-3.5 shadow-lg text-left ${posClass} ${
+          className={`kundali-anim-tooltip no-print absolute z-30 w-[268px] max-w-[calc(100%-12px)] rounded-xl border border-[#D8CEBC] dark:border-[#3A332B] bg-[#FBF9F5]/96 dark:bg-[#1C1917]/96 backdrop-blur-sm p-3.5 shadow-lg text-left ${posClass} ${
             tooltip.pinned ? 'pointer-events-auto' : 'pointer-events-none'
           }`}
         >
           <div className="flex items-start justify-between gap-2 pb-2 border-b border-[#E7DFD1] dark:border-[#2E2923]">
             <div className="min-w-0">
-              <div className="font-serif text-lg font-semibold leading-tight text-[#1C1917] dark:text-[#F2EDE4] truncate">
+              <div className="font-serif text-xl font-semibold leading-tight text-[#1C1917] dark:text-[#F2EDE4] truncate">
                 {trPlanet(p.id, language)}
               </div>
               <div className="text-xs text-[#6B6257] dark:text-[#A39A8E] mt-0.5 leading-snug">
@@ -612,13 +615,13 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
         role="dialog"
         aria-label={isHi ? `भाव ${tooltip.house}` : `House ${tooltip.house}`}
         onClick={(e) => e.stopPropagation()}
-        className={`kundali-anim-tooltip no-print absolute z-30 w-[254px] max-w-[calc(100%-12px)] rounded-xl border border-[#D8CEBC] dark:border-[#3A332B] bg-[#FBF9F5]/96 dark:bg-[#1C1917]/96 backdrop-blur-sm p-3.5 shadow-lg text-left ${posClass} ${
+        className={`kundali-anim-tooltip no-print absolute z-30 w-[268px] max-w-[calc(100%-12px)] rounded-xl border border-[#D8CEBC] dark:border-[#3A332B] bg-[#FBF9F5]/96 dark:bg-[#1C1917]/96 backdrop-blur-sm p-3.5 shadow-lg text-left ${posClass} ${
           tooltip.pinned ? 'pointer-events-auto' : 'pointer-events-none'
         }`}
       >
         <div className="flex items-start justify-between gap-2 pb-2 border-b border-[#E7DFD1] dark:border-[#2E2923]">
           <div className="min-w-0">
-            <div className="font-serif text-lg font-semibold leading-tight text-[#1C1917] dark:text-[#F2EDE4]">
+            <div className="font-serif text-xl font-semibold leading-tight text-[#1C1917] dark:text-[#F2EDE4]">
               {isHi ? `भाव ${tooltip.house}` : `House ${tooltip.house}`}
               {tooltip.house === 1 && (
                 <span className="text-[#9A3412] dark:text-[#F59E0B] text-xs font-sans font-semibold ml-1.5">
@@ -682,11 +685,15 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
   return (
     <div ref={containerRef} className="relative flex flex-col items-center w-full">
       <div className={`w-full ${maxWidthClass} mx-auto flex items-baseline justify-between gap-2 mb-2 px-0.5`}>
-        <h3 className={`font-serif text-lg font-semibold truncate ${forceLight ? 'text-[#1C1917]' : 'text-[#1C1917] dark:text-[#F2EDE4]'}`}>
+        <h3
+          className={`font-serif ${
+            size <= 260 ? 'text-lg' : 'text-xl'
+          } font-semibold truncate ${forceLight ? 'text-[#1C1917]' : 'text-[#1C1917] dark:text-[#F2EDE4]'}`}
+        >
           {title}
         </h3>
         {subtitle && (
-          <span className={`text-xs font-mono tabular-nums whitespace-nowrap shrink-0 ${forceLight ? 'text-[#6B6257]' : 'text-[#6B6257] dark:text-[#A39A8E]'}`}>
+          <span className={`text-xs font-mono font-medium tabular-nums whitespace-nowrap shrink-0 ${forceLight ? 'text-[#6B6257]' : 'text-[#6B6257] dark:text-[#A39A8E]'}`}>
             {subtitle}
           </span>
         )}
@@ -751,32 +758,60 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
                       y={h.numY}
                       textAnchor="middle"
                       dominantBaseline="central"
-                      fontSize={10.5}
-                      className={`${accentFill} font-mono font-semibold select-none pointer-events-none`}
+                      fontSize={12.5}
+                      fontWeight={700}
+                      className={`${accentFill} font-mono select-none pointer-events-none`}
                     >
                       {signIdx + 1}
                     </text>
                     {h.house === 1 && (
                       <text
                         x={150}
-                        y={24}
+                        y={25}
                         textAnchor="middle"
-                        fontSize={9.5}
-                        className={`${accentFill} font-sans font-semibold select-none pointer-events-none`}
+                        fontSize={11}
+                        fontWeight={700}
+                        className={`${accentFill} font-sans select-none pointer-events-none`}
                       >
                         {isHi ? 'लग्न' : 'Asc'}
                       </text>
                     )}
-                    {renderInteractivePlanets(
-                      items,
-                      h.cx,
-                      h.cy,
-                      h.house,
-                      signIdx,
-                      idx,
-                      items.length > 4 ? 2 : 1,
-                      items.length > 3 ? 9.2 : 10.5,
-                    )}
+                    {(() => {
+                      const isSideTriangle =
+                        h.house === 3 || h.house === 5 || h.house === 9 || h.house === 11;
+                      const maxCols = isSideTriangle
+                        ? items.length > 4
+                          ? 2
+                          : 1
+                        : items.length > 3
+                          ? 2
+                          : 1;
+                      const pFontSize = isSideTriangle
+                        ? items.length > 4
+                          ? 9.8
+                          : items.length === 4
+                            ? 10.4
+                            : items.length === 3
+                              ? 11.2
+                              : 12.2
+                        : items.length > 4
+                          ? 10.6
+                          : items.length > 2
+                            ? 11.4
+                            : 12.6;
+                      const spread = isSideTriangle ? 16 : items.length > 4 ? 21 : 23;
+                      return renderInteractivePlanets(
+                        items,
+                        h.cx,
+                        h.cy,
+                        h.house,
+                        signIdx,
+                        idx,
+                        maxCols,
+                        pFontSize,
+                        spread,
+                      );
+                    })()}
                   </g>
                 );
               })}
@@ -797,7 +832,7 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
                 const x = 10 + cell.col * 70;
                 const y = 10 + cell.row * 70;
                 const cx = x + 35;
-                const cy = y + 34;
+                const cy = y + 33;
                 const houseNum = ((cell.sign - ascendantSign + 12) % 12) + 1;
                 const isSelected = selectedHouse === houseNum;
                 const isHovered =
@@ -849,11 +884,12 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
                           className={`${accentStroke} stroke-[1.2] pointer-events-none`}
                         />
                         <text
-                          x={x + 58}
-                          y={y + 12}
+                          x={x + 63}
+                          y={y + 13}
                           textAnchor="end"
-                          fontSize={8.8}
-                          className={`${accentFill} font-semibold select-none pointer-events-none`}
+                          fontSize={10.2}
+                          fontWeight={700}
+                          className={`${accentFill} font-sans select-none pointer-events-none`}
                         >
                           {isHi ? 'लग्न' : 'Asc'}
                         </text>
@@ -861,8 +897,9 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
                     )}
                     <text
                       x={x + 5}
-                      y={y + 64}
-                      fontSize={8.8}
+                      y={y + 63}
+                      fontSize={10}
+                      fontWeight={600}
                       className={`${mutedFill} font-mono select-none pointer-events-none`}
                     >
                       {isHi ? `${RASHIS[cell.sign].hi}·भा${houseNum}` : `${RASHIS[cell.sign].short}·H${houseNum}`}
@@ -874,8 +911,9 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
                       houseNum,
                       cell.sign,
                       idx,
-                      2,
-                      items.length > 3 ? 8.8 : 9.8,
+                      items.length > 2 ? 2 : 1,
+                      items.length > 4 ? 9.6 : items.length > 2 ? 10.4 : 11.8,
+                      17.5,
                     )}
                   </g>
                 );
@@ -892,17 +930,19 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
                 x={150}
                 y={142}
                 textAnchor="middle"
-                fontSize={13.5}
-                className={`${inkFill} font-serif font-semibold select-none pointer-events-none`}
+                fontSize={title.length > 16 ? 13.5 : 15}
+                fontWeight={700}
+                className={`${inkFill} font-serif select-none pointer-events-none`}
               >
                 {title}
               </text>
               <text
                 x={150}
-                y={162}
+                y={163}
                 textAnchor="middle"
-                fontSize={10.5}
-                className={`${mutedFill} font-mono select-none pointer-events-none`}
+                fontSize={11.8}
+                fontWeight={600}
+                className={`${mutedFill} font-sans select-none pointer-events-none`}
               >
                 {isHi ? `${RASHIS[ascendantSign].hi} लग्न` : `${RASHIS[ascendantSign].en} Lagna`}
               </text>
@@ -929,6 +969,8 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
                 const cellAnimClass = forceLight
                   ? ''
                   : `kundali-anim-cell ${CELL_STAGGER[idx]}`;
+                const isSquareBox =
+                  cell.sign === 0 || cell.sign === 3 || cell.sign === 6 || cell.sign === 9;
 
                 return (
                   <g
@@ -961,10 +1003,11 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
                     {isAsc && (
                       <text
                         x={cell.cx}
-                        y={cell.cy - 18}
+                        y={cell.cy - 19}
                         textAnchor="middle"
-                        fontSize={8.8}
-                        className={`${accentFill} font-semibold select-none pointer-events-none`}
+                        fontSize={10.2}
+                        fontWeight={700}
+                        className={`${accentFill} font-sans select-none pointer-events-none`}
                       >
                         {isHi ? 'लग्न' : 'Asc'}
                       </text>
@@ -976,8 +1019,19 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
                       houseNum,
                       cell.sign,
                       idx,
-                      2,
-                      items.length > 3 ? 8.8 : 9.6,
+                      items.length > 3 ? 2 : 1,
+                      isSquareBox
+                        ? items.length > 4
+                          ? 10.2
+                          : items.length > 2
+                            ? 11.2
+                            : 12.2
+                        : items.length > 3
+                          ? 9.6
+                          : items.length > 1
+                            ? 10.8
+                            : 11.6,
+                      isSquareBox ? 21 : 17,
                     )}
                   </g>
                 );
@@ -993,17 +1047,19 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
                 x={150}
                 y={145}
                 textAnchor="middle"
-                fontSize={12.5}
-                className={`${inkFill} font-serif font-semibold select-none pointer-events-none`}
+                fontSize={title.length > 13 ? 12 : 13.5}
+                fontWeight={700}
+                className={`${inkFill} font-serif select-none pointer-events-none`}
               >
                 {title}
               </text>
               <text
                 x={150}
-                y={163}
+                y={164}
                 textAnchor="middle"
-                fontSize={9.5}
-                className={`${mutedFill} font-mono select-none pointer-events-none`}
+                fontSize={11}
+                fontWeight={600}
+                className={`${mutedFill} font-sans select-none pointer-events-none`}
               >
                 {isHi ? `${RASHIS[ascendantSign].hi} लग्न` : `${RASHIS[ascendantSign].short} Asc`}
               </text>

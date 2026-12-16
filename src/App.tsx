@@ -502,24 +502,25 @@ function GrahaGanitaWorkspace() {
 
   const appShell = (
     <div className="min-h-dvh w-full max-w-full flex flex-col overflow-x-clip bg-[#FBF9F5] text-[#1C1917] dark:bg-[#11100E] dark:text-[#F2EDE4]">
-      {mapsQuotaExceeded && (
-        <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-3.5 sm:px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm no-print">
-          <span>
-            Google Maps Platform quota reached. If you are the app owner, visit{' '}
-            <a
-              href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline font-semibold text-amber-950 hover:text-amber-800"
-            >
-              maps developer site
-            </a>{' '}
-            for instructions to update your account.
-          </span>
-        </div>
-      )}
-      {/* Top Bar: Strict 3-Zone Contract */}
-      <header className="sticky top-0 z-30 min-h-[52px] pt-safe pl-safe pr-safe px-3.5 sm:px-6 lg:px-8 py-1.5 border-b border-[#E2DACB] dark:border-[#2D2924] bg-[#FBF9F5]/95 dark:bg-[#11100E]/95 backdrop-blur-sm flex items-center justify-between gap-2 sm:gap-4 md:gap-8 no-print">
+      <div className="sticky top-0 z-40 w-full bg-[#FBF9F5]/95 dark:bg-[#11100E]/95 backdrop-blur-sm no-print">
+        {mapsQuotaExceeded && (
+          <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-3.5 sm:px-4 py-2.5 text-xs md:text-sm text-center shadow-sm">
+            <span>
+              Google Maps Platform quota reached. If you are the app owner, visit{' '}
+              <a
+                href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline font-semibold text-amber-950 hover:text-amber-800"
+              >
+                maps developer site
+              </a>{' '}
+              for instructions to update your account.
+            </span>
+          </div>
+        )}
+        {/* Top Bar: Strict 3-Zone Contract */}
+        <header className="min-h-[52px] pt-safe pl-safe pr-safe px-3.5 sm:px-6 lg:px-8 py-1.5 border-b border-[#E2DACB] dark:border-[#2D2924] flex items-center justify-between gap-2 sm:gap-4 md:gap-8">
         {/* Zone 1: Single-line Brand Wordmark */}
         <button
           type="button"
@@ -592,7 +593,7 @@ function GrahaGanitaWorkspace() {
       </header>
 
       {/* Workspace Utility Strip (Secondary Calculation & Display Controls) */}
-      <div className="px-3.5 sm:px-6 lg:px-8 pl-safe pr-safe py-2 border-b border-[#E2DACB] dark:border-[#2D2924] bg-[#F3EFE6]/60 dark:bg-[#161411] flex flex-col md:flex-row md:flex-wrap md:items-center md:justify-between gap-2 text-xs no-print">
+      <div className="px-3.5 sm:px-6 lg:px-8 pl-safe pr-safe py-1.5 sm:py-2 border-b border-[#E2DACB] dark:border-[#2D2924] bg-[#F3EFE6]/85 dark:bg-[#161411]/95 flex flex-col md:flex-row md:flex-wrap md:items-center md:justify-between gap-1.5 sm:gap-2 text-xs">
         <div className="flex items-center gap-2 min-w-0 w-full md:w-auto">
           {topSection === 'kundali' && (
             <button
@@ -757,6 +758,7 @@ function GrahaGanitaWorkspace() {
           </div>
         </div>
       </div>
+      </div>
 
       {bannerError && (
         <div className="px-4 sm:px-6 py-2.5 text-xs bg-[#B91C1C]/10 border-b border-[#B91C1C]/30 text-[#B91C1C] dark:text-[#F87171] flex flex-wrap items-center justify-between gap-2 no-print">
@@ -790,7 +792,7 @@ function GrahaGanitaWorkspace() {
           <>
             {mobileNavOpen && (
               <div
-                className="fixed inset-0 z-40 bg-black/45 backdrop-blur-[1px] lg:hidden no-print"
+                className="fixed inset-0 z-[45] bg-black/45 backdrop-blur-[1px] lg:hidden no-print"
                 onClick={() => setMobileNavOpen(false)}
                 aria-hidden="true"
               />

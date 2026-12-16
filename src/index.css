@@ -48,6 +48,10 @@
   .dark body {
     letter-spacing: 0.01em;
   }
+
+  svg text {
+    text-rendering: geometricPrecision;
+  }
 }
 
 .tabular-nums {

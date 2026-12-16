@@ -3,8 +3,18 @@ import { App as CapApp } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
 import { StatusBar, Style } from '@capacitor/status-bar';
 
-const RAW_API_BASE = ((import.meta.env.VITE_API_BASE_URL as string | undefined) || '').trim().replace(/\/+$/, '');
-const RAW_WEB_URL = ((import.meta.env.VITE_WEB_APP_URL as string | undefined) || '').trim().replace(/\/+$/, '');
+const DEFAULT_HOSTED_APP_URL = 'https://ais-pre-edm3wpsgdxc5bj43k57xml-16208643546.asia-southeast1.run.app';
+
+const RAW_API_BASE = (
+  (import.meta.env.VITE_API_BASE_URL as string | undefined) || DEFAULT_HOSTED_APP_URL
+)
+  .trim()
+  .replace(/\/+$/, '');
+const RAW_WEB_URL = (
+  (import.meta.env.VITE_WEB_APP_URL as string | undefined) || DEFAULT_HOSTED_APP_URL
+)
+  .trim()
+  .replace(/\/+$/, '');
 
 export function isNativePlatform(): boolean {
   try {
@@ -24,7 +34,7 @@ export function isNativeAndroid(): boolean {
 
 /**
  * Resolves `/api/*` routes. On web/Vercel, returns a relative `/api/...` URL.
- * Inside a bundled Capacitor APK, uses `VITE_API_BASE_URL` if configured.
+ * Inside a bundled Capacitor APK, uses `VITE_API_BASE_URL` (or the default hosted URL).
  */
 export function apiUrl(path: string): string {
   const normalized = path.startsWith('/') ? path : `/${path}`;

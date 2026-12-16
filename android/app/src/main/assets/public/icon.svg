@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="35%" cy="30%" r="80%">
+      <stop offset="0%" stop-color="#B45309" />
+      <stop offset="55%" stop-color="#9A3412" />
+      <stop offset="100%" stop-color="#5C1D0C" />
+    </radialGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FEF3C7" />
+      <stop offset="50%" stop-color="#F59E0B" />
+      <stop offset="100%" stop-color="#D97706" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)" />
+  <rect x="24" y="24" width="464" height="464" rx="92" fill="none" stroke="url(#gold)" stroke-width="5" stroke-opacity="0.45" />
+  <circle cx="256" cy="256" r="184" fill="none" stroke="url(#gold)" stroke-width="8" />
+  <circle cx="256" cy="256" r="158" fill="none" stroke="#FEF3C7" stroke-width="2" stroke-opacity="0.45" stroke-dasharray="6 10" />
+  <!-- North-Indian Kundali Diamond + Square Lattice -->
+  <rect x="148" y="148" width="216" height="216" fill="none" stroke="#FBF9F5" stroke-width="7" stroke-linejoin="round" />
+  <polygon points="256,148 364,256 256,364 148,256" fill="none" stroke="url(#gold)" stroke-width="7" stroke-linejoin="round" />
+  <line x1="148" y1="148" x2="364" y2="364" stroke="#FBF9F5" stroke-width="4.5" stroke-opacity="0.7" />
+  <line x1="364" y1="148" x2="148" y2="364" stroke="#FBF9F5" stroke-width="4.5" stroke-opacity="0.7" />
+  <!-- Solar / Nakshatra Bindu Center -->
+  <circle cx="256" cy="256" r="34" fill="#7C2D12" stroke="url(#gold)" stroke-width="6" />
+  <circle cx="256" cy="256" r="13" fill="#FEF3C7" />
+  <!-- 4 Cardinal Astronomical Nodes -->
+  <circle cx="256" cy="72" r="9" fill="#FEF3C7" />
+  <circle cx="440" cy="256" r="9" fill="#FEF3C7" />
+  <circle cx="256" cy="440" r="9" fill="#FEF3C7" />
+  <circle cx="72" cy="256" r="9" fill="#FEF3C7" />
+</svg>

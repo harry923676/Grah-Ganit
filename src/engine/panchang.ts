@@ -1,0 +1,245 @@
+import * as Astronomy from 'astronomy-engine';
+import {
+  computeAstronomicalContext,
+  computeAyanamsa,
+  computeBodyApparentEcliptic,
+  computeHouseCusps,
+  findAngularCrossing,
+  formatUtcToLocalTime,
+  norm360,
+} from './astronomy.ts';
+import { KARANA_MOVABLE, NAKSHATRAS, NITYA_YOGA_NAMES, RASHIS, TITHI_NAMES, VARA_LIST, VEDIC_PLANETS } from './constants.ts';
+import { computeAllPlanets } from './vedic.ts';
+import type { AyanamsaId, BirthInput, CalculationSettings, PanchangData, VedicPlanetId } from './types.ts';
+
+// Rahu Kaal, Yamaganda, Gulika octant indices (1-based of 8 daytime segments, Sun=0..Sat=6)
+const RAHU_KAAL_OCTANT = [8, 2, 7, 5, 6, 4, 3];
+const YAMAGANDA_OCTANT = [5, 4, 3, 2, 1, 7, 6];
+const GULIKA_OCTANT = [7, 6, 5, 4, 3, 2, 1];
+
+export function computePanchang(
+  dateIso: string,
+  placeName: string,
+  latitude: number,
+  longitude: number,
+  timezone: string,
+  ayanamsa: AyanamsaId = 'lahiri',
+  natalMoonRashiIndex?: number,
+): PanchangData {
+  const input: BirthInput = {
+    name: 'Panchang Moment',
+    gender: 'unspecified',
+    birthDate: dateIso,
+    birthTime: '06:00:00',
+    placeName,
+    latitude,
+    longitude,
+    timezone,
+  };
+  const settings: CalculationSettings = {
+    ayanamsa,
+    houseSystem: 'placidus',
+    nodeMode: 'true',
+    dashaYearDays: 365.25,
+    chartStyle: 'north',
+  };
+
+  const { astro, time: initialTime, ramcDeg } = computeAstronomicalContext(input, settings);
+
+  // Anchor Panchang to local sunrise (authentic Vedic Panchang rule), falling back to 06:00 local
+  const sunriseDate = astro.sunriseUtc ? new Date(astro.sunriseUtc) : astro.utcDate;
+  const sunsetDate = astro.sunsetUtc ? new Date(astro.sunsetUtc) : new Date(sunriseDate.getTime() + 12 * 3600000);
+  const evalTime = Astronomy.MakeTime(sunriseDate);
+
+  const ay = computeAyanamsa(evalTime, ayanamsa);
+  const sunTrop = computeBodyApparentEcliptic('Sun', evalTime, 'true').lon;
+  const moonTrop = computeBodyApparentEcliptic('Moon', evalTime, 'true').lon;
+  const sunSid = norm360(sunTrop - ay);
+  const moonSid = norm360(moonTrop - ay);
+
+  // 1. Vara (Weekday at sunrise)
+  const localDayNum = new Date(
+    Date.UTC(Number(dateIso.slice(0, 4)), Number(dateIso.slice(5, 7)) - 1, Number(dateIso.slice(8, 10))),
+  ).getUTCDay();
+  const varaObj = VARA_LIST[localDayNum];
+
+  // 2. Tithi (Moon - Sun) / 12°
+  const tithiAngle = norm360(moonSid - sunSid);
+  const tithiIdx = Math.floor(tithiAngle / 12) % 30;
+  const tithiElapsed = ((tithiAngle % 12) / 12) * 100;
+  const nextTithiTarget = ((tithiIdx + 1) * 12) % 360;
+  const tithiEndUtc = findAngularCrossing(sunriseDate, 36, nextTithiTarget, (t) => {
+    const m = computeBodyApparentEcliptic('Moon', t, 'true').lon;
+    const s = computeBodyApparentEcliptic('Sun', t, 'true').lon;
+    return norm360(m - s);
+  });
+
+  // 3. Nakshatra (Moon sidereal / 13°20')
+  const nakSpan = 360 / 27;
+  const nakIdx = Math.floor(moonSid / nakSpan) % 27;
+  const nakPos = moonSid - nakIdx * nakSpan;
+  const nakElapsed = (nakPos / nakSpan) * 100;
+  const pada = Math.min(4, Math.floor(nakPos / (nakSpan / 4)) + 1);
+  const nextNakTarget = norm360((nakIdx + 1) * nakSpan);
+  const nakEndUtc = findAngularCrossing(sunriseDate, 36, nextNakTarget, (t) => {
+    const m = computeBodyApparentEcliptic('Moon', t, 'true').lon;
+    const a = computeAyanamsa(t, ayanamsa);
+    return norm360(m - a);
+  });
+
+  // 4. Nitya Yoga (Sun + Moon sidereal) / 13°20'
+  const yogaAngle = norm360(sunSid + moonSid);
+  const yogaIdx = Math.floor(yogaAngle / nakSpan) % 27;
+  const yogaElapsed = ((yogaAngle % nakSpan) / nakSpan) * 100;
+  const nextYogaTarget = norm360((yogaIdx + 1) * nakSpan);
+  const yogaEndUtc = findAngularCrossing(sunriseDate, 36, nextYogaTarget, (t) => {
+    const m = computeBodyApparentEcliptic('Moon', t, 'true').lon;
+    const s = computeBodyApparentEcliptic('Sun', t, 'true').lon;
+    const a = computeAyanamsa(t, ayanamsa);
+    return norm360(m + s - 2 * a);
+  });
+
+  // 5. Karana (half-Tithi = 6°)
+  const karanaNum = Math.floor(tithiAngle / 6); // 0..59
+  let karanaName = 'Bava';
+  if (karanaNum === 0) karanaName = 'Kimstughna';
+  else if (karanaNum === 57) karanaName = 'Shakuni';
+  else if (karanaNum === 58) karanaName = 'Chatushpada';
+  else if (karanaNum === 59) karanaName = 'Naga';
+  else karanaName = KARANA_MOVABLE[(karanaNum - 1) % 7];
+  const karanaElapsed = ((tithiAngle % 6) / 6) * 100;
+
+  // 6. Octant timings (Rahu Kaal, Yamaganda, Gulika)
+  const dayMs = Math.max(3600000, sunsetDate.getTime() - sunriseDate.getTime());
+  const octMs = dayMs / 8;
+  const fmtOctant = (oct1Based: number) => {
+    const s = new Date(sunriseDate.getTime() + (oct1Based - 1) * octMs);
+    const e = new Date(sunriseDate.getTime() + oct1Based * octMs);
+    return {
+      start: formatUtcToLocalTime(s, timezone) ?? '',
+      end: formatUtcToLocalTime(e, timezone) ?? '',
+    };
+  };
+
+  // Abhijit Muhurat (8th of 15 daytime Muhurtas, centered on solar noon)
+  const muhurtaMs = dayMs / 15;
+  const abhijitStart = new Date(sunriseDate.getTime() + 7 * muhurtaMs);
+  const abhijitEnd = new Date(sunriseDate.getTime() + 8 * muhurtaMs);
+  const brahmaStart = new Date(sunriseDate.getTime() - 96 * 60000);
+  const brahmaEnd = new Date(sunriseDate.getTime() - 48 * 60000);
+
+  // Live Transits at noon local
+  const cusps = computeHouseCusps(
+    astro.ascendantTropical,
+    astro.mcTropical,
+    ramcDeg,
+    astro.obliquityTrueDeg,
+    latitude,
+    astro.ayanamsaDeg,
+    'placidus',
+  );
+  const { planets } = computeAllPlanets(initialTime, astro, cusps, 'true');
+  const transits = planets.filter((p) => VEDIC_PLANETS.includes(p.id as VedicPlanetId));
+
+  // Sade Sati & Dhaiya (Panoti) relative to natal Moon
+  let sadeSati: PanchangData['sadeSati'] = null;
+  if (typeof natalMoonRashiIndex === 'number') {
+    const satTransit = transits.find((p) => p.id === 'Saturn')!;
+    const hFromMoon = ((satTransit.rashiIndex - natalMoonRashiIndex + 12) % 12) + 1;
+    let phase: NonNullable<PanchangData['sadeSati']>['phase'] = 'None';
+    let active = false;
+    let description = `Transit Saturn occupies house ${hFromMoon} (${satTransit.rashiName}) from natal Moon (${RASHIS[natalMoonRashiIndex].en}). Neither Sade Sati nor Dhaiya is active.`;
+    let descriptionHi = `गोचर शनि जन्म चंद्र (${RASHIS[natalMoonRashiIndex].hi}) से ${hFromMoon}वें भाव (${RASHIS[satTransit.rashiIndex].hi}) में स्थित हैं। वर्तमान में न साढ़ेसाती है न ढैय्या।`;
+
+    if (hFromMoon === 12) {
+      phase = 'Rising (1st)';
+      active = true;
+      description = 'Sade Sati Phase 1 (Rising): Saturn transits the 12th sign from natal Moon — emphasizes financial discipline, reflection, and long-term restructuring.';
+      descriptionHi = 'साढ़ेसाती प्रथम चरण (उदय): शनि जन्म चंद्र से 12वें भाव में गोचर कर रहे हैं — यह वित्तीय अनुशासन, आत्मचिंतन और दीर्घकालिक पुनर्गठन का समय है।';
+    } else if (hFromMoon === 1) {
+      phase = 'Peak (2nd)';
+      active = true;
+      description = 'Sade Sati Phase 2 (Peak): Saturn transits directly over natal Moon — intensifies responsibility, maturity, and methodical career consolidation.';
+      descriptionHi = 'साढ़ेसाती द्वितीय चरण (शिखर / जन्म शनि): शनि सीधे जन्म चंद्र के ऊपर गोचर कर रहे हैं — यह उत्तरदायित्व, परिपक्वता और कर्मक्षेत्र की सुदृढ़ता का चरण है।';
+    } else if (hFromMoon === 2) {
+      phase = 'Setting (3rd)';
+      active = true;
+      description = 'Sade Sati Phase 3 (Setting): Saturn transits the 2nd sign from natal Moon — focuses on family obligations, careful budgeting, and harvesting prior discipline.';
+      descriptionHi = 'साढ़ेसाती तृतीय चरण (अस्त): शनि जन्म चंद्र से द्वितीय भाव में गोचर कर रहे हैं — यह पारिवारिक दायित्व, संतुलित व्यय और पूर्व परिश्रम के फल का समय है।';
+    } else if (hFromMoon === 4) {
+      phase = 'Small Panoti / Dhaiya (4th)';
+      active = true;
+      description = 'Kantaka Shani / 4th-House Dhaiya: Saturn transits the 4th sign from natal Moon — invites patience in domestic and property matters.';
+      descriptionHi = 'कंटक शनि / चतुर्थ ढैय्या: शनि जन्म चंद्र से चतुर्थ भाव में गोचर कर रहे हैं — गृह व संपत्ति विषयों में धैर्य और संयम लाभदायक रहेगा।';
+    } else if (hFromMoon === 8) {
+      phase = 'Small Panoti / Dhaiya (8th)';
+      active = true;
+      description = 'Ashtama Shani / 8th-House Dhaiya: Saturn transits the 8th sign from natal Moon — rewards prudent risk management and steady perseverance.';
+      descriptionHi = 'अष्टम शनि / अष्टम ढैय्या: शनि जन्म चंद्र से अष्टम भाव में गोचर कर रहे हैं — जोखिम प्रबंधन और धैर्यपूर्ण निरंतरता से सफलता मिलेगी।';
+    }
+
+    sadeSati = {
+      active,
+      phase,
+      natalMoonRashi: RASHIS[natalMoonRashiIndex].en,
+      transitSaturnRashi: satTransit.rashiName,
+      houseFromMoon: hFromMoon,
+      description,
+      descriptionHi,
+    };
+  }
+
+  return {
+    dateIso,
+    placeName,
+    latitude,
+    longitude,
+    timezone,
+    vara: { index: varaObj.index, name: varaObj.name, hindiName: varaObj.hi, lord: varaObj.lord },
+    tithi: {
+      index: tithiIdx + 1,
+      name: TITHI_NAMES[tithiIdx],
+      paksha: tithiIdx < 15 ? 'Shukla' : 'Krishna',
+      percentElapsed: Number(tithiElapsed.toFixed(1)),
+      endTimeLocal: formatUtcToLocalTime(tithiEndUtc, timezone),
+    },
+    nakshatra: {
+      index: nakIdx + 1,
+      name: NAKSHATRAS[nakIdx].en,
+      pada,
+      lord: NAKSHATRAS[nakIdx].lord,
+      percentElapsed: Number(nakElapsed.toFixed(1)),
+      endTimeLocal: formatUtcToLocalTime(nakEndUtc, timezone),
+    },
+    yoga: {
+      index: yogaIdx + 1,
+      name: NITYA_YOGA_NAMES[yogaIdx],
+      percentElapsed: Number(yogaElapsed.toFixed(1)),
+      endTimeLocal: formatUtcToLocalTime(yogaEndUtc, timezone),
+    },
+    karana: {
+      index: karanaNum + 1,
+      name: karanaName,
+      percentElapsed: Number(karanaElapsed.toFixed(1)),
+    },
+    moonRashi: RASHIS[Math.floor(moonSid / 30) % 12].en,
+    sunRashi: RASHIS[Math.floor(sunSid / 30) % 12].en,
+    sunriseLocal: formatUtcToLocalTime(sunriseDate, timezone),
+    sunsetLocal: formatUtcToLocalTime(sunsetDate, timezone),
+    moonriseLocal: formatUtcToLocalTime(astro.moonriseUtc ? new Date(astro.moonriseUtc) : null, timezone),
+    moonsetLocal: formatUtcToLocalTime(astro.moonsetUtc ? new Date(astro.moonsetUtc) : null, timezone),
+    rahuKaal: fmtOctant(RAHU_KAAL_OCTANT[localDayNum]),
+    yamaganda: fmtOctant(YAMAGANDA_OCTANT[localDayNum]),
+    gulikaKaal: fmtOctant(GULIKA_OCTANT[localDayNum]),
+    abhijitMuhurat: {
+      start: formatUtcToLocalTime(abhijitStart, timezone) ?? '',
+      end: formatUtcToLocalTime(abhijitEnd, timezone) ?? '',
+    },
+    brahmaMuhurat: {
+      start: formatUtcToLocalTime(brahmaStart, timezone) ?? '',
+      end: formatUtcToLocalTime(brahmaEnd, timezone) ?? '',
+    },
+    transits,
+    sadeSati,
+  };
+}

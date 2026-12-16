@@ -1,0 +1,6 @@
+{
+  "name": "GrahaGanita",
+  "description": "Precision Vedic, KP, Lal Kitab, Jaimini, Tajika Varshaphal, Ashtakoota Matchmaking, and Panchang astrology workstation powered by a deterministic astronomical calculation engine, live birthplace location lookup, and Firebase Firestore.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

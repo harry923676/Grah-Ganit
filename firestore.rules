@@ -1,0 +1,313 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Default-deny everything not explicitly matched
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------- HARDENED GLOBAL PRIMITIVES ----------
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.uid == userId;
+    }
+
+    function parentUserExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    function isValidAyanamsa(val) {
+      return val in ['lahiri', 'lahiri_mean', 'kp_old', 'kp_new', 'kp_khullar', 'raman', 'sayana'];
+    }
+
+    function isValidHouseSystem(val) {
+      return val in ['placidus', 'sripati', 'equal', 'whole_sign'];
+    }
+
+    function isValidNodeMode(val) {
+      return val in ['true', 'mean'];
+    }
+
+    function isValidDateStr(val) {
+      return val is string
+        && val.size() == 10
+        && val.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidTimeStr(val) {
+      return val is string
+        && val.size() == 8
+        && val.matches('^\\d{2}:\\d{2}:\\d{2}$');
+    }
+
+    function isValidLatitude(val) {
+      return val is number && val >= -89.9 && val <= 89.9;
+    }
+
+    function isValidLongitude(val) {
+      return val is number && val >= -180 && val <= 180;
+    }
+
+    function isValidDashaYearDays(val) {
+      return val is number && (val == 360 || val == 365.25 || (val >= 365.242 && val <= 365.243));
+    }
+
+    // ---------- VALIDATION BLUEPRINTS (ANTI-UPDATE-GAP) ----------
+
+    function isValidUserAccount(data) {
+      return data.keys().hasAll([
+          'ownerId', 'email', 'displayName',
+          'defaultChartStyle', 'defaultAyanamsa', 'defaultLanguage',
+          'defaultTheme', 'nodeMode', 'dashaYearDays',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'email', 'displayName',
+          'defaultChartStyle', 'defaultAyanamsa', 'defaultLanguage',
+          'defaultTheme', 'nodeMode', 'dashaYearDays',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.email is string && data.email.size() <= 254
+        && data.displayName is string && data.displayName.size() <= 120
+        && data.defaultChartStyle in ['north', 'south', 'east']
+        && isValidAyanamsa(data.defaultAyanamsa)
+        && data.defaultLanguage in ['en', 'hi']
+        && data.defaultTheme in ['light', 'dark']
+        && isValidNodeMode(data.nodeMode)
+        && isValidDashaYearDays(data.dashaYearDays)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidKundaliProfile(data) {
+      return data.keys().hasAll([
+          'ownerId', 'name', 'gender', 'birthDate', 'birthTime',
+          'placeName', 'latitude', 'longitude', 'timezone',
+          'ayanamsa', 'houseSystem', 'nodeMode',
+          'notes', 'tags', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'name', 'gender', 'birthDate', 'birthTime',
+          'placeName', 'latitude', 'longitude', 'timezone', 'utcOffsetMinutes',
+          'ayanamsa', 'houseSystem', 'nodeMode',
+          'notes', 'tags', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.gender in ['male', 'female', 'other', 'unspecified']
+        && isValidDateStr(data.birthDate)
+        && isValidTimeStr(data.birthTime)
+        && data.placeName is string && data.placeName.size() >= 1 && data.placeName.size() <= 160
+        && isValidLatitude(data.latitude)
+        && isValidLongitude(data.longitude)
+        && data.timezone is string && data.timezone.size() >= 1 && data.timezone.size() <= 80
+        && (!('utcOffsetMinutes' in data) || data.utcOffsetMinutes == null || (data.utcOffsetMinutes is number && data.utcOffsetMinutes >= -840 && data.utcOffsetMinutes <= 840))
+        && isValidAyanamsa(data.ayanamsa)
+        && isValidHouseSystem(data.houseSystem)
+        && isValidNodeMode(data.nodeMode)
+        && data.notes is string && data.notes.size() <= 2000
+        && data.tags is string && data.tags.size() <= 200
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSavedMatch(data) {
+      return data.keys().hasAll([
+          'ownerId', 'title',
+          'boyName', 'boyBirthDate', 'boyBirthTime', 'boyPlaceName', 'boyLatitude', 'boyLongitude', 'boyTimezone',
+          'girlName', 'girlBirthDate', 'girlBirthTime', 'girlPlaceName', 'girlLatitude', 'girlLongitude', 'girlTimezone',
+          'totalScore', 'notes', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'title',
+          'boyName', 'boyBirthDate', 'boyBirthTime', 'boyPlaceName', 'boyLatitude', 'boyLongitude', 'boyTimezone',
+          'girlName', 'girlBirthDate', 'girlBirthTime', 'girlPlaceName', 'girlLatitude', 'girlLongitude', 'girlTimezone',
+          'totalScore', 'notes', 'createdAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+        && data.boyName is string && data.boyName.size() >= 1 && data.boyName.size() <= 120
+        && isValidDateStr(data.boyBirthDate)
+        && isValidTimeStr(data.boyBirthTime)
+        && data.boyPlaceName is string && data.boyPlaceName.size() >= 1 && data.boyPlaceName.size() <= 160
+        && isValidLatitude(data.boyLatitude)
+        && isValidLongitude(data.boyLongitude)
+        && data.boyTimezone is string && data.boyTimezone.size() >= 1 && data.boyTimezone.size() <= 80
+        && data.girlName is string && data.girlName.size() >= 1 && data.girlName.size() <= 120
+        && isValidDateStr(data.girlBirthDate)
+        && isValidTimeStr(data.girlBirthTime)
+        && data.girlPlaceName is string && data.girlPlaceName.size() >= 1 && data.girlPlaceName.size() <= 160
+        && isValidLatitude(data.girlLatitude)
+        && isValidLongitude(data.girlLongitude)
+        && data.girlTimezone is string && data.girlTimezone.size() >= 1 && data.girlTimezone.size() <= 80
+        && data.totalScore is number && data.totalScore >= 0 && data.totalScore <= 36
+        && data.notes is string && data.notes.size() <= 1000
+        && data.createdAt is timestamp;
+    }
+
+    function isValidWorksheet(data) {
+      return data.keys().hasAll(['ownerId', 'title', 'layoutWidgets', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'title', 'layoutWidgets', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 100
+        && data.layoutWidgets is list
+        && data.layoutWidgets.size() >= 1
+        && data.layoutWidgets.size() <= 12
+        && data.layoutWidgets[0] is string
+        && data.layoutWidgets.hasOnly([
+          'D1', 'D9', 'D10', 'CHANDRA', 'BHAVA', 'PLANETS', 'DASHAS', 'KP_CUSPS', 'SAV'
+        ])
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // ---------- COLLECTION RULES ----------
+
+    // Private User Account & Preferences (PII strictly owner-isolated; list forbidden)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isVerifiedOwner(userId);
+      allow list: if false;
+
+      allow create: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidUserAccount(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidUserAccount(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Update calculation & UI preferences
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'defaultChartStyle', 'defaultAyanamsa', 'defaultLanguage',
+            'defaultTheme', 'nodeMode', 'dashaYearDays', 'updatedAt'
+          ]) ||
+          // Action: Sync Google displayName / email on sign-in
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'email', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isValidId(userId) && isVerifiedOwner(userId);
+
+      // Subcollection: Saved Kundali Birth Chart Profiles
+      match /profiles/{profileId} {
+        allow get: if isValidId(userId) && isValidId(profileId) && isVerifiedOwner(userId);
+        allow list: if isValidId(userId)
+          && isVerifiedOwner(userId)
+          && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(profileId)
+          && isVerifiedOwner(userId)
+          && isValidKundaliProfile(incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+
+        allow update: if isValidId(userId)
+          && isValidId(profileId)
+          && isVerifiedOwner(userId)
+          && isValidKundaliProfile(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId)
+          && (
+            // Action: Edit birth chart details & calculation settings
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'gender', 'birthDate', 'birthTime',
+              'placeName', 'latitude', 'longitude', 'timezone', 'utcOffsetMinutes',
+              'ayanamsa', 'houseSystem', 'nodeMode',
+              'notes', 'tags', 'updatedAt'
+            ])
+          );
+
+        allow delete: if isValidId(userId) && isValidId(profileId) && isVerifiedOwner(userId);
+      }
+
+      // Subcollection: Saved Ashtakoota Matchmaking Reports
+      match /matches/{matchId} {
+        allow get: if isValidId(userId) && isValidId(matchId) && isVerifiedOwner(userId);
+        allow list: if isValidId(userId)
+          && isVerifiedOwner(userId)
+          && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(matchId)
+          && isVerifiedOwner(userId)
+          && isValidSavedMatch(incoming())
+          && incoming().createdAt == request.time
+          && parentUserExists(userId);
+
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(matchId) && isVerifiedOwner(userId);
+      }
+
+      // Subcollection: Saved Custom Studio Worksheets
+      match /worksheets/{worksheetId} {
+        allow get: if isValidId(userId) && isValidId(worksheetId) && isVerifiedOwner(userId);
+        allow list: if isValidId(userId)
+          && isVerifiedOwner(userId)
+          && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(worksheetId)
+          && isVerifiedOwner(userId)
+          && isValidWorksheet(incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+
+        allow update: if isValidId(userId)
+          && isValidId(worksheetId)
+          && isVerifiedOwner(userId)
+          && isValidWorksheet(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId)
+          && (
+            // Action: Update worksheet title & widget layout
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'layoutWidgets', 'updatedAt'
+            ])
+          );
+
+        allow delete: if isValidId(userId) && isValidId(worksheetId) && isVerifiedOwner(userId);
+      }
+    }
+  }
+}

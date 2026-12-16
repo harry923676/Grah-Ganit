@@ -1,0 +1,351 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Authenticated user profile and workspace preferences strictly isolated to the owner.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the account owner."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254,
+          "description": "Verified Google account email (private PII)."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "User display name."
+        },
+        "defaultChartStyle": {
+          "type": "string",
+          "enum": ["north", "south", "east"],
+          "description": "Preferred Kundali chart layout style."
+        },
+        "defaultAyanamsa": {
+          "type": "string",
+          "enum": ["lahiri", "lahiri_mean", "kp_old", "kp_new", "kp_khullar", "raman", "sayana"],
+          "description": "Preferred Ayanamsa calculation system."
+        },
+        "defaultLanguage": {
+          "type": "string",
+          "enum": ["en", "hi"],
+          "description": "Preferred interface language."
+        },
+        "defaultTheme": {
+          "type": "string",
+          "enum": ["light", "dark"],
+          "description": "Preferred color theme."
+        },
+        "nodeMode": {
+          "type": "string",
+          "enum": ["true", "mean"],
+          "description": "Preferred Rahu/Ketu calculation mode."
+        },
+        "dashaYearDays": {
+          "type": "number",
+          "description": "Dasha year convention in days (365.25, 365.242199, or 360)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of account creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "email",
+        "displayName",
+        "defaultChartStyle",
+        "defaultAyanamsa",
+        "defaultLanguage",
+        "defaultTheme",
+        "nodeMode",
+        "dashaYearDays",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "KundaliProfile": {
+      "title": "KundaliProfile",
+      "description": "Saved birth chart profile owned by a single user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "gender": {
+          "type": "string",
+          "enum": ["male", "female", "other", "unspecified"]
+        },
+        "birthDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "birthTime": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 8,
+          "pattern": "^\\d{2}:\\d{2}:\\d{2}$"
+        },
+        "placeName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "latitude": {
+          "type": "number"
+        },
+        "longitude": {
+          "type": "number"
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "utcOffsetMinutes": {
+          "type": "number"
+        },
+        "ayanamsa": {
+          "type": "string",
+          "enum": ["lahiri", "lahiri_mean", "kp_old", "kp_new", "kp_khullar", "raman", "sayana"]
+        },
+        "houseSystem": {
+          "type": "string",
+          "enum": ["placidus", "sripati", "equal", "whole_sign"]
+        },
+        "nodeMode": {
+          "type": "string",
+          "enum": ["true", "mean"]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "tags": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "gender",
+        "birthDate",
+        "birthTime",
+        "placeName",
+        "latitude",
+        "longitude",
+        "timezone",
+        "ayanamsa",
+        "houseSystem",
+        "nodeMode",
+        "notes",
+        "tags",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedMatch": {
+      "title": "SavedMatch",
+      "description": "Saved Ashtakoota matchmaking report owned by a single user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "boyName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "boyBirthDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "boyBirthTime": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 8,
+          "pattern": "^\\d{2}:\\d{2}:\\d{2}$"
+        },
+        "boyPlaceName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "boyLatitude": {
+          "type": "number"
+        },
+        "boyLongitude": {
+          "type": "number"
+        },
+        "boyTimezone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "girlName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "girlBirthDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "girlBirthTime": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 8,
+          "pattern": "^\\d{2}:\\d{2}:\\d{2}$"
+        },
+        "girlPlaceName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "girlLatitude": {
+          "type": "number"
+        },
+        "girlLongitude": {
+          "type": "number"
+        },
+        "girlTimezone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "totalScore": {
+          "type": "number"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "boyName",
+        "boyBirthDate",
+        "boyBirthTime",
+        "boyPlaceName",
+        "boyLatitude",
+        "boyLongitude",
+        "boyTimezone",
+        "girlName",
+        "girlBirthDate",
+        "girlBirthTime",
+        "girlPlaceName",
+        "girlLatitude",
+        "girlLongitude",
+        "girlTimezone",
+        "totalScore",
+        "notes",
+        "createdAt"
+      ]
+    },
+    "Worksheet": {
+      "title": "Worksheet",
+      "description": "Custom multi-widget astrology studio worksheet owned by a single user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "layoutWidgets": {
+          "type": "array",
+          "description": "Bounded list of allowed widget identifiers (max 12)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "layoutWidgets",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Private user account profile and calculation preferences."
+    },
+    "/users/{userId}/profiles/{profileId}": {
+      "schema": { "$ref": "#/entities/KundaliProfile" },
+      "description": "User's saved Kundali birth chart profiles."
+    },
+    "/users/{userId}/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/SavedMatch" },
+      "description": "User's saved Ashtakoota matchmaking reports."
+    },
+    "/users/{userId}/worksheets/{worksheetId}": {
+      "schema": { "$ref": "#/entities/Worksheet" },
+      "description": "User's saved custom studio worksheet configurations."
+    }
+  }
+}

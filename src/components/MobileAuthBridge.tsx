@@ -34,7 +34,7 @@ export const MobileAuthBridge: React.FC = () => {
     }
     const url = buildDeepLink(tokens);
     setReturnUrl(url);
-    window.location.href = url;
+    window.location.assign(url);
   };
 
   // Handle redirect-fallback completion if popup was blocked by browser
@@ -74,8 +74,19 @@ export const MobileAuthBridge: React.FC = () => {
     }
   };
 
+  const handleRedirectFallback = async () => {
+    setError(null);
+    setBusy(true);
+    try {
+      await signInWithGoogleRedirect();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to start redirect sign-in.');
+      setBusy(false);
+    }
+  };
+
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-8 bg-[#FBF9F5] dark:bg-[#11100E] text-[#1C1917] dark:text-[#F2EDE4]">
+    <div className="min-h-dvh flex items-center justify-center px-4 py-8 bg-[#FBF9F5] dark:bg-[#11100E] text-[#1C1917] dark:text-[#F2EDE4]">
       <div className="w-full max-w-md rounded-xl border border-[#E2DACB] dark:border-[#2D2924] bg-white dark:bg-[#181512] p-6 sm:p-8 shadow-sm space-y-5">
         <div className="space-y-1.5">
           <div className="font-serif text-3xl font-bold tracking-tight text-[#9A3412] dark:text-[#F59E0B]">
@@ -86,7 +97,7 @@ export const MobileAuthBridge: React.FC = () => {
           </h1>
           <p className="text-xs leading-relaxed text-[#575047] dark:text-[#B8AFA3]">
             {isHi
-              ? 'अपने सहेजे गए कुंडली चार्ट, मिलान रिपोर्ट और प्राथमिकताएँ सिंक करने के लिए सुरक्षित ब्राउज़र सत्र में Google से साइन-इन करें।'
+              ? 'अपने सहेजे गए कुंडली चार्ट, मिलान रिपोर्ट और प्राथमिकताएँ सिंक करने के लिए Chrome में Google से साइन-इन करें।'
               : 'Authenticate securely with Google in Chrome to sync your saved Kundalis, matchmaking reports, and preferences back to the Android app.'}
           </p>
         </div>
@@ -103,8 +114,8 @@ export const MobileAuthBridge: React.FC = () => {
               <CheckCircle2 className="w-4 h-4 shrink-0" />
               <span>
                 {isHi
-                  ? 'साइन-इन सफल रहा! अब ग्रहगणित ऐप पर लौटें।'
-                  : 'Signed in! Returning you to the GrahaGanita app…'}
+                  ? 'साइन-इन सफल रहा! यदि ऐप अपने आप न खुले तो नीचे टैप करें।'
+                  : 'Signed in! Tap below if GrahaGanita did not reopen automatically.'}
               </span>
             </div>
             <a
@@ -116,21 +127,35 @@ export const MobileAuthBridge: React.FC = () => {
             </a>
           </div>
         ) : (
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => {
-              void handleContinue();
-            }}
-            className="w-full min-h-[48px] inline-flex items-center justify-center gap-2.5 rounded-lg border border-[#D8CEBC] dark:border-[#3A342C] bg-[#FBF9F5] dark:bg-[#221E1A] hover:bg-[#EFE9DC] dark:hover:bg-[#2B2520] text-[#1C1917] dark:text-[#F2EDE4] text-sm font-semibold px-4 transition-colors disabled:opacity-60"
-          >
-            {busy ? (
-              <Loader2 className="w-4 h-4 animate-spin text-[#9A3412] dark:text-[#F59E0B]" />
-            ) : (
-              <GoogleLogoSVG className="w-4 h-4 shrink-0" />
-            )}
-            <span>{isHi ? 'Google से जारी रखें' : 'Continue with Google'}</span>
-          </button>
+          <div className="space-y-3">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                void handleContinue();
+              }}
+              className="w-full min-h-[48px] inline-flex items-center justify-center gap-2.5 rounded-lg border border-[#D8CEBC] dark:border-[#3A342C] bg-[#FBF9F5] dark:bg-[#221E1A] hover:bg-[#EFE9DC] dark:hover:bg-[#2B2520] text-[#1C1917] dark:text-[#F2EDE4] text-sm font-semibold px-4 transition-colors disabled:opacity-60"
+            >
+              {busy ? (
+                <Loader2 className="w-4 h-4 animate-spin text-[#9A3412] dark:text-[#F59E0B]" />
+              ) : (
+                <GoogleLogoSVG className="w-4 h-4 shrink-0" />
+              )}
+              <span>{isHi ? 'Google से जारी रखें' : 'Continue with Google'}</span>
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                void handleRedirectFallback();
+              }}
+              className="w-full py-2 text-xs font-medium text-[#6B6257] dark:text-[#A39A8E] hover:text-[#9A3412] dark:hover:text-[#F59E0B] underline underline-offset-2 disabled:opacity-50"
+            >
+              {isHi
+                ? 'पॉपअप अवरुद्ध होने पर रीडायरेक्ट से साइन-इन करें'
+                : 'Popup blocked? Sign in with page redirect instead'}
+            </button>
+          </div>
         )}
       </div>
     </div>

@@ -1,7 +1,11 @@
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { App as CapApp } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
 import { StatusBar, Style } from '@capacitor/status-bar';
+
+const ExternalAuthBrowser = registerPlugin<{
+  openUrl(options: { url: string }): Promise<void>;
+}>('ExternalAuthBrowser');
 
 const DEFAULT_HOSTED_APP_URL = 'https://grah-ganit-sigma.vercel.app';
 const LEGACY_UNPUBLISHED_PRE_URL = 'https://ais-pre-edm3wpsgdxc5bj43k57xml-16208643546.asia-southeast1.run.app';
@@ -280,6 +284,16 @@ export async function openMobileAuthInBrowser(language: string, overrideUrl?: st
     );
   }
   const authUrl = `${preflight.url}/?mobile_auth=1&lang=${encodeURIComponent(language === 'hi' ? 'hi' : 'en')}`;
+
+  if (isNativeAndroid()) {
+    try {
+      await ExternalAuthBrowser.openUrl({ url: authUrl });
+      return;
+    } catch {
+      // Fallback to Capacitor Browser if native plugin is unavailable
+    }
+  }
+
   await Browser.open({
     url: authUrl,
     toolbarColor: '#9A3412',
@@ -299,16 +313,37 @@ export async function closeSystemBrowser(): Promise<void> {
 export function onSystemBrowserFinished(cb: () => void): () => void {
   if (!isNativePlatform()) return () => {};
   let removed = false;
-  let listenerHandle: { remove: () => Promise<void> } | null = null;
+  let resumeTimer: number | null = null;
+  let browserHandle: { remove: () => Promise<void> } | null = null;
+  let appStateHandle: { remove: () => Promise<void> } | null = null;
+
   void Browser.addListener('browserFinished', cb)
     .then((handle) => {
       if (removed) void handle.remove();
-      else listenerHandle = handle;
+      else browserHandle = handle;
     })
     .catch(() => {});
+
+  // Also reset sign-in state when returning to app from external Chrome via Back button
+  void CapApp.addListener('appStateChange', ({ isActive }) => {
+    if (!isActive || removed) return;
+    if (resumeTimer !== null) window.clearTimeout(resumeTimer);
+    resumeTimer = window.setTimeout(() => {
+      resumeTimer = null;
+      if (!removed) cb();
+    }, 650);
+  })
+    .then((handle) => {
+      if (removed) void handle.remove();
+      else appStateHandle = handle;
+    })
+    .catch(() => {});
+
   return () => {
     removed = true;
-    if (listenerHandle) void listenerHandle.remove();
+    if (resumeTimer !== null) window.clearTimeout(resumeTimer);
+    if (browserHandle) void browserHandle.remove();
+    if (appStateHandle) void appStateHandle.remove();
   };
 }
 
@@ -342,12 +377,13 @@ export function registerAuthDeepLinkHandler(
   if (!isNativeAndroid()) return () => {};
   let removed = false;
   let listenerHandle: { remove: () => Promise<void> } | null = null;
+  const seenUrls = new Set<string>();
 
   const handleUrl = (url?: string) => {
-    if (!url || removed) return;
+    if (!url || removed || seenUrls.has(url)) return;
     const payload = parseAuthCallbackUrl(url);
     if (!payload) return;
-    void closeSystemBrowser();
+    seenUrls.add(url);
     onAuthPayload(payload);
   };
 

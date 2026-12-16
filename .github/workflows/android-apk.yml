@@ -10,13 +10,16 @@ on:
 jobs:
   build-android-apk:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
 
     steps:
       - name: Checkout Source Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: '22'
 
@@ -33,13 +36,13 @@ jobs:
         run: npx cap sync android
 
       - name: Set up Java 21 (Temurin)
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '21'
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Make Gradle Wrapper Executable
         working-directory: android
@@ -49,9 +52,51 @@ jobs:
         working-directory: android
         run: ./gradlew assembleDebug --stacktrace
 
-      - name: Upload GrahaGanita Debug APK
-        uses: actions/upload-artifact@v4
+      - name: Prepare GrahaGanita APK Asset
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk GrahaGanita.apk
+
+      - name: Upload GrahaGanita Debug APK Artifact
+        uses: actions/upload-artifact@v5
         with:
           name: GrahaGanita-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: GrahaGanita.apk
           retention-days: 30
+
+      - name: Publish APK to GitHub Releases
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: GrahaGanita Android v1.0.${{ github.run_number }}
+          body: Automated Android APK build for GrahaGanita. Download GrahaGanita.apk directly below to install on Android.
+          files: GrahaGanita.apk
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish APK to GitHub Packages (Maven)
+        if: github.event_name != 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          REPO_LOWER=$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
+          mkdir -p ~/.m2
+          cat <<EOF > ~/.m2/settings.xml
+          <settings>
+            <servers>
+              <server>
+                <id>github</id>
+                <username>${{ github.actor }}</username>
+                <password>${{ secrets.GITHUB_TOKEN }}</password>
+              </server>
+            </servers>
+          </settings>
+          EOF
+          mvn -B deploy:deploy-file \
+            -DgroupId=com.grahaganita.app \
+            -DartifactId=grahaganita-android \
+            -Dversion="1.0.${{ github.run_number }}" \
+            -Dpackaging=apk \
+            -Dfile=GrahaGanita.apk \
+            -DrepositoryId=github \
+            -Durl="https://maven.pkg.github.com/${REPO_LOWER}"

@@ -121,7 +121,7 @@ export const GoogleAuthControl: React.FC<GoogleAuthControlProps> = ({
             className="w-6 h-6 rounded-full object-cover border border-[#E2DACB] dark:border-[#342E27]"
           />
         ) : (
-          <span className="w-6 h-6 rounded-full bg-[#9A3412] dark:bg-[#D97706] text-white text-[10px] font-semibold inline-flex items-center justify-center">
+          <span className="w-7 h-7 rounded-full bg-[#9A3412] dark:bg-[#D97706] text-white text-xs font-semibold inline-flex items-center justify-center">
             {initials || 'U'}
           </span>
         )}
@@ -138,7 +138,7 @@ export const GoogleAuthControl: React.FC<GoogleAuthControlProps> = ({
             <div className="text-xs font-semibold text-[#1C1917] dark:text-[#F2EDE4] truncate">
               {displayName}
             </div>
-            <div className="text-[11px] text-[#6B6257] dark:text-[#A39A8E] truncate mt-0.5">
+            <div className="text-xs text-[#6B6257] dark:text-[#A39A8E] truncate mt-0.5">
               {user.email}
             </div>
           </div>
@@ -157,7 +157,7 @@ export const GoogleAuthControl: React.FC<GoogleAuthControlProps> = ({
                 <Bookmark className="w-3.5 h-3.5 text-[#9A3412] dark:text-[#F59E0B]" />
                 {language === 'hi' ? 'सहेजी गई कुंडलियाँ' : 'Saved Kundalis'}
               </span>
-              <span className="font-mono tabular-nums text-[11px] text-[#6B6257] dark:text-[#A39A8E]">
+              <span className="font-mono tabular-nums text-xs text-[#6B6257] dark:text-[#A39A8E]">
                 {savedProfilesCount}
               </span>
             </button>
@@ -175,7 +175,7 @@ export const GoogleAuthControl: React.FC<GoogleAuthControlProps> = ({
                 <HeartHandshake className="w-3.5 h-3.5 text-[#9A3412] dark:text-[#F59E0B]" />
                 {language === 'hi' ? 'कुंडली मिलान रिपोर्ट' : 'Saved Match Reports'}
               </span>
-              <span className="font-mono tabular-nums text-[11px] text-[#6B6257] dark:text-[#A39A8E]">
+              <span className="font-mono tabular-nums text-xs text-[#6B6257] dark:text-[#A39A8E]">
                 {savedMatchesCount}
               </span>
             </button>

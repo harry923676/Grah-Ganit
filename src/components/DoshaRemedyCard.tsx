@@ -58,11 +58,11 @@ export const DoshaRemedyCard: React.FC<DoshaRemedyCardProps> = ({
       <div className={`px-3.5 py-2 border-b ${cellBorderCls} flex flex-wrap items-center justify-between gap-2`}>
         <div className="flex items-center gap-2">
           <Sparkles className={`w-3.5 h-3.5 shrink-0 ${accentCls}`} />
-          <span className={`text-[11px] font-semibold uppercase tracking-wider ${accentCls}`}>
+          <span className={`text-xs font-semibold uppercase tracking-wider ${accentCls}`}>
             {t.remedyHeader}
           </span>
         </div>
-        <span className={`text-[11px] font-medium ${mutedCls}`}>
+        <span className={`text-xs font-medium ${mutedCls}`}>
           {isHi ? remedy.titleHi : remedy.titleEn}
         </span>
       </div>
@@ -95,7 +95,7 @@ export const DoshaRemedyCard: React.FC<DoshaRemedyCardProps> = ({
             {remedy.vedicMantraDevanagari}
           </div>
           {!isHi && (
-            <p className={`text-[11px] italic ${mutedCls}`}>
+            <p className={`text-xs italic ${mutedCls}`}>
               {remedy.vedicMantraTranslit}
             </p>
           )}
@@ -127,7 +127,7 @@ export const DoshaRemedyCard: React.FC<DoshaRemedyCardProps> = ({
         </div>
       </div>
 
-      <div className={`px-3.5 py-1.5 border-t ${cellBorderCls} text-[11px] ${mutedCls} flex flex-wrap items-center justify-between gap-2`}>
+      <div className={`px-3.5 py-2 border-t ${cellBorderCls} text-xs ${mutedCls} flex flex-wrap items-center justify-between gap-2`}>
         <span>
           <strong>{t.scriptureLabel}:</strong> {isHi ? remedy.scriptureRefHi : remedy.scriptureRefEn}
         </span>

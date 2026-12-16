@@ -625,7 +625,7 @@ export const BirthProfileDrawer: React.FC<BirthProfileDrawerProps> = ({
                           {p.birthDate} {p.birthTime} · {p.placeName}
                         </div>
                         {p.tags && (
-                          <div className="text-[11px] text-[#9A3412] dark:text-[#F59E0B] mt-0.5 truncate">
+                          <div className="text-xs text-[#9A3412] dark:text-[#F59E0B] mt-0.5 truncate">
                             {p.tags}
                           </div>
                         )}

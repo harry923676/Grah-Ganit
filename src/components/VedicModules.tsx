@@ -324,12 +324,12 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
                   <td className="py-2.5 px-3 font-medium text-[#1C1917] dark:text-[#F2EDE4] whitespace-nowrap">
                     {trPlanet(p.id, language)}
                     {p.isRetrograde && p.id !== 'Rahu' && p.id !== 'Ketu' && (
-                      <span className="ml-1.5 font-mono text-[11px] text-[#B45309] dark:text-[#F59E0B]">
+                      <span className="ml-1.5 font-mono text-xs text-[#B45309] dark:text-[#F59E0B]">
                         {isHi ? '[व]' : '[R]'}
                       </span>
                     )}
                     {p.isCombust && (
-                      <span className="ml-1 font-mono text-[11px] text-[#B91C1C] dark:text-[#F87171]">
+                      <span className="ml-1 font-mono text-xs text-[#B91C1C] dark:text-[#F87171]">
                         {isHi ? '[अ]' : '[C]'}
                       </span>
                     )}
@@ -784,7 +784,7 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
         <div className="flex flex-wrap items-center gap-3">
           {onChangeMangalSchool && (
             <div className="flex items-center gap-2">
-              <span className="text-[11px] font-medium text-[#6B6257] dark:text-[#A39A8E] whitespace-nowrap">
+              <span className="text-xs font-medium text-[#6B6257] dark:text-[#A39A8E] whitespace-nowrap">
                 {isHi ? 'मंगल परंपरा:' : 'Mangal Houses:'}
               </span>
               <div
@@ -800,7 +800,7 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
                     key={schoolKey}
                     type="button"
                     onClick={() => onChangeMangalSchool(schoolKey)}
-                    className={`px-2.5 py-1 text-[11px] font-mono font-medium rounded whitespace-nowrap transition-colors ${
+                    className={`px-2.5 py-1 text-xs font-mono font-medium rounded whitespace-nowrap transition-colors ${
                       activeMangalSchool === schoolKey
                         ? 'bg-[#FBF9F5] dark:bg-[#2B2620] text-[#9A3412] dark:text-[#F59E0B]'
                         : 'text-[#6B6257] dark:text-[#A39A8E] hover:text-[#1C1917] dark:hover:text-[#F2EDE4]'
@@ -885,7 +885,7 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
               </div>
 
               {metricsText && (
-                <div className="text-[11px] font-mono tabular-nums text-[#6B6257] dark:text-[#A39A8E] mt-1">
+                <div className="text-xs font-mono tabular-nums text-[#6B6257] dark:text-[#A39A8E] mt-1">
                   {metricsText}
                 </div>
               )}
@@ -910,7 +910,7 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
                 (!cancelsApplied || cancelsApplied.length === 0) &&
                 cancelsChecked &&
                 cancelsChecked.length > 0 && (
-                  <div className="mt-2 text-[11px] text-[#7C7163] dark:text-[#8F867A]">
+                  <div className="mt-2 text-xs text-[#7C7163] dark:text-[#8F867A]">
                     <span className="font-medium">
                       {isHi ? 'भंग परीक्षण (कोई अपवाद लागू नहीं): ' : 'Bhanga Audit (None Triggered): '}
                     </span>
@@ -927,7 +927,7 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
                 />
               )}
 
-              <div className="text-[11px] text-[#7C7163] dark:text-[#8F867A] mt-2.5 font-mono">
+              <div className="text-xs text-[#7C7163] dark:text-[#8F867A] mt-2.5 font-mono">
                 {y.id} · {isHi ? 'स्रोत' : 'Source'}: {y.sourceRef}
               </div>
             </div>

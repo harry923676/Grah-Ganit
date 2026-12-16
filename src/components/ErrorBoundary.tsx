@@ -31,7 +31,7 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
             <p className="text-xs text-[#6B6257] dark:text-[#A39A8E] leading-relaxed">
               GrahaGanita encountered an unexpected error while syncing or rendering data. Your local astronomical engine remains unaffected.
             </p>
-            <div className="p-2.5 rounded border border-[#D8CEBC] dark:border-[#342E27] bg-white/70 dark:bg-[#141210] font-mono text-[11px] break-all max-h-32 overflow-y-auto">
+            <div className="p-2.5 rounded border border-[#D8CEBC] dark:border-[#342E27] bg-white/70 dark:bg-[#141210] font-mono text-xs break-all max-h-32 overflow-y-auto">
               {this.state.message}
             </div>
             <button

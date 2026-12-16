@@ -637,7 +637,7 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
             <div className="text-sm leading-relaxed text-[#1C1917] dark:text-[#E5DFD5] whitespace-pre-line max-w-3xl">
               {aiExplanation.text}
             </div>
-            <p className="text-[11px] text-[#6B6257] dark:text-[#A39A8E] pt-2 border-t border-[#E2DACB] dark:border-[#2D2924]">
+            <p className="text-xs text-[#6B6257] dark:text-[#A39A8E] pt-2 border-t border-[#E2DACB] dark:border-[#2D2924]">
               {aiExplanation.disclaimer}
             </p>
           </div>
@@ -1107,7 +1107,7 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
         {/* PAGE 1: Header, Metadata & 4 Core Charts */}
         <section className="patrika-page bg-white text-[#1C1917] p-6 sm:p-8 space-y-6">
           <div className="text-center border-b border-[#E2DACB] pb-4">
-            <div className="text-[11px] font-mono tracking-[0.16em] uppercase text-[#9A3412] font-semibold">
+            <div className="text-xs font-mono tracking-[0.16em] uppercase text-[#9A3412] font-semibold">
               {isHi ? 'ग्रहगणित संपूर्ण जन्म पत्रिका' : 'GRAHAGANITA COMPLETE JANMA PATRIKA'}
             </div>
             <h1 className="font-serif text-3xl font-bold mt-1 text-[#1C1917]">{bundle.input.name}</h1>
@@ -1249,7 +1249,7 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
                   <div className="font-sans font-semibold text-[#1C1917] flex items-center justify-between">
                     <span>{trPlanet(d.lord, language)}</span>
                     {d.isCurrent && (
-                      <span className="text-[10px] font-mono text-[#9A3412]">
+                      <span className="text-xs font-mono text-[#9A3412]">
                         {isHi ? 'वर्तमान' : 'ACTIVE'}
                       </span>
                     )}
@@ -1281,7 +1281,7 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
                       <span className="font-serif font-semibold text-sm text-[#1C1917]">
                         {isHi ? y.nameHi ?? y.name : y.name}
                       </span>
-                      <span className="font-mono text-[11px] text-[#15803D] font-semibold">
+                      <span className="font-mono text-xs text-[#15803D] font-semibold">
                         {trYogaCategory(y.category, language)} · {trStrength(y.strength, language)}
                       </span>
                     </div>
@@ -1335,7 +1335,7 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
                       {isHi ? d.interpretationHi ?? d.interpretation : d.interpretation}
                     </p>
                     {(isHi ? d.metricsSummaryHi ?? d.metricsSummary : d.metricsSummary) && (
-                      <div className="text-[11px] font-mono text-[#6B6257]">
+                      <div className="text-xs font-mono text-[#6B6257]">
                         {isHi ? d.metricsSummaryHi ?? d.metricsSummary : d.metricsSummary}
                       </div>
                     )}
@@ -1365,19 +1365,19 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
                     {trPredCategory(r.category, language)}
                     {!isHi ? `: ${r.title}` : ''}
                   </span>
-                  <span className="font-mono text-[11px] text-[#6B6257]">{trPolarity(r.polarity, language)}</span>
+                  <span className="font-mono text-xs text-[#6B6257]">{trPolarity(r.polarity, language)}</span>
                 </div>
                 <p className="leading-relaxed text-[#2C2621]">
                   {isHi ? r.interpretationHi : r.interpretationEn}
                 </p>
-                <div className="text-[10px] text-[#7C7163]">
+                <div className="text-xs text-[#7C7163]">
                   {isHi ? 'संदर्भ:' : 'Reference:'} {r.sourceRef}
                 </div>
               </div>
             ))}
           </div>
 
-          <p className="text-[11px] text-[#6B6257] italic pt-2">
+          <p className="text-xs text-[#6B6257] italic pt-2">
             {t.disclaimerNote}
           </p>
         </section>

@@ -292,7 +292,7 @@ export const ModernDatePicker: React.FC<ModernDatePickerProps> = ({
           </span>
         </span>
         {!compact && (
-          <span className="text-[11px] text-[#7C7163] dark:text-[#8F867A] whitespace-nowrap shrink-0">
+          <span className="text-xs text-[#7C7163] dark:text-[#8F867A] whitespace-nowrap shrink-0">
             {weekdayLabel}
           </span>
         )}
@@ -378,7 +378,7 @@ export const ModernDatePicker: React.FC<ModernDatePickerProps> = ({
                         {weekdays.map((wd) => (
                           <div
                             key={wd}
-                            className="h-7 flex items-center justify-center text-[11px] font-medium text-[#7C7163] dark:text-[#8F867A]"
+                            className="h-7 flex items-center justify-center text-xs font-medium text-[#7C7163] dark:text-[#8F867A]"
                           >
                             {wd}
                           </div>
@@ -475,7 +475,7 @@ export const ModernDatePicker: React.FC<ModernDatePickerProps> = ({
                             key={jumpYr}
                             type="button"
                             onClick={() => setDecadeStart(jumpYr)}
-                            className="px-2 py-0.5 text-[11px] font-mono tabular-nums rounded text-[#6B6257] dark:text-[#A39A8E] hover:bg-[#EFE9DC] dark:hover:bg-[#26211C] hover:text-[#1C1917] dark:hover:text-[#F2EDE4]"
+                            className="px-2 py-0.5 text-xs font-mono tabular-nums rounded text-[#6B6257] dark:text-[#A39A8E] hover:bg-[#EFE9DC] dark:hover:bg-[#26211C] hover:text-[#1C1917] dark:hover:text-[#F2EDE4]"
                           >
                             {jumpYr}s
                           </button>
@@ -500,12 +500,12 @@ export const ModernDatePicker: React.FC<ModernDatePickerProps> = ({
                     onBlur={handleQuickInputCommit}
                     placeholder="YYYY-MM-DD"
                     aria-label="Type date YYYY-MM-DD"
-                    className="w-28 px-2 py-1 text-[11px] font-mono tabular-nums rounded-md border border-[#D8CEBC] dark:border-[#342E27] bg-white dark:bg-[#141210] text-[#1C1917] dark:text-[#F2EDE4]"
+                    className="w-32 px-2 py-1 text-xs font-mono tabular-nums rounded-md border border-[#D8CEBC] dark:border-[#342E27] bg-white dark:bg-[#141210] text-[#1C1917] dark:text-[#F2EDE4]"
                   />
                   <button
                     type="button"
                     onClick={() => selectDate(today.year, today.month, today.day)}
-                    className="px-2.5 py-1 text-[11px] font-semibold rounded-md text-[#9A3412] dark:text-[#F59E0B] hover:bg-[#9A3412]/10 dark:hover:bg-[#D97706]/15 transition-colors whitespace-nowrap"
+                    className="px-2.5 py-1 text-xs font-semibold rounded-md text-[#9A3412] dark:text-[#F59E0B] hover:bg-[#9A3412]/10 dark:hover:bg-[#D97706]/15 transition-colors whitespace-nowrap"
                   >
                     {language === 'hi' ? 'आज' : 'Today'}
                   </button>
@@ -561,7 +561,7 @@ const TimeWheelColumn: React.FC<WheelColumnProps> = ({
 
   return (
     <div className="flex flex-col items-center">
-      <div className="text-[10px] font-medium text-[#7C7163] dark:text-[#8F867A] mb-1">
+      <div className="text-xs font-medium text-[#7C7163] dark:text-[#8F867A] mb-1">
         {label}
       </div>
       <button
@@ -714,7 +714,7 @@ export const ModernTimePicker: React.FC<ModernTimePickerProps> = ({
           </span>
         </span>
         {!compact && (
-          <span className="text-[11px] font-mono tabular-nums text-[#7C7163] dark:text-[#8F867A] whitespace-nowrap shrink-0">
+          <span className="text-xs font-mono tabular-nums text-[#7C7163] dark:text-[#8F867A] whitespace-nowrap shrink-0">
             {use24Hour ? '24h' : formatTime24(parsed.hour, parsed.minute, parsed.second).slice(0, 5)}
           </span>
         )}
@@ -754,7 +754,7 @@ export const ModernTimePicker: React.FC<ModernTimePickerProps> = ({
                               key={p}
                               type="button"
                               onClick={() => setHourFrom12(hour12, p === 'PM')}
-                              className={`px-2 py-0.5 text-[11px] font-semibold rounded transition-colors ${
+                              className={`px-2 py-0.5 text-xs font-semibold rounded transition-colors ${
                                 active
                                   ? 'bg-[#9A3412] dark:bg-[#D97706] text-white'
                                   : 'text-[#6B6257] dark:text-[#A39A8E]'
@@ -769,7 +769,7 @@ export const ModernTimePicker: React.FC<ModernTimePickerProps> = ({
                     <button
                       type="button"
                       onClick={() => setUse24Hour((prev) => !prev)}
-                      className="px-2 py-1 text-[11px] font-mono font-medium rounded-md border border-[#D8CEBC] dark:border-[#342E27] hover:bg-[#EFE9DC] dark:hover:bg-[#26211C] transition-colors"
+                      className="px-2 py-1 text-xs font-mono font-medium rounded-md border border-[#D8CEBC] dark:border-[#342E27] hover:bg-[#EFE9DC] dark:hover:bg-[#26211C] transition-colors"
                     >
                       {use24Hour ? '24H' : '12H'}
                     </button>
@@ -806,7 +806,7 @@ export const ModernTimePicker: React.FC<ModernTimePickerProps> = ({
 
                 {/* Quick Presets + Exact 24h Input + Done */}
                 <div className="px-3 py-2 border-t border-[#E8E0D2] dark:border-[#2A2520] bg-[#F3EFE6]/60 dark:bg-[#1C1915] space-y-2">
-                  <div className="flex items-center justify-between gap-1 text-[11px]">
+                  <div className="flex items-center justify-between gap-1 text-xs">
                     {[
                       { label: language === 'hi' ? 'अभी' : 'Now', fn: () => {
                         const n = new Date();
@@ -841,12 +841,12 @@ export const ModernTimePicker: React.FC<ModernTimePickerProps> = ({
                       onBlur={handleQuickTimeCommit}
                       placeholder="HH:MM:SS"
                       aria-label="Type 24-hour time HH:MM:SS"
-                      className="w-24 px-2 py-1 text-[11px] font-mono tabular-nums rounded-md border border-[#D8CEBC] dark:border-[#342E27] bg-white dark:bg-[#141210] text-[#1C1917] dark:text-[#F2EDE4]"
+                      className="w-28 px-2 py-1 text-xs font-mono tabular-nums rounded-md border border-[#D8CEBC] dark:border-[#342E27] bg-white dark:bg-[#141210] text-[#1C1917] dark:text-[#F2EDE4]"
                     />
                     <button
                       type="button"
                       onClick={() => setOpen(false)}
-                      className="inline-flex items-center gap-1 px-3 py-1 text-[11px] font-semibold rounded-md bg-[#9A3412] hover:bg-[#7C2D12] dark:bg-[#D97706] dark:hover:bg-[#B45309] text-white transition-colors"
+                      className="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold rounded-md bg-[#9A3412] hover:bg-[#7C2D12] dark:bg-[#D97706] dark:hover:bg-[#B45309] text-white transition-colors"
                     >
                       <Check className="w-3 h-3" />
                       {language === 'hi' ? 'पूर्ण' : 'Done'}

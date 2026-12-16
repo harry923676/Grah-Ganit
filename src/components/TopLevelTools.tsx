@@ -170,7 +170,7 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
                     key={schoolKey}
                     type="button"
                     onClick={() => onChangeMangalSchool(schoolKey)}
-                    className={`px-2.5 py-1 text-[11px] font-mono font-medium rounded whitespace-nowrap transition-colors ${
+                    className={`px-2.5 py-1 text-xs font-mono font-medium rounded whitespace-nowrap transition-colors ${
                       (settings.mangalDoshaSchool ?? 'north') === schoolKey
                         ? 'bg-[#FBF9F5] dark:bg-[#2B2620] text-[#9A3412] dark:text-[#F59E0B]'
                         : 'text-[#6B6257] dark:text-[#A39A8E] hover:text-[#1C1917] dark:hover:text-[#F2EDE4]'
@@ -271,7 +271,7 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
                   });
                 }}
               />
-              <div className="text-[11px] font-mono tabular-nums text-[#6B6257] dark:text-[#A39A8E] flex flex-wrap items-center gap-2">
+              <div className="text-xs font-mono tabular-nums text-[#6B6257] dark:text-[#A39A8E] flex flex-wrap items-center gap-2">
                 <span className="truncate max-w-[220px]">{data.placeName}</span>
                 <span aria-hidden="true">·</span>
                 <span>{data.latitude.toFixed(4)}°, {data.longitude.toFixed(4)}°</span>
@@ -313,7 +313,7 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
                 ? `मंगल दोष (${matchResult.mangalDosha.school === 'south' ? 'दक्षिण' : 'उत्तर'} लग्न)`
                 : `Mangal Dosha (${matchResult.mangalDosha.school === 'south' ? 'South' : 'North'} Lagna)`}
             </div>
-            <div className="font-mono text-[11px] text-[#6B6257] dark:text-[#A39A8E]">
+            <div className="font-mono text-xs text-[#6B6257] dark:text-[#A39A8E]">
               {isHi ? 'वर' : 'A'}:{' '}
               {matchResult.mangalDosha.boyManglik
                 ? isHi ? 'सक्रिय' : 'Active'
@@ -489,7 +489,7 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
                 placeholder={isHi ? `पंचांग स्थान (${panLocation.placeName})...` : `Panchang city (${panLocation.placeName})...`}
                 onSelect={(loc) => setPanLocation(loc)}
               />
-              <div className="text-[11px] font-mono tabular-nums text-[#6B6257] dark:text-[#A39A8E] mt-1">
+              <div className="text-xs font-mono tabular-nums text-[#6B6257] dark:text-[#A39A8E] mt-1">
                 {panLocation.placeName} · {panLocation.latitude.toFixed(4)}°, {panLocation.longitude.toFixed(4)}° · {panLocation.timezone}
               </div>
             </div>
@@ -696,11 +696,11 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
                 {art.keyRules.map((r, i) => <li key={i}>{r}</li>)}
               </ul>
               {art.formulas && (
-                <div className="p-2.5 rounded bg-[#F3EFE6] dark:bg-[#1A1815] font-mono text-[11px] text-[#1C1917] dark:text-[#F2EDE4]">
+                <div className="p-2.5 rounded bg-[#F3EFE6] dark:bg-[#1A1815] font-mono text-xs text-[#1C1917] dark:text-[#F2EDE4]">
                   {art.formulas}
                 </div>
               )}
-              <div className="text-[11px] text-[#7C7163] dark:text-[#8F867A] pt-1">
+              <div className="text-xs text-[#7C7163] dark:text-[#8F867A] pt-1">
                 {isHi ? 'ग्रंथकार / काल:' : 'Attribution:'} {art.authorEra} · {isHi ? 'स्रोत:' : 'License:'} {art.licensing}
               </div>
             </article>

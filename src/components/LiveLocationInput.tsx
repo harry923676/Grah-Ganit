@@ -379,17 +379,17 @@ export const LiveLocationInput: React.FC<LiveLocationInputProps> = ({
       </div>
 
       {statusMessage && (
-        <div className="text-[11px] text-[#15803D] dark:text-[#4ADE80] truncate">{statusMessage}</div>
+        <div className="text-xs text-[#15803D] dark:text-[#4ADE80] truncate">{statusMessage}</div>
       )}
       {searchError && (
-        <div className="text-[11px] text-[#B45309] dark:text-[#F59E0B]">{searchError}</div>
+        <div className="text-xs text-[#B45309] dark:text-[#F59E0B]">{searchError}</div>
       )}
 
       {showDropdown && (
         <div className="absolute z-40 left-0 right-0 mt-1 border border-[#D8CEBC] dark:border-[#342E27] rounded-md bg-white dark:bg-[#1B1815] shadow-md max-h-60 overflow-y-auto divide-y divide-[#EFE9DC] dark:divide-[#2A2520]">
           {googleSuggestions.length > 0 && (
             <div>
-              <div className="px-3 py-1 text-[10px] font-medium text-[#7C7163] dark:text-[#8F867A] bg-[#F3EFE6]/60 dark:bg-[#151310] flex items-center justify-between">
+              <div className="px-3 py-1.5 text-xs font-medium text-[#7C7163] dark:text-[#8F867A] bg-[#F3EFE6]/60 dark:bg-[#151310] flex items-center justify-between">
                 <span>Live Google Maps Places</span>
                 <span>Auto coordinates & timezone</span>
               </div>
@@ -415,7 +415,7 @@ export const LiveLocationInput: React.FC<LiveLocationInputProps> = ({
 
           {localCities.length > 0 && (
             <div>
-              <div className="px-3 py-1 text-[10px] font-medium text-[#7C7163] dark:text-[#8F867A] bg-[#F3EFE6]/60 dark:bg-[#151310]">
+              <div className="px-3 py-1.5 text-xs font-medium text-[#7C7163] dark:text-[#8F867A] bg-[#F3EFE6]/60 dark:bg-[#151310]">
                 Built-in City Gazetteer
               </div>
               {localCities.map((c) => (
@@ -438,7 +438,7 @@ export const LiveLocationInput: React.FC<LiveLocationInputProps> = ({
                   <span className="font-medium text-[#1C1917] dark:text-[#F2EDE4] truncate">
                     {c.name}, {c.state}, {c.country}
                   </span>
-                  <span className="font-mono tabular-nums text-[11px] text-[#6B6257] dark:text-[#A39A8E] whitespace-nowrap shrink-0">
+                  <span className="font-mono tabular-nums text-xs text-[#6B6257] dark:text-[#A39A8E] whitespace-nowrap shrink-0">
                     {c.latitude.toFixed(2)}°, {c.longitude.toFixed(2)}° · {c.timezone}
                   </span>
                 </button>

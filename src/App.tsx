@@ -533,7 +533,7 @@ function GrahaGanitaWorkspace() {
         </button>
 
         {/* Zone 2: 5 Concise Single-Line Navigation Links */}
-        <nav className="hidden md:flex items-center gap-7 text-sm font-medium">
+        <nav className="hidden md:flex items-center gap-5 lg:gap-7 text-sm font-medium">
           {([
             ['kundali', t.navKundali],
             ['matchmaking', t.navMatch],
@@ -800,7 +800,7 @@ function GrahaGanitaWorkspace() {
                 mobileNavOpen
                   ? 'fixed inset-y-0 left-0 z-50 w-72 max-w-[82vw] pt-safe pb-safe shadow-2xl block'
                   : 'hidden'
-              } lg:block lg:static lg:w-60 shrink-0 border-r border-[#E2DACB] dark:border-[#2D2924] bg-[#FBF9F5] dark:bg-[#11100E] px-4 py-6 overflow-y-auto no-print`}
+              } lg:block lg:static lg:w-64 shrink-0 border-r border-[#E2DACB] dark:border-[#2D2924] bg-[#FBF9F5] dark:bg-[#11100E] px-4 py-6 overflow-y-auto no-print`}
             >
               {mobileNavOpen && (
                 <div className="flex items-center justify-between pb-4 mb-4 border-b border-[#E2DACB] dark:border-[#2D2924] lg:hidden">
@@ -818,7 +818,7 @@ function GrahaGanitaWorkspace() {
               <div className="space-y-6">
                 {SIDEBAR_GROUPS.map((group) => (
                   <div key={group.heading}>
-                    <div className="px-2.5 text-[11px] font-semibold tracking-wide text-[#7C7163] dark:text-[#8F867A] mb-1.5">
+                    <div className="px-2.5 text-xs font-semibold tracking-wide text-[#7C7163] dark:text-[#8F867A] mb-1.5">
                       {group.heading}
                     </div>
                     <div className="space-y-0.5">

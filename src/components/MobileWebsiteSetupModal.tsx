@@ -186,7 +186,7 @@ export const MobileWebsiteSetupModal: React.FC<MobileWebsiteSetupModalProps> = (
               onChange={(e) => setUrlInput(e.target.value)}
               className="w-full px-3 py-2.5 rounded-md border border-[#D8CEBC] dark:border-[#342E27] bg-white dark:bg-[#12100E] text-xs font-mono text-[#1C1917] dark:text-[#F2EDE4] focus:outline-none focus:ring-2 focus:ring-[#9A3412]/40 dark:focus:ring-[#F59E0B]/40"
             />
-            <p className="text-[11px] text-[#6B6257] dark:text-[#A39A8E] leading-relaxed">
+            <p className="text-xs text-[#6B6257] dark:text-[#A39A8E] leading-relaxed">
               {isHi
                 ? 'ध्यान दें: यह डोमेन Firebase Console → Authentication → Settings → Authorized domains में जुड़ा होना चाहिए।'
                 : 'Note: Ensure this domain is also listed under Firebase Console → Authentication → Settings → Authorized domains.'}

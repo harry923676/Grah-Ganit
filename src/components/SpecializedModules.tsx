@@ -219,20 +219,20 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
     });
 
     return (
-      <div className="space-y-6">
+      <div className="gg-glass-panel rounded-[22px] p-5 sm:p-6 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="font-serif text-2xl font-semibold">
+            <h2 className="font-serif text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
               {isHi ? 'लाल किताब कुंडली, वर्षफल एवं कर्म ऋण' : 'Lal Kitab Kundali, Varshphal & Karmic Rinas'}
             </h2>
-            <p className="text-xs text-[#6B6257] dark:text-[#A39A8E] mt-1">
+            <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
               {isHi
                 ? 'कालपुरुष लग्न (प्रथम भाव = मेष), वार्षिक वर्षफल चक्र, ऋण विश्लेषण और पारंपरिक लाल किताब उपाय।'
                 : 'Kalapurusha House-1=Aries chart, annual Varshphal progression table, karmic debt checks, and traditional remedies.'}
             </p>
           </div>
           <div className="flex items-center gap-2 text-xs">
-            <label htmlFor="lk-year" className="text-[#6B6257] dark:text-[#A39A8E]">
+            <label htmlFor="lk-year" className="text-zinc-600 dark:text-zinc-400">
               {isHi ? 'वर्षफल वर्ष:' : 'Varshphal Year:'}
             </label>
             <input
@@ -242,9 +242,9 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
               max={birthYear + 119}
               value={targetYear}
               onChange={(e) => setTargetYear(Number(e.target.value) || birthYear)}
-              className="w-24 px-2.5 py-1.5 font-mono rounded-md border border-[#D8CEBC] dark:border-[#342E27] bg-white dark:bg-[#1B1815]"
+              className="w-24 px-2.5 py-1.5 font-mono rounded-xl gg-glass-input"
             />
-            <span className="font-mono text-[#9A3412] dark:text-[#F59E0B]">
+            <span className="font-mono font-semibold text-zinc-900 dark:text-zinc-100">
               {isHi ? `आयु वर्ष #${lkData.varshaphalAge}` : `Age Year #${lkData.varshaphalAge}`}
             </span>
           </div>
@@ -272,21 +272,21 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
         </div>
 
         <div>
-          <h3 className="font-serif text-xl font-semibold mb-3">
+          <h3 className="font-serif text-xl font-semibold mb-3 text-zinc-950 dark:text-zinc-50">
             {isHi ? 'लाल किताब ऋण (कर्म ऋण परीक्षण)' : 'Karmic Debts (Lal Kitab Rinas)'}
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {lkData.debts.map((d) => (
-              <div key={d.name} className="p-4 rounded-md border border-[#E2DACB] dark:border-[#2D2924] bg-[#FBF9F5] dark:bg-[#141210]">
+              <div key={d.name} className="p-4 rounded-[16px] gg-glass-card">
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="font-semibold text-sm">{d.name}</span>
-                  <span className={`text-xs font-mono ${d.present ? 'text-[#B91C1C] dark:text-[#F87171] font-semibold' : 'text-[#15803D] dark:text-[#4ADE80]'}`}>
+                  <span className="font-semibold text-sm text-zinc-950 dark:text-zinc-50">{d.name}</span>
+                  <span className={`text-xs font-mono ${d.present ? 'text-red-700 dark:text-red-400 font-semibold' : 'text-emerald-700 dark:text-emerald-400'}`}>
                     {d.present ? (isHi ? 'संकेतित / सक्रिय' : 'Indicated') : (isHi ? 'दोष मुक्त' : 'Clear')}
                   </span>
                 </div>
-                <p className="text-xs text-[#6B6257] dark:text-[#A39A8E] mt-1">{d.indicators}</p>
+                <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">{d.indicators}</p>
                 {d.present && (
-                  <p className="text-xs text-[#1C1917] dark:text-[#E5DFD5] mt-2">
+                  <p className="text-xs text-zinc-800 dark:text-zinc-200 mt-2">
                     <span className="font-semibold">{isHi ? 'पारंपरिक उपाय:' : 'Traditional Remedy:'}</span> {d.remedy}
                   </p>
                 )}
@@ -296,27 +296,27 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
         </div>
 
         <div>
-          <h3 className="font-serif text-xl font-semibold mb-3">
+          <h3 className="font-serif text-xl font-semibold mb-3 text-zinc-950 dark:text-zinc-50">
             {isHi ? 'भावानुसार ग्रह फल एवं लाल किताब उपाय' : 'House-Based Planetary Readings & Remedies'}
           </h3>
-          <div className="divide-y divide-[#E2DACB] dark:divide-[#2D2924] border border-[#E2DACB] dark:border-[#2D2924] rounded-md">
+          <div className="gg-data-well rounded-[14px] overflow-hidden divide-y divide-zinc-200/75 dark:divide-white/[0.07]">
             {lkData.planetRows.map((row) => (
               <div key={row.planet} className="p-3.5 text-xs space-y-1">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <span className="font-semibold text-sm">
+                  <span className="font-semibold text-sm text-zinc-950 dark:text-zinc-50">
                     {trPlanet(row.planet, language)} —{' '}
                     {isHi
                       ? `जन्म भाव ${row.house} → वर्षफल भाव ${lkData.varshaphalHouses[row.planet]}`
                       : `Natal House ${row.house} → Varshphal House ${lkData.varshaphalHouses[row.planet]}`}
                   </span>
-                  <span className="font-mono text-[#6B6257] dark:text-[#A39A8E]">
+                  <span className="font-mono text-zinc-500 dark:text-zinc-400">
                     {trLalKitabStatus(row.status, language)}{' '}
                     {row.dormant ? (isHi ? '· सोया (सुप्त)' : '· Soya (Dormant)') : (isHi ? '· जाग्रत' : '· Active')}
                   </span>
                 </div>
-                <p className="text-[#575047] dark:text-[#B8AFA3]">{row.prediction}</p>
-                <p className="text-[#1C1917] dark:text-[#E5DFD5]">
-                  <span className="font-semibold text-[#9A3412] dark:text-[#F59E0B]">{isHi ? 'उपाय:' : 'Upay:'}</span> {row.remedy}
+                <p className="text-zinc-600 dark:text-zinc-400">{row.prediction}</p>
+                <p className="text-zinc-900 dark:text-zinc-100">
+                  <span className="font-semibold text-zinc-950 dark:text-white">{isHi ? 'उपाय:' : 'Upay:'}</span> {row.remedy}
                 </p>
               </div>
             ))}
@@ -329,12 +329,12 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
   if (mode === 'jaimini') {
     const j = bundle.jaimini;
     return (
-      <div className="space-y-6">
+      <div className="gg-glass-panel rounded-[22px] p-5 sm:p-6 space-y-6">
         <div>
-          <h2 className="font-serif text-2xl font-semibold">
+          <h2 className="font-serif text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
             {isHi ? 'जैमिनी सूत्र — चर कारक, कारकांश एवं आरूढ़ पद' : 'Jaimini Sutras — Chara Karakas, Karakamsha & Arudhas'}
           </h2>
-          <p className="text-xs text-[#6B6257] dark:text-[#A39A8E] mt-1">
+          <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
             {isHi
               ? 'सप्त चर कारक अंश क्रम, नवमांश कारकांश/स्वांश, आरूढ़ लग्न (AL), उपपद लग्न (UL) और राशि दृष्टि।'
               : '7-Karaka degree hierarchy, D9 Karakamsha/Swamsha, Arudha Lagna (AL), Upapada Lagna (UL), and Rashi Drishti.'}
@@ -342,30 +342,30 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
         </div>
 
         <dl className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
-          <div className="p-4 rounded-md border border-[#E2DACB] dark:border-[#2D2924] bg-[#F3EFE6]/50 dark:bg-[#1A1815]">
-            <dt className="text-[#6B6257] dark:text-[#A39A8E]">{isHi ? 'आत्मकारक (AK)' : 'Atmakaraka (AK)'}</dt>
-            <dd className="font-serif text-xl font-semibold mt-1 text-[#9A3412] dark:text-[#F59E0B]">{trPlanet(j.atmakaraka, language)}</dd>
+          <div className="p-4 rounded-[16px] gg-glass-card">
+            <dt className="text-zinc-500 dark:text-zinc-400">{isHi ? 'आत्मकारक (AK)' : 'Atmakaraka (AK)'}</dt>
+            <dd className="font-serif text-xl font-semibold mt-1 text-zinc-950 dark:text-white">{trPlanet(j.atmakaraka, language)}</dd>
           </div>
-          <div className="p-4 rounded-md border border-[#E2DACB] dark:border-[#2D2924] bg-[#F3EFE6]/50 dark:bg-[#1A1815]">
-            <dt className="text-[#6B6257] dark:text-[#A39A8E]">{isHi ? 'कारकांश / स्वांश' : 'Karakamsha / Swamsha'}</dt>
-            <dd className="font-serif text-xl font-semibold mt-1">{trRashi(j.karakamshaSign, language)}</dd>
+          <div className="p-4 rounded-[16px] gg-glass-card">
+            <dt className="text-zinc-500 dark:text-zinc-400">{isHi ? 'कारकांश / स्वांश' : 'Karakamsha / Swamsha'}</dt>
+            <dd className="font-serif text-xl font-semibold mt-1 text-zinc-950 dark:text-zinc-50">{trRashi(j.karakamshaSign, language)}</dd>
           </div>
-          <div className="p-4 rounded-md border border-[#E2DACB] dark:border-[#2D2924] bg-[#F3EFE6]/50 dark:bg-[#1A1815]">
-            <dt className="text-[#6B6257] dark:text-[#A39A8E]">{isHi ? 'आरूढ़ लग्न (AL)' : 'Arudha Lagna (AL)'}</dt>
-            <dd className="font-serif text-xl font-semibold mt-1">{trRashi(j.arudhaLagna, language)}</dd>
+          <div className="p-4 rounded-[16px] gg-glass-card">
+            <dt className="text-zinc-500 dark:text-zinc-400">{isHi ? 'आरूढ़ लग्न (AL)' : 'Arudha Lagna (AL)'}</dt>
+            <dd className="font-serif text-xl font-semibold mt-1 text-zinc-950 dark:text-zinc-50">{trRashi(j.arudhaLagna, language)}</dd>
           </div>
-          <div className="p-4 rounded-md border border-[#E2DACB] dark:border-[#2D2924] bg-[#F3EFE6]/50 dark:bg-[#1A1815]">
-            <dt className="text-[#6B6257] dark:text-[#A39A8E]">{isHi ? 'उपपद लग्न (UL)' : 'Upapada Lagna (UL)'}</dt>
-            <dd className="font-serif text-xl font-semibold mt-1">{trRashi(j.upapadaLagna, language)}</dd>
+          <div className="p-4 rounded-[16px] gg-glass-card">
+            <dt className="text-zinc-500 dark:text-zinc-400">{isHi ? 'उपपद लग्न (UL)' : 'Upapada Lagna (UL)'}</dt>
+            <dd className="font-serif text-xl font-semibold mt-1 text-zinc-950 dark:text-zinc-50">{trRashi(j.upapadaLagna, language)}</dd>
           </div>
         </dl>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div>
-            <h3 className="font-serif text-xl font-semibold mb-2">{isHi ? 'सप्त चर कारक' : 'Seven Chara Karakas'}</h3>
-            <div className="border border-[#E2DACB] dark:border-[#2D2924] rounded-md overflow-hidden">
+            <h3 className="font-serif text-xl font-semibold mb-2 text-zinc-950 dark:text-zinc-50">{isHi ? 'सप्त चर कारक' : 'Seven Chara Karakas'}</h3>
+            <div className="gg-data-well rounded-[14px] overflow-hidden">
               <table className="w-full text-xs text-left border-collapse">
-                <thead className="bg-[#F3EFE6] dark:bg-[#1A1815] border-b border-[#E2DACB] dark:border-[#2D2924]">
+                <thead className="bg-zinc-100/90 dark:bg-white/[0.04] border-b border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-300">
                   <tr>
                     <th className="py-2 px-3">{isHi ? 'कारक' : 'Karaka'}</th>
                     <th className="py-2 px-3">{isHi ? 'ग्रह' : 'Planet'}</th>
@@ -373,7 +373,7 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
                     <th className="py-2 px-3 text-right font-mono">{isHi ? 'राशि अंश' : 'Degree in Sign'}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EFE9DC] dark:divide-[#26221D]">
+                <tbody className="divide-y divide-zinc-200/75 dark:divide-white/[0.07]">
                   {j.charaKarakas.map((ck) => (
                     <tr key={ck.karaka}>
                       <td className="py-2 px-3 font-medium">{ck.karaka} · {trCharaKaraka(ck.karaka, ck.fullName, language)}</td>
@@ -388,12 +388,12 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
           </div>
 
           <div>
-            <h3 className="font-serif text-xl font-semibold mb-2">{isHi ? 'द्वादश भाव आरूढ़ (A1–A12)' : 'Twelve Bhava Arudhas (A1–A12)'}</h3>
-            <div className="grid grid-cols-3 gap-2 text-xs">
+            <h3 className="font-serif text-xl font-semibold mb-2 text-zinc-950 dark:text-zinc-50">{isHi ? 'द्वादश भाव आरूढ़ (A1–A12)' : 'Twelve Bhava Arudhas (A1–A12)'}</h3>
+            <div className="grid grid-cols-3 gap-2.5 text-xs">
               {j.bhavaArudhas.map((ba) => (
-                <div key={ba.house} className="p-2.5 rounded border border-[#E2DACB] dark:border-[#2D2924] bg-[#FBF9F5] dark:bg-[#141210]">
-                  <div className="font-mono text-[#9A3412] dark:text-[#F59E0B] font-semibold">{ba.code}</div>
-                  <div className="mt-0.5 font-medium">{trRashi(ba.signName, language)}</div>
+                <div key={ba.house} className="p-2.5 rounded-[14px] gg-data-well">
+                  <div className="font-mono text-zinc-600 dark:text-zinc-400 font-semibold">{ba.code}</div>
+                  <div className="mt-0.5 font-medium text-zinc-950 dark:text-zinc-50">{trRashi(ba.signName, language)}</div>
                 </div>
               ))}
             </div>
@@ -401,12 +401,12 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
         </div>
 
         <div>
-          <h3 className="font-serif text-xl font-semibold mb-2">{isHi ? 'जैमिनी राशि दृष्टि' : 'Jaimini Rashi Drishti (Sign-to-Sign Aspects)'}</h3>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 text-xs">
+          <h3 className="font-serif text-xl font-semibold mb-2 text-zinc-950 dark:text-zinc-50">{isHi ? 'जैमिनी राशि दृष्टि' : 'Jaimini Rashi Drishti (Sign-to-Sign Aspects)'}</h3>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 text-xs">
             {j.rashiAspects.map((ra) => (
-              <div key={ra.signIndex} className="p-2.5 rounded border border-[#E2DACB] dark:border-[#2D2924]">
-                <span className="font-semibold">{trRashi(ra.signName, language)}</span>
-                <span className="text-[#6B6257] dark:text-[#A39A8E]"> → {ra.aspectsSigns.map((s) => trRashi(s, language)).join(', ')}</span>
+              <div key={ra.signIndex} className="p-2.5 rounded-[14px] gg-glass-card">
+                <span className="font-semibold text-zinc-950 dark:text-zinc-50">{trRashi(ra.signName, language)}</span>
+                <span className="text-zinc-600 dark:text-zinc-400"> → {ra.aspectsSigns.map((s) => trRashi(s, language)).join(', ')}</span>
               </div>
             ))}
           </div>
@@ -429,20 +429,20 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
     }));
 
     return (
-      <div className="space-y-6">
+      <div className="gg-glass-panel rounded-[22px] p-5 sm:p-6 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="font-serif text-2xl font-semibold">
+            <h2 className="font-serif text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
               {isHi ? 'वर्षफल एवं ताजिक वार्षिक कुंडली' : 'Varshaphal & Tajika Annual Horoscope'}
             </h2>
-            <p className="text-xs text-[#6B6257] dark:text-[#A39A8E] mt-1 font-mono tabular-nums">
+            <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1 font-mono tabular-nums">
               {isHi
                 ? `सूर्य प्रवेश (Solar Return): ${varshData.solarReturnLocal} (UTC ${varshData.solarReturnUtc.slice(0, 19)}) · पूर्ण आयु: ${varshData.age}`
                 : `Exact Solar Return: ${varshData.solarReturnLocal} (UTC ${varshData.solarReturnUtc.slice(0, 19)}) · Completed Age: ${varshData.age}`}
             </p>
           </div>
           <div className="flex items-center gap-2 text-xs">
-            <label htmlFor="tajika-year" className="text-[#6B6257] dark:text-[#A39A8E]">
+            <label htmlFor="tajika-year" className="text-zinc-600 dark:text-zinc-400">
               {isHi ? 'लक्ष्य वर्ष:' : 'Target Year:'}
             </label>
             <input
@@ -452,7 +452,7 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
               max={birthYear + 110}
               value={targetYear}
               onChange={(e) => setTargetYear(Number(e.target.value) || new Date().getFullYear())}
-              className="w-24 px-2.5 py-1.5 font-mono rounded-md border border-[#D8CEBC] dark:border-[#342E27] bg-white dark:bg-[#1B1815]"
+              className="w-24 px-2.5 py-1.5 font-mono rounded-xl gg-glass-input"
             />
           </div>
         </div>
@@ -474,64 +474,66 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
           </div>
           <div className="lg:col-span-2 space-y-4">
             <dl className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
-              <div className="p-3 rounded border border-[#E2DACB] dark:border-[#2D2924] bg-[#F3EFE6]/50 dark:bg-[#1A1815]">
-                <dt className="text-[#6B6257] dark:text-[#A39A8E]">{isHi ? 'वर्ष लग्न' : 'Varsha Lagna'}</dt>
-                <dd className="font-semibold text-sm mt-1">{trRashi(varshData.varshaLagnaSign, language)} ({formatDMS(varshData.varshaLagnaDeg)})</dd>
+              <div className="p-3.5 rounded-[16px] gg-glass-card">
+                <dt className="text-zinc-500 dark:text-zinc-400">{isHi ? 'वर्ष लग्न' : 'Varsha Lagna'}</dt>
+                <dd className="font-semibold text-sm mt-1 text-zinc-950 dark:text-zinc-50">{trRashi(varshData.varshaLagnaSign, language)} ({formatDMS(varshData.varshaLagnaDeg)})</dd>
               </div>
-              <div className="p-3 rounded border border-[#E2DACB] dark:border-[#2D2924] bg-[#F3EFE6]/50 dark:bg-[#1A1815]">
-                <dt className="text-[#6B6257] dark:text-[#A39A8E]">{isHi ? 'मुंथा स्थिति' : 'Muntha Placement'}</dt>
-                <dd className="font-semibold text-sm mt-1">
+              <div className="p-3.5 rounded-[16px] gg-glass-card">
+                <dt className="text-zinc-500 dark:text-zinc-400">{isHi ? 'मुंथा स्थिति' : 'Muntha Placement'}</dt>
+                <dd className="font-semibold text-sm mt-1 text-zinc-950 dark:text-zinc-50">
                   {trRashi(varshData.munthaSign, language)} · {isHi ? `भाव ${varshData.munthaHouse}` : `House ${varshData.munthaHouse}`}
                 </dd>
               </div>
-              <div className="p-3 rounded border border-[#9A3412]/40 dark:border-[#D97706]/40 bg-[#F3EFE6]/50 dark:bg-[#1A1815]">
-                <dt className="text-[#9A3412] dark:text-[#F59E0B]">{isHi ? 'वर्षेश (वर्ष स्वामी)' : 'Varshesh (Year Lord)'}</dt>
-                <dd className="font-semibold text-sm mt-1">{trPlanet(varshData.varshesh, language)}</dd>
+              <div className="p-3.5 rounded-[16px] gg-glass-card ring-1 ring-zinc-900/18 dark:ring-white/20">
+                <dt className="text-zinc-900 dark:text-zinc-100 font-semibold">{isHi ? 'वर्षेश (वर्ष स्वामी)' : 'Varshesh (Year Lord)'}</dt>
+                <dd className="font-semibold text-sm mt-1 text-zinc-950 dark:text-white">{trPlanet(varshData.varshesh, language)}</dd>
               </div>
             </dl>
 
-            <div className="p-3.5 rounded-md border border-[#E2DACB] dark:border-[#2D2924] text-xs">
-              <div className="font-semibold mb-1.5">{isHi ? 'पंचाधिकारी (पाँच मुख्य अधिकारी ग्रह)' : 'Panchadhikari (Five Office Bearers)'}</div>
-              <div className="flex flex-wrap gap-x-5 gap-y-1 text-[#575047] dark:text-[#B8AFA3]">
-                <span>{isHi ? 'मुंथा स्वामी:' : 'Muntha Lord:'} <strong>{trPlanet(varshData.panchadhikari.munthaLord, language)}</strong></span>
-                <span>{isHi ? 'जन्म लग्नेश:' : 'Birth Lagna Lord:'} <strong>{trPlanet(varshData.panchadhikari.birthLagnaLord, language)}</strong></span>
-                <span>{isHi ? 'वर्ष लग्नेश:' : 'Varsha Lagna Lord:'} <strong>{trPlanet(varshData.panchadhikari.varshaLagnaLord, language)}</strong></span>
-                <span>{isHi ? 'त्रिराशि पति:' : 'Tri-Rashi Pati:'} <strong>{trPlanet(varshData.panchadhikari.triRashiPati, language)}</strong></span>
-                <span>{isHi ? 'दिन/रात्रि पति:' : 'Din/Ratri Pati:'} <strong>{trPlanet(varshData.panchadhikari.dinRatriPati, language)}</strong></span>
+            <div className="p-3.5 rounded-[16px] gg-glass-card text-xs">
+              <div className="font-semibold mb-1.5 text-zinc-950 dark:text-zinc-50">{isHi ? 'पंचाधिकारी (पाँच मुख्य अधिकारी ग्रह)' : 'Panchadhikari (Five Office Bearers)'}</div>
+              <div className="flex flex-wrap gap-x-5 gap-y-1 text-zinc-600 dark:text-zinc-400">
+                <span>{isHi ? 'मुंथा स्वामी:' : 'Muntha Lord:'} <strong className="text-zinc-900 dark:text-zinc-100">{trPlanet(varshData.panchadhikari.munthaLord, language)}</strong></span>
+                <span>{isHi ? 'जन्म लग्नेश:' : 'Birth Lagna Lord:'} <strong className="text-zinc-900 dark:text-zinc-100">{trPlanet(varshData.panchadhikari.birthLagnaLord, language)}</strong></span>
+                <span>{isHi ? 'वर्ष लग्नेश:' : 'Varsha Lagna Lord:'} <strong className="text-zinc-900 dark:text-zinc-100">{trPlanet(varshData.panchadhikari.varshaLagnaLord, language)}</strong></span>
+                <span>{isHi ? 'त्रिराशि पति:' : 'Tri-Rashi Pati:'} <strong className="text-zinc-900 dark:text-zinc-100">{trPlanet(varshData.panchadhikari.triRashiPati, language)}</strong></span>
+                <span>{isHi ? 'दिन/रात्रि पति:' : 'Din/Ratri Pati:'} <strong className="text-zinc-900 dark:text-zinc-100">{trPlanet(varshData.panchadhikari.dinRatriPati, language)}</strong></span>
               </div>
             </div>
 
-            <div className="overflow-x-auto border border-[#E2DACB] dark:border-[#2D2924] rounded-md">
-              <table className="w-full text-xs text-left border-collapse">
-                <thead className="bg-[#F3EFE6] dark:bg-[#1A1815] border-b border-[#E2DACB] dark:border-[#2D2924]">
-                  <tr>
-                    <th className="py-2 px-3">{isHi ? 'मुद्दा दशा स्वामी' : 'Mudda Dasha Lord'}</th>
-                    <th className="py-2 px-3 font-mono">{isHi ? 'प्रारंभ तिथि' : 'Start Date'}</th>
-                    <th className="py-2 px-3 font-mono">{isHi ? 'समाप्ति तिथि' : 'End Date'}</th>
-                    <th className="py-2 px-3 font-mono text-right">{isHi ? 'दिन' : 'Days'}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#EFE9DC] dark:divide-[#26221D]">
-                  {varshData.muddaDasha.map((m) => (
-                    <tr key={m.lord}>
-                      <td className="py-1.5 px-3 font-medium">{trPlanet(m.lord, language)}</td>
-                      <td className="py-1.5 px-3 font-mono tabular-nums">{m.startDate}</td>
-                      <td className="py-1.5 px-3 font-mono tabular-nums">{m.endDate}</td>
-                      <td className="py-1.5 px-3 font-mono tabular-nums text-right">{m.days}</td>
+            <div className="gg-data-well rounded-[14px] overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs text-left border-collapse">
+                  <thead className="bg-zinc-100/90 dark:bg-white/[0.04] border-b border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-300">
+                    <tr>
+                      <th className="py-2 px-3">{isHi ? 'मुद्दा दशा स्वामी' : 'Mudda Dasha Lord'}</th>
+                      <th className="py-2 px-3 font-mono">{isHi ? 'प्रारंभ तिथि' : 'Start Date'}</th>
+                      <th className="py-2 px-3 font-mono">{isHi ? 'समाप्ति तिथि' : 'End Date'}</th>
+                      <th className="py-2 px-3 font-mono text-right">{isHi ? 'दिन' : 'Days'}</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-zinc-200/75 dark:divide-white/[0.07]">
+                    {varshData.muddaDasha.map((m) => (
+                      <tr key={m.lord}>
+                        <td className="py-1.5 px-3 font-medium">{trPlanet(m.lord, language)}</td>
+                        <td className="py-1.5 px-3 font-mono tabular-nums">{m.startDate}</td>
+                        <td className="py-1.5 px-3 font-mono tabular-nums">{m.endDate}</td>
+                        <td className="py-1.5 px-3 font-mono tabular-nums text-right">{m.days}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div>
-            <h3 className="font-serif text-xl font-semibold mb-2">{isHi ? 'ताजिक सहम (वार्षिक संवेदनशील बिंदु)' : 'Tajika Sahams (Annual Sensitive Points)'}</h3>
-            <div className="border border-[#E2DACB] dark:border-[#2D2924] rounded-md overflow-hidden">
+            <h3 className="font-serif text-xl font-semibold mb-2 text-zinc-950 dark:text-zinc-50">{isHi ? 'ताजिक सहम (वार्षिक संवेदनशील बिंदु)' : 'Tajika Sahams (Annual Sensitive Points)'}</h3>
+            <div className="gg-data-well rounded-[14px] overflow-hidden">
               <table className="w-full text-xs text-left border-collapse">
-                <thead className="bg-[#F3EFE6] dark:bg-[#1A1815] border-b border-[#E2DACB] dark:border-[#2D2924]">
+                <thead className="bg-zinc-100/90 dark:bg-white/[0.04] border-b border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-300">
                   <tr>
                     <th className="py-2 px-3">{isHi ? 'सहम' : 'Saham'}</th>
                     <th className="py-2 px-3">{isHi ? 'राशि' : 'Sign'}</th>
@@ -539,7 +541,7 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
                     <th className="py-2 px-3 text-center font-mono">{isHi ? 'भाव' : 'House'}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EFE9DC] dark:divide-[#26221D]">
+                <tbody className="divide-y divide-zinc-200/75 dark:divide-white/[0.07]">
                   {varshData.sahams.map((s) => (
                     <tr key={s.sanskrit}>
                       <td className="py-1.5 px-3 font-medium">{s.sanskrit} ({s.name})</td>
@@ -554,22 +556,22 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
           </div>
 
           <div>
-            <h3 className="font-serif text-xl font-semibold mb-2">{isHi ? 'सक्रिय ताजिक योग (इत्थसाल एवं ईशराफ)' : 'Active Tajika Yogas (Ithasala & Easarpha)'}</h3>
-            <div className="divide-y divide-[#E2DACB] dark:divide-[#2D2924] border border-[#E2DACB] dark:border-[#2D2924] rounded-md">
+            <h3 className="font-serif text-xl font-semibold mb-2 text-zinc-950 dark:text-zinc-50">{isHi ? 'सक्रिय ताजिक योग (इत्थसाल एवं ईशराफ)' : 'Active Tajika Yogas (Ithasala & Easarpha)'}</h3>
+            <div className="gg-data-well rounded-[14px] overflow-hidden divide-y divide-zinc-200/75 dark:divide-white/[0.07]">
               {varshData.tajikaYogas.length === 0 ? (
-                <div className="p-4 text-xs text-[#6B6257]">
+                <div className="p-4 text-xs text-zinc-500 dark:text-zinc-400">
                   {isHi ? 'सूर्य प्रवेश के समय कोई निकट-अंशीय ताजिक योग सक्रिय नहीं है।' : 'No tight orb Tajika planetary aspects active at Solar Return.'}
                 </div>
               ) : (
                 varshData.tajikaYogas.map((ty, idx) => (
                   <div key={idx} className="p-3 text-xs">
                     <div className="flex items-baseline justify-between">
-                      <span className="font-semibold">{ty.name} ({ty.planets})</span>
-                      <span className={`font-mono ${ty.nature === 'Favorable' ? 'text-[#15803D] dark:text-[#4ADE80]' : 'text-[#B45309] dark:text-[#F59E0B]'}`}>
+                      <span className="font-semibold text-zinc-950 dark:text-zinc-50">{ty.name} ({ty.planets})</span>
+                      <span className={`font-mono ${ty.nature === 'Favorable' ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'}`}>
                         {isHi ? `अंतर ${ty.orbDeg}° · ${ty.nature === 'Favorable' ? 'शुभ' : 'चुनौतीपूर्ण'}` : `Orb ${ty.orbDeg}° · ${ty.nature}`}
                       </span>
                     </div>
-                    <p className="text-[#6B6257] dark:text-[#A39A8E] mt-1">{ty.description}</p>
+                    <p className="text-zinc-600 dark:text-zinc-400 mt-1">{ty.description}</p>
                   </div>
                 ))
               )}
@@ -588,13 +590,13 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
         : bundle.predictions.filter((p) => p.category === predCategory);
 
     return (
-      <div className="space-y-6">
+      <div className="gg-glass-panel rounded-[22px] p-5 sm:p-6 space-y-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h2 className="font-serif text-2xl font-semibold">
+            <h2 className="font-serif text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
               {isHi ? 'नियम-आधारित शास्त्रीय जीवन फलादेश' : 'Deterministic Rule-Based Life Predictions'}
             </h2>
-            <p className="text-xs text-[#6B6257] dark:text-[#A39A8E] mt-1 max-w-2xl">
+            <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1 max-w-2xl">
               {isHi
                 ? 'प्रत्येक फलादेश आपकी गणना की गई कुंडली के वास्तविक घटकों (भावेश, ग्रह बल, षड्बल, अष्टकवर्ग, वर्ग कुंडली, केपी उपस्वामी व दशा) से शास्त्रीय प्रमाण सहित प्राप्त होता है।'
                 : 'Every reading below is triggered strictly from calculated Kundali parameters (house lords, dignities, Shadbala, Ashtakavarga, Vargas, KP Sub Lords, and Dashas) with classical scripture attribution.'}
@@ -613,15 +615,15 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
         </div>
 
         {aiError && (
-          <div className="p-3.5 text-xs rounded-md border border-[#B91C1C]/40 bg-[#B91C1C]/5 text-[#B91C1C] dark:text-[#F87171]">
+          <div className="p-3.5 text-xs rounded-2xl border border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-400">
             {aiError}
           </div>
         )}
 
         {aiExplanation && (
-          <div className="p-5 rounded-md border border-[#D8CEBC] dark:border-[#3A342C] bg-[#F3EFE6]/70 dark:bg-[#1B1814] space-y-2">
+          <div className="p-5 rounded-[16px] gg-glass-card space-y-2">
             <div className="flex items-baseline justify-between gap-2">
-              <h3 className="font-serif text-lg font-semibold text-[#9A3412] dark:text-[#F59E0B]">
+              <h3 className="font-serif text-lg font-semibold text-zinc-950 dark:text-white">
                 {isHi ? 'आपके कुंडली नियमों का सरल भाषा सारांश' : 'Plain-Language Synthesis of Your Deterministic Rules'}
               </h3>
               <LiquidButton
@@ -633,10 +635,10 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
                 {isHi ? 'बंद करें' : 'Dismiss'}
               </LiquidButton>
             </div>
-            <div className="text-sm leading-relaxed text-[#1C1917] dark:text-[#E5DFD5] whitespace-pre-line max-w-3xl">
+            <div className="text-sm leading-relaxed text-zinc-900 dark:text-zinc-100 whitespace-pre-line max-w-3xl">
               {aiExplanation.text}
             </div>
-            <p className="text-xs text-[#6B6257] dark:text-[#A39A8E] pt-2 border-t border-[#E2DACB] dark:border-[#2D2924]">
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 pt-2 border-t border-zinc-900/10 dark:border-white/10">
               {aiExplanation.disclaimer}
             </p>
           </div>
@@ -658,25 +660,25 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
           ))}
         </div>
 
-        <div className="divide-y divide-[#E2DACB] dark:divide-[#2D2924] border border-[#E2DACB] dark:border-[#2D2924] rounded-md">
+        <div className="space-y-3">
           {visibleRules.map((rule) => (
-            <article key={rule.ruleId} className="p-5 bg-[#FBF9F5] dark:bg-[#141210] space-y-2.5">
+            <article key={rule.ruleId} className="p-5 rounded-[16px] gg-glass-card space-y-2.5">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <div>
-                  <span className="text-xs text-[#9A3412] dark:text-[#F59E0B] font-medium">{trPredCategory(rule.category, language)}</span>
-                  <span className="mx-2 text-[#8A8073]">·</span>
-                  <span className="text-xs font-mono text-[#6B6257] dark:text-[#A39A8E]">{rule.ruleId}</span>
-                  <h3 className="font-serif text-xl font-semibold text-[#1C1917] dark:text-[#F2EDE4] mt-0.5">
+                  <span className="text-xs text-zinc-700 dark:text-zinc-300 font-medium">{trPredCategory(rule.category, language)}</span>
+                  <span className="mx-2 text-zinc-400 dark:text-zinc-500">·</span>
+                  <span className="text-xs font-mono text-zinc-500 dark:text-zinc-400">{rule.ruleId}</span>
+                  <h3 className="font-serif text-xl font-semibold text-zinc-950 dark:text-zinc-50 mt-0.5">
                     {isHi ? trPredCategory(rule.category, language) : rule.title}
                   </h3>
                 </div>
-                <div className="text-xs font-mono text-[#6B6257] dark:text-[#A39A8E]">
+                <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400">
                   <span
                     className={
                       rule.polarity === 'Supportive'
-                        ? 'text-[#15803D] dark:text-[#4ADE80]'
+                        ? 'text-emerald-700 dark:text-emerald-400 font-semibold'
                         : rule.polarity === 'Cautionary'
-                        ? 'text-[#B91C1C] dark:text-[#F87171]'
+                        ? 'text-red-700 dark:text-red-400 font-semibold'
                         : ''
                     }
                   >
@@ -686,11 +688,11 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
                 </div>
               </div>
 
-              <p className="text-sm leading-relaxed text-[#1C1917] dark:text-[#E5DFD5] max-w-3xl">
+              <p className="text-sm leading-relaxed text-zinc-900 dark:text-zinc-100 max-w-3xl">
                 {isHi ? rule.interpretationHi : rule.interpretationEn}
               </p>
 
-              <div className="pt-2 border-t border-[#EFE9DC] dark:border-[#25211C] text-xs text-[#6B6257] dark:text-[#A39A8E] space-y-1">
+              <div className="pt-2 border-t border-zinc-900/10 dark:border-white/10 text-xs text-zinc-600 dark:text-zinc-400 space-y-1">
                 {!isHi && (
                   <>
                     <div><strong>Calculated Trigger:</strong> {rule.conditionsSummary}</div>
@@ -703,7 +705,7 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
           ))}
         </div>
 
-        <p className="text-xs text-[#6B6257] dark:text-[#A39A8E] italic">{t.disclaimerNote}</p>
+        <p className="text-xs text-zinc-500 dark:text-zinc-400 italic">{t.disclaimerNote}</p>
       </div>
     );
   }
@@ -727,13 +729,13 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
     }));
 
     return (
-      <div className="space-y-6">
-        <div className="flex flex-wrap items-end justify-between gap-4 pb-4 border-b border-[#E2DACB] dark:border-[#2D2924]">
+      <div className="gg-glass-panel rounded-[22px] p-5 sm:p-6 space-y-6">
+        <div className="flex flex-wrap items-end justify-between gap-4 pb-4 border-b border-zinc-900/10 dark:border-white/10">
           <div>
-            <h2 className="font-serif text-2xl font-semibold">
+            <h2 className="font-serif text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
               {isHi ? 'कस्टम ज्योतिष वर्कशीट' : 'Customizable Astrologer Worksheet'}
             </h2>
-            <p className="text-xs text-[#6B6257] dark:text-[#A39A8E] mt-1">
+            <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
               {isHi
                 ? 'एक ही स्क्रीन पर अपनी पसंद के चार्ट व सारणियाँ चुनें और उन्हें Firebase क्लाउड में सहेजें।'
                 : 'Toggle the panels you read simultaneously on one screen and save your custom layout to Firebase Firestore.'}
@@ -744,7 +746,7 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
               type="text"
               value={wsTitle}
               onChange={(e) => setWsTitle(e.target.value)}
-              className="px-3 py-1.5 text-xs rounded-md border border-[#D8CEBC] dark:border-[#342E27] bg-white dark:bg-[#1B1815]"
+              className="px-3 py-1.5 text-xs rounded-xl gg-glass-input"
             />
             <LiquidButton
               type="button"
@@ -771,7 +773,7 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
           </div>
         </div>
 
-        {wsMessage && <div className="text-xs text-[#9A3412] dark:text-[#F59E0B]">{wsMessage}</div>}
+        {wsMessage && <div className="text-xs font-medium text-zinc-700 dark:text-zinc-300">{wsMessage}</div>}
 
         <div className="flex flex-wrap gap-2">
           {ALL_WORKSHEET_WIDGETS.map((w) => (
@@ -789,14 +791,14 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
           ))}
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {widgets.includes('D1') && (
-            <div className="p-4 rounded-md border border-[#E2DACB] dark:border-[#2D2924]">
+            <div className="p-4 rounded-[18px] gg-glass-card">
               <KundaliChartSVG title={t.lagnaChart} style={bundle.settings.chartStyle} ascendantSign={ascSign} planets={lagnaTokens} language={language} />
             </div>
           )}
           {widgets.includes('D9') && (
-            <div className="p-4 rounded-md border border-[#E2DACB] dark:border-[#2D2924]">
+            <div className="p-4 rounded-[18px] gg-glass-card">
               <KundaliChartSVG
                 title={t.navamshaChart}
                 style={bundle.settings.chartStyle}
@@ -818,7 +820,7 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
             </div>
           )}
           {widgets.includes('D10') && (
-            <div className="p-4 rounded-md border border-[#E2DACB] dark:border-[#2D2924]">
+            <div className="p-4 rounded-[18px] gg-glass-card">
               <KundaliChartSVG
                 title={isHi ? 'दशमांश (D10)' : 'Dashamsha (D10)'}
                 style={bundle.settings.chartStyle}
@@ -840,7 +842,7 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
             </div>
           )}
           {widgets.includes('CHANDRA') && (
-            <div className="p-4 rounded-md border border-[#E2DACB] dark:border-[#2D2924]">
+            <div className="p-4 rounded-[18px] gg-glass-card">
               <KundaliChartSVG
                 title={t.chandraChart}
                 style={bundle.settings.chartStyle}
@@ -851,66 +853,70 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
             </div>
           )}
           {widgets.includes('BHAVA') && (
-            <div className="p-4 rounded-md border border-[#E2DACB] dark:border-[#2D2924]">
+            <div className="p-4 rounded-[18px] gg-glass-card">
               <KundaliChartSVG title={t.bhavaChalit} style={bundle.settings.chartStyle} ascendantSign={ascSign} planets={lagnaTokens} language={language} useHouseOverride />
             </div>
           )}
           {widgets.includes('PLANETS') && (
-            <div className="p-4 rounded-md border border-[#E2DACB] dark:border-[#2D2924] overflow-x-auto">
-              <h3 className="font-serif text-lg font-semibold mb-2">{isHi ? 'ग्रह स्थिति (अंश)' : 'Planetary Longitudes'}</h3>
-              <table className="w-full text-xs font-mono tabular-nums">
-                <tbody>
-                  {bundle.vedicPlanets.map((p) => (
-                    <tr key={p.id} className="border-t border-[#EFE9DC] dark:border-[#25211C]">
-                      <td className="py-1 font-sans font-medium">{trPlanet(p.id, language)}</td>
-                      <td className="py-1 font-sans">{trRashi(p.rashiIndex, language)}</td>
-                      <td className="py-1 text-right">{formatDMS(p.degreeInRashi)}</td>
-                      <td className="py-1 text-right font-sans text-[#6B6257]">
-                        {trNakshatra(p.nakshatraIndex, language)} {isHi ? `पद ${p.pada}` : `P${p.pada}`}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="p-4 rounded-[18px] gg-glass-card">
+              <h3 className="font-serif text-lg font-semibold mb-2 text-zinc-950 dark:text-zinc-50">{isHi ? 'ग्रह स्थिति (अंश)' : 'Planetary Longitudes'}</h3>
+              <div className="gg-data-well rounded-[14px] overflow-x-auto p-2">
+                <table className="w-full text-xs font-mono tabular-nums">
+                  <tbody>
+                    {bundle.vedicPlanets.map((p) => (
+                      <tr key={p.id} className="border-t first:border-t-0 border-zinc-200/75 dark:border-white/[0.07]">
+                        <td className="py-1.5 px-2 font-sans font-medium">{trPlanet(p.id, language)}</td>
+                        <td className="py-1.5 px-2 font-sans">{trRashi(p.rashiIndex, language)}</td>
+                        <td className="py-1.5 px-2 text-right">{formatDMS(p.degreeInRashi)}</td>
+                        <td className="py-1.5 px-2 text-right font-sans text-zinc-500 dark:text-zinc-400">
+                          {trNakshatra(p.nakshatraIndex, language)} {isHi ? `पद ${p.pada}` : `P${p.pada}`}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
           {widgets.includes('DASHAS') && (
-            <div className="p-4 rounded-md border border-[#E2DACB] dark:border-[#2D2924]">
-              <h3 className="font-serif text-lg font-semibold mb-2">{isHi ? 'विंशोत्तरी महादशा' : 'Vimshottari Mahadashas'}</h3>
-              <table className="w-full text-xs font-mono tabular-nums">
-                <tbody>
-                  {bundle.dashas.vimshottariMahadashas.map((d) => (
-                    <tr key={d.lord} className={`border-t border-[#EFE9DC] dark:border-[#25211C] ${d.isCurrent ? 'text-[#9A3412] dark:text-[#F59E0B] font-semibold' : ''}`}>
-                      <td className="py-1 font-sans">{trPlanet(d.lord, language)}</td>
-                      <td className="py-1">{d.startDate}</td>
-                      <td className="py-1 text-right">{d.endDate}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="p-4 rounded-[18px] gg-glass-card">
+              <h3 className="font-serif text-lg font-semibold mb-2 text-zinc-950 dark:text-zinc-50">{isHi ? 'विंशोत्तरी महादशा' : 'Vimshottari Mahadashas'}</h3>
+              <div className="gg-data-well rounded-[14px] overflow-x-auto p-2">
+                <table className="w-full text-xs font-mono tabular-nums">
+                  <tbody>
+                    {bundle.dashas.vimshottariMahadashas.map((d) => (
+                      <tr key={d.lord} className={`border-t first:border-t-0 border-zinc-200/75 dark:border-white/[0.07] ${d.isCurrent ? 'text-emerald-700 dark:text-emerald-400 font-semibold' : ''}`}>
+                        <td className="py-1.5 px-2 font-sans">{trPlanet(d.lord, language)}</td>
+                        <td className="py-1.5 px-2">{d.startDate}</td>
+                        <td className="py-1.5 px-2 text-right">{d.endDate}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
           {widgets.includes('KP_CUSPS') && (
-            <div className="p-4 rounded-md border border-[#E2DACB] dark:border-[#2D2924]">
-              <h3 className="font-serif text-lg font-semibold mb-2">{isHi ? 'केपी भाव उपस्वामी' : 'KP Cusp Sub Lords'}</h3>
+            <div className="p-4 rounded-[18px] gg-glass-card">
+              <h3 className="font-serif text-lg font-semibold mb-2 text-zinc-950 dark:text-zinc-50">{isHi ? 'केपी भाव उपस्वामी' : 'KP Cusp Sub Lords'}</h3>
               <div className="grid grid-cols-3 gap-2 text-xs font-mono">
                 {bundle.kp.cusps.map((c) => (
-                  <div key={c.house} className="p-1.5 border border-[#EFE9DC] dark:border-[#25211C] rounded">
+                  <div key={c.house} className="p-2 gg-data-well rounded-xl">
                     {isHi ? `भाव ${c.house}` : `H${c.house}`}: {trPlanetShort(c.signLord, language)}/{trPlanetShort(c.starLord, language)}/
-                    <strong className="text-[#9A3412] dark:text-[#F59E0B]">{trPlanetShort(c.subLord, language)}</strong>
+                    <strong className="text-zinc-950 dark:text-white">{trPlanetShort(c.subLord, language)}</strong>
                   </div>
                 ))}
               </div>
             </div>
           )}
           {widgets.includes('SAV') && (
-            <div className="p-4 rounded-md border border-[#E2DACB] dark:border-[#2D2924]">
-              <h3 className="font-serif text-lg font-semibold mb-2">
+            <div className="p-4 rounded-[18px] gg-glass-card">
+              <h3 className="font-serif text-lg font-semibold mb-2 text-zinc-950 dark:text-zinc-50">
                 {isHi ? `सर्वाष्टकवर्ग (${bundle.ashtakavarga.savTotal} बिंदु)` : `Sarvashtakavarga (${bundle.ashtakavarga.savTotal} Bindus)`}
               </h3>
               <div className="grid grid-cols-4 gap-2 text-xs font-mono tabular-nums">
                 {bundle.ashtakavarga.sarvashtakavarga.map((v, idx) => (
-                  <div key={idx} className="p-1.5 border border-[#EFE9DC] dark:border-[#25211C] rounded flex justify-between">
+                  <div key={idx} className="p-2 gg-data-well rounded-xl flex justify-between">
                     <span>{isHi ? RASHIS[idx].hi : RASHIS[idx].short}</span>
                     <strong>{v}</strong>
                   </div>
@@ -926,13 +932,13 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
   if (mode === 'compare' && compareBundle) {
     const cAsc = Math.floor(compareBundle.astro.ascendantSidereal / 30) % 12;
     return (
-      <div className="space-y-6">
-        <div className="flex flex-wrap items-end justify-between gap-4 pb-4 border-b border-[#E2DACB] dark:border-[#2D2924]">
+      <div className="gg-glass-panel rounded-[22px] p-5 sm:p-6 space-y-6">
+        <div className="flex flex-wrap items-end justify-between gap-4 pb-4 border-b border-zinc-900/10 dark:border-white/10">
           <div>
-            <h2 className="font-serif text-2xl font-semibold">
+            <h2 className="font-serif text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
               {isHi ? 'द्वि-कुंडली तुलनात्मक अध्ययन' : 'Side-by-Side Chart Comparison'}
             </h2>
-            <p className="text-xs text-[#6B6257] dark:text-[#A39A8E] mt-1">
+            <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
               {isHi
                 ? 'सक्रिय कुंडली और किसी भी सहेजी गई या कस्टम कुंडली के बीच लग्न, ग्रह स्थिति और भाव संबंध की तुलना करें।'
                 : 'Compare planetary placements, Ascendants, and Nakshatras between the active Kundali and any saved or custom chart.'}
@@ -946,7 +952,7 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
                   if (found) setCompareInput(found);
                 }}
                 defaultValue=""
-                className="px-2.5 py-1.5 rounded-md border border-[#D8CEBC] dark:border-[#342E27] bg-white dark:bg-[#1B1815]"
+                className="px-2.5 py-1.5 rounded-xl gg-glass-input"
               >
                 <option value="" disabled>{isHi ? 'सहेजी गई कुंडली चुनें...' : 'Load Saved Profile...'}</option>
                 {savedProfiles.map((p) => (
@@ -1010,31 +1016,33 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
           />
         </div>
 
-        <div className="overflow-x-auto border border-[#E2DACB] dark:border-[#2D2924] rounded-md">
-          <table className="w-full text-xs text-left border-collapse">
-            <thead className="bg-[#F3EFE6] dark:bg-[#1A1815] border-b border-[#E2DACB] dark:border-[#2D2924]">
-              <tr>
-                <th className="py-2 px-3">{isHi ? 'ग्रह' : 'Planet'}</th>
-                <th className="py-2 px-3">{isHi ? 'कुंडली अ राशि व अंश' : 'Chart A Sign & Deg'}</th>
-                <th className="py-2 px-3">{isHi ? 'कुंडली ब राशि व अंश' : 'Chart B Sign & Deg'}</th>
-                <th className="py-2 px-3 font-mono">{isHi ? 'अ लग्न से ब का भाव' : 'B’s House in A’s Lagna'}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#EFE9DC] dark:divide-[#26221D]">
-              {bundle.vedicPlanets.map((pA, idx) => {
-                const pB = compareBundle.vedicPlanets[idx];
-                const houseInA = ((pB.rashiIndex - ascSign + 12) % 12) + 1;
-                return (
-                  <tr key={pA.id}>
-                    <td className="py-2 px-3 font-semibold">{trPlanet(pA.id, language)}</td>
-                    <td className="py-2 px-3 font-mono tabular-nums">{trRashi(pA.rashiIndex, language)} {formatDMS(pA.degreeInRashi)}</td>
-                    <td className="py-2 px-3 font-mono tabular-nums">{trRashi(pB.rashiIndex, language)} {formatDMS(pB.degreeInRashi)}</td>
-                    <td className="py-2 px-3 font-mono">{isHi ? `भाव ${houseInA}` : `House ${houseInA}`}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+        <div className="gg-data-well rounded-[14px] overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs text-left border-collapse">
+              <thead className="bg-zinc-100/90 dark:bg-white/[0.04] border-b border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-300">
+                <tr>
+                  <th className="py-2.5 px-3">{isHi ? 'ग्रह' : 'Planet'}</th>
+                  <th className="py-2.5 px-3">{isHi ? 'कुंडली अ राशि व अंश' : 'Chart A Sign & Deg'}</th>
+                  <th className="py-2.5 px-3">{isHi ? 'कुंडली ब राशि व अंश' : 'Chart B Sign & Deg'}</th>
+                  <th className="py-2.5 px-3 font-mono">{isHi ? 'अ लग्न से ब का भाव' : 'B’s House in A’s Lagna'}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-zinc-200/75 dark:divide-white/[0.07]">
+                {bundle.vedicPlanets.map((pA, idx) => {
+                  const pB = compareBundle.vedicPlanets[idx];
+                  const houseInA = ((pB.rashiIndex - ascSign + 12) % 12) + 1;
+                  return (
+                    <tr key={pA.id}>
+                      <td className="py-2 px-3 font-semibold">{trPlanet(pA.id, language)}</td>
+                      <td className="py-2 px-3 font-mono tabular-nums">{trRashi(pA.rashiIndex, language)} {formatDMS(pA.degreeInRashi)}</td>
+                      <td className="py-2 px-3 font-mono tabular-nums">{trRashi(pB.rashiIndex, language)} {formatDMS(pB.degreeInRashi)}</td>
+                      <td className="py-2 px-3 font-mono">{isHi ? `भाव ${houseInA}` : `House ${houseInA}`}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     );
@@ -1054,12 +1062,12 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 no-print pb-4 border-b border-[#E2DACB] dark:border-[#2D2924]">
+      <div className="gg-glass-panel rounded-[22px] p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4 no-print">
         <div>
-          <h2 className="font-serif text-2xl font-semibold">
+          <h2 className="font-serif text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
             {isHi ? 'संपूर्ण जन्म पत्रिका एवं पीडीएफ रिपोर्ट' : 'Complete Janma Patrika & PDF Dossier'}
           </h2>
-          <p className="text-xs text-[#6B6257] dark:text-[#A39A8E] mt-1">
+          <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
             {isHi
               ? 'चार्ट, ग्रह स्थिति, विंशोत्तरी दशा, सक्रिय योग-दोष, शास्त्रीय उपाय और फलादेश सहित A4 पीडीएफ सीधे डाउनलोड या प्रिंट करें।'
               : 'Direct A4 PDF download and print-ready manuscript containing charts, planetary ephemeris, Dashas, active Doshas, Shastric remedies, and classical predictions.'}
@@ -1091,53 +1099,53 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
       </div>
 
       {pdfError && (
-        <div className="no-print p-3.5 text-xs rounded-md border border-[#B91C1C]/40 bg-[#B91C1C]/5 text-[#B91C1C] dark:text-[#F87171]">
+        <div className="no-print p-3.5 text-xs rounded-2xl border border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-400">
           {pdfError}
         </div>
       )}
       {pdfSuccess && (
-        <div className="no-print p-3.5 text-xs rounded-md border border-[#15803D]/35 bg-[#15803D]/5 text-[#15803D] dark:text-[#4ADE80]">
+        <div className="no-print p-3.5 text-xs rounded-2xl border border-emerald-600/30 bg-emerald-600/10 text-emerald-700 dark:text-emerald-400">
           {pdfSuccess}
         </div>
       )}
 
-      {/* Archival White-Paper Multi-Page Manuscript (Always crisp dark charcoal ink on light archival paper for PDF fidelity) */}
+      {/* Archival White-Paper Multi-Page Manuscript (Always crisp dark charcoal ink on light white paper for PDF fidelity) */}
       <div
         ref={dossierRef}
-        className="rounded-md border border-[#D8CEBC] bg-white text-[#1C1917] divide-y divide-[#E2DACB] overflow-hidden"
+        className="rounded-[20px] border border-zinc-300 dark:border-white/15 bg-white text-[#18181B] divide-y divide-[#E4E4E7] overflow-hidden shadow-sm"
       >
         {/* PAGE 1: Header, Metadata & 4 Core Charts */}
-        <section className="patrika-page bg-white text-[#1C1917] p-6 sm:p-8 space-y-6">
-          <div className="text-center border-b border-[#E2DACB] pb-4">
-            <div className="text-xs font-mono tracking-[0.16em] uppercase text-[#9A3412] font-semibold">
+        <section className="patrika-page bg-white text-[#18181B] p-6 sm:p-8 space-y-6">
+          <div className="text-center border-b border-[#E4E4E7] pb-4">
+            <div className="text-xs font-mono tracking-[0.16em] uppercase text-[#52525B] font-semibold">
               {isHi ? 'ग्रहगणित संपूर्ण जन्म पत्रिका' : 'GRAHAGANITA COMPLETE JANMA PATRIKA'}
             </div>
-            <h1 className="font-serif text-3xl font-bold mt-1 text-[#1C1917]">{bundle.input.name}</h1>
-            <p className="text-xs font-mono mt-1.5 text-[#575047]">
+            <h1 className="font-serif text-3xl font-bold mt-1 text-[#18181B]">{bundle.input.name}</h1>
+            <p className="text-xs font-mono mt-1.5 text-[#52525B]">
               {bundle.input.birthDate} · {bundle.input.birthTime} · {bundle.input.placeName} ({bundle.input.latitude.toFixed(4)}°, {bundle.input.longitude.toFixed(4)}°)
             </p>
           </div>
 
-          <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs border border-[#E2DACB] rounded-md p-3.5 bg-[#FAF8F3]">
+          <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs border border-[#E4E4E7] rounded-lg p-3.5 bg-[#F8F8FA]">
             <div>
-              <dt className="text-[#6B6257]">{isHi ? 'लग्न (उदय राशि)' : 'Ascendant (Lagna)'}</dt>
-              <dd className="font-semibold text-[#1C1917] mt-0.5">
+              <dt className="text-[#52525B]">{isHi ? 'लग्न (उदय राशि)' : 'Ascendant (Lagna)'}</dt>
+              <dd className="font-semibold text-[#18181B] mt-0.5">
                 {trRashi(ascSign, language)} · {formatDMS(bundle.astro.ascendantSidereal % 30)}
               </dd>
             </div>
             <div>
-              <dt className="text-[#6B6257]">{isHi ? 'जन्म राशि (चंद्र)' : 'Moon Sign (Rashi)'}</dt>
-              <dd className="font-semibold text-[#1C1917] mt-0.5">{trRashi(moonP.rashiIndex, language)}</dd>
+              <dt className="text-[#52525B]">{isHi ? 'जन्म राशि (चंद्र)' : 'Moon Sign (Rashi)'}</dt>
+              <dd className="font-semibold text-[#18181B] mt-0.5">{trRashi(moonP.rashiIndex, language)}</dd>
             </div>
             <div>
-              <dt className="text-[#6B6257]">{isHi ? 'जन्म नक्षत्र व पद' : 'Birth Nakshatra'}</dt>
-              <dd className="font-semibold text-[#1C1917] mt-0.5">
+              <dt className="text-[#52525B]">{isHi ? 'जन्म नक्षत्र व पद' : 'Birth Nakshatra'}</dt>
+              <dd className="font-semibold text-[#18181B] mt-0.5">
                 {trNakshatra(moonP.nakshatraIndex, language)} · {isHi ? `पद ${moonP.pada}` : `Pada ${moonP.pada}`}
               </dd>
             </div>
             <div>
-              <dt className="text-[#6B6257]">{isHi ? 'अयनांश' : 'Ayanamsa'}</dt>
-              <dd className="font-semibold text-[#1C1917] mt-0.5">
+              <dt className="text-[#52525B]">{isHi ? 'अयनांश' : 'Ayanamsa'}</dt>
+              <dd className="font-semibold text-[#18181B] mt-0.5">
                 {trAyanamsaName(bundle.astro.ayanamsaName, language)} ({formatDMS(bundle.astro.ayanamsaDeg)})
               </dd>
             </div>
@@ -1188,27 +1196,27 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
         </section>
 
         {/* PAGE 2: Planetary Ephemeris & Vimshottari Mahadasha Schedule */}
-        <section className="patrika-page bg-white text-[#1C1917] p-6 sm:p-8 space-y-6">
+        <section className="patrika-page bg-white text-[#18181B] p-6 sm:p-8 space-y-6">
           <div>
-            <h3 className="font-serif text-xl font-semibold text-[#1C1917] mb-3">
+            <h3 className="font-serif text-xl font-semibold text-[#18181B] mb-3">
               {isHi ? 'ग्रह स्पष्ट, नक्षत्र एवं बलाबल सारणी' : 'Planetary Ephemeris, Nakshatra & Dignities'}
             </h3>
-            <table className="w-full text-xs border-collapse border border-[#E2DACB]">
-              <thead className="bg-[#F3EFE6] text-[#1C1917]">
+            <table className="w-full text-xs border-collapse border border-[#E4E4E7]">
+              <thead className="bg-[#F4F4F5] text-[#18181B]">
                 <tr>
-                  <th className="py-2 px-2.5 text-left border-b border-[#E2DACB]">{isHi ? 'ग्रह' : 'Planet'}</th>
-                  <th className="py-2 px-2.5 text-left border-b border-[#E2DACB]">{isHi ? 'राशि' : 'Sign'}</th>
-                  <th className="py-2 px-2.5 text-right border-b border-[#E2DACB] font-mono">{isHi ? 'अंश' : 'Degree'}</th>
-                  <th className="py-2 px-2.5 text-center border-b border-[#E2DACB] font-mono">{isHi ? 'भाव' : 'House'}</th>
-                  <th className="py-2 px-2.5 text-left border-b border-[#E2DACB]">{isHi ? 'नक्षत्र / पद' : 'Nakshatra'}</th>
-                  <th className="py-2 px-2.5 text-left border-b border-[#E2DACB]">{isHi ? 'उपस्वामी' : 'Sub Lord'}</th>
-                  <th className="py-2 px-2.5 text-left border-b border-[#E2DACB]">{isHi ? 'अवस्था / बल' : 'Dignity'}</th>
+                  <th className="py-2 px-2.5 text-left border-b border-[#E4E4E7]">{isHi ? 'ग्रह' : 'Planet'}</th>
+                  <th className="py-2 px-2.5 text-left border-b border-[#E4E4E7]">{isHi ? 'राशि' : 'Sign'}</th>
+                  <th className="py-2 px-2.5 text-right border-b border-[#E4E4E7] font-mono">{isHi ? 'अंश' : 'Degree'}</th>
+                  <th className="py-2 px-2.5 text-center border-b border-[#E4E4E7] font-mono">{isHi ? 'भाव' : 'House'}</th>
+                  <th className="py-2 px-2.5 text-left border-b border-[#E4E4E7]">{isHi ? 'नक्षत्र / पद' : 'Nakshatra'}</th>
+                  <th className="py-2 px-2.5 text-left border-b border-[#E4E4E7]">{isHi ? 'उपस्वामी' : 'Sub Lord'}</th>
+                  <th className="py-2 px-2.5 text-left border-b border-[#E4E4E7]">{isHi ? 'अवस्था / बल' : 'Dignity'}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EFE9DC]">
+              <tbody className="divide-y divide-[#E4E4E7]">
                 {bundle.vedicPlanets.map((p) => (
                   <tr key={p.id}>
-                    <td className="py-2 px-2.5 font-semibold text-[#1C1917]">
+                    <td className="py-2 px-2.5 font-semibold text-[#18181B]">
                       {trPlanet(p.id, language)}
                       {p.isRetrograde && p.id !== 'Rahu' && p.id !== 'Ketu' ? (isHi ? ' (व)' : ' (R)') : ''}
                       {p.isCombust ? (isHi ? ' · अस्त' : ' · C') : ''}
@@ -1231,10 +1239,10 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
 
           <div>
             <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3">
-              <h3 className="font-serif text-xl font-semibold text-[#1C1917]">
+              <h3 className="font-serif text-xl font-semibold text-[#18181B]">
                 {isHi ? 'विंशोत्तरी महादशा चक्र' : 'Vimshottari Mahadasha Schedule'}
               </h3>
-              <span className="text-xs font-mono text-[#575047]">
+              <span className="text-xs font-mono text-[#52525B]">
                 {isHi
                   ? `जन्म शेष दशा: ${trPlanet(bundle.dashas.vimshottariBalance.lord, language)} ${bundle.dashas.vimshottariBalance.years}व ${bundle.dashas.vimshottariBalance.months}मा ${bundle.dashas.vimshottariBalance.days}दि`
                   : `Birth Balance: ${bundle.dashas.vimshottariBalance.lord} ${bundle.dashas.vimshottariBalance.years}y ${bundle.dashas.vimshottariBalance.months}m ${bundle.dashas.vimshottariBalance.days}d`}
@@ -1244,19 +1252,19 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
               {bundle.dashas.vimshottariMahadashas.map((d) => (
                 <div
                   key={d.lord}
-                  className={`p-2.5 border rounded ${
-                    d.isCurrent ? 'border-[#9A3412] bg-[#FAF4EC]' : 'border-[#E2DACB] bg-white'
+                  className={`p-2.5 border rounded-lg ${
+                    d.isCurrent ? 'border-[#18181B] bg-[#F4F4F5]' : 'border-[#E4E4E7] bg-white'
                   }`}
                 >
-                  <div className="font-sans font-semibold text-[#1C1917] flex items-center justify-between">
+                  <div className="font-sans font-semibold text-[#18181B] flex items-center justify-between">
                     <span>{trPlanet(d.lord, language)}</span>
                     {d.isCurrent && (
-                      <span className="text-xs font-mono text-[#9A3412]">
+                      <span className="text-xs font-mono text-[#15803D]">
                         {isHi ? 'वर्तमान' : 'ACTIVE'}
                       </span>
                     )}
                   </div>
-                  <div className="text-[#575047] mt-0.5">{d.startDate} → {d.endDate}</div>
+                  <div className="text-[#52525B] mt-0.5">{d.startDate} → {d.endDate}</div>
                 </div>
               ))}
             </div>
@@ -1264,13 +1272,13 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
         </section>
 
         {/* PAGE 3: Active Yogas, Calibrated Dosha Audit & Permanent Shastric Remedies */}
-        <section className="patrika-page bg-white text-[#1C1917] p-6 sm:p-8 space-y-6">
+        <section className="patrika-page bg-white text-[#18181B] p-6 sm:p-8 space-y-6">
           <div>
-            <h3 className="font-serif text-xl font-semibold text-[#1C1917] mb-2.5">
+            <h3 className="font-serif text-xl font-semibold text-[#18181B] mb-2.5">
               {isHi ? 'कुंडली में सक्रिय शुभ योग' : 'Active Classical Yogas'}
             </h3>
             {presentYogas.length === 0 ? (
-              <p className="text-xs text-[#6B6257]">
+              <p className="text-xs text-[#52525B]">
                 {isHi
                   ? 'मानक प्रमुख राजयोग सक्रिय नहीं हैं; विस्तृत ग्रह फलादेश अगले पृष्ठ पर देखें।'
                   : 'No headline classical Raj/Mahapurusha Yogas detected; see house-lord analysis on the next page.'}
@@ -1278,16 +1286,16 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {presentYogas.map((y) => (
-                  <div key={y.id} className="p-3 rounded border border-[#E2DACB] bg-[#FAF8F3] text-xs space-y-1">
+                  <div key={y.id} className="p-3 rounded-lg border border-[#E4E4E7] bg-[#F8F8FA] text-xs space-y-1">
                     <div className="flex items-baseline justify-between gap-2">
-                      <span className="font-serif font-semibold text-sm text-[#1C1917]">
+                      <span className="font-serif font-semibold text-sm text-[#18181B]">
                         {isHi ? y.nameHi ?? y.name : y.name}
                       </span>
                       <span className="font-mono text-xs text-[#15803D] font-semibold">
                         {trYogaCategory(y.category, language)} · {trStrength(y.strength, language)}
                       </span>
                     </div>
-                    <p className="text-[#575047] leading-relaxed">
+                    <p className="text-[#52525B] leading-relaxed">
                       {isHi ? y.interpretationHi ?? y.interpretation : y.interpretation}
                     </p>
                   </div>
@@ -1297,11 +1305,11 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
           </div>
 
           <div className="space-y-4">
-            <h3 className="font-serif text-xl font-semibold text-[#1C1917]">
+            <h3 className="font-serif text-xl font-semibold text-[#18181B]">
               {isHi ? 'दोष परीक्षण एवं स्थायी शास्त्रीय शांति उपाय' : 'Calibrated Dosha Audit & Authentic Shastric Remedies'}
             </h3>
             {presentDoshas.length === 0 ? (
-              <div className="p-4 rounded border border-[#15803D]/30 bg-[#F3FAF5] text-xs text-[#15803D]">
+              <div className="p-4 rounded-lg border border-[#15803D]/30 bg-[#F3FAF5] text-xs text-[#15803D]">
                 {isHi
                   ? 'इस जन्म कुंडली में कोई प्रमुख दोष (मंगल, कालसर्प, केमद्रुम, पितृ, ग्रहण, शापित, गुरु-चांडाल या गंडमूल) सक्रिय नहीं पाया गया है। किसी विशेष दोष शांति अनुष्ठान की आवश्यकता नहीं है।'
                   : 'No major classical Doshas (Mangal, Kaal Sarp, Kemadruma, Pitra, Grahan, Shrapit, Guru-Chandal, or Gandmool) are active in this natal chart. No remedial ritual is required.'}
@@ -1309,14 +1317,14 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
             ) : (
               <div className="space-y-4">
                 {presentDoshas.map((d) => (
-                  <div key={d.id} className="p-4 rounded border border-[#E2DACB] bg-white space-y-2">
+                  <div key={d.id} className="p-4 rounded-lg border border-[#D4D4D8] bg-white space-y-2">
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                       <div>
-                        <span className="font-serif text-base font-semibold text-[#1C1917]">
+                        <span className="font-serif text-base font-semibold text-[#18181B]">
                           {isHi ? d.nameHi ?? d.name : d.name}
                         </span>
                         {(isHi ? d.subtypeHi ?? d.subtype : d.subtype) && (
-                          <span className="ml-2 text-xs font-mono text-[#9A3412]">
+                          <span className="ml-2 text-xs font-mono text-[#52525B]">
                             — {isHi ? d.subtypeHi ?? d.subtype : d.subtype}
                           </span>
                         )}
@@ -1333,11 +1341,11 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
                         {d.cancelled ? t.cancelledBhanga : d.subStatus === 'Partial' ? t.partialAnshik : t.active}
                       </span>
                     </div>
-                    <p className="text-xs text-[#575047] leading-relaxed">
+                    <p className="text-xs text-[#52525B] leading-relaxed">
                       {isHi ? d.interpretationHi ?? d.interpretation : d.interpretation}
                     </p>
                     {(isHi ? d.metricsSummaryHi ?? d.metricsSummary : d.metricsSummary) && (
-                      <div className="text-xs font-mono text-[#6B6257]">
+                      <div className="text-xs font-mono text-[#52525B]">
                         {isHi ? d.metricsSummaryHi ?? d.metricsSummary : d.metricsSummary}
                       </div>
                     )}
@@ -1355,31 +1363,31 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
         </section>
 
         {/* PAGE 4: Deterministic Classical Life Predictions & Disclaimer */}
-        <section className="patrika-page bg-white text-[#1C1917] p-6 sm:p-8 space-y-4">
-          <h3 className="font-serif text-xl font-semibold text-[#1C1917]">
+        <section className="patrika-page bg-white text-[#18181B] p-6 sm:p-8 space-y-4">
+          <h3 className="font-serif text-xl font-semibold text-[#18181B]">
             {isHi ? 'प्रमुख शास्त्रीय जीवन फलादेश' : 'Key Deterministic Classical Life Readings'}
           </h3>
-          <div className="divide-y divide-[#EFE9DC] border-t border-b border-[#E2DACB]">
+          <div className="divide-y divide-[#E4E4E7] border-t border-b border-[#D4D4D8]">
             {bundle.predictions.slice(0, 8).map((r) => (
               <div key={r.ruleId} className="py-3 text-xs space-y-1">
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="font-semibold text-[#1C1917]">
+                  <span className="font-semibold text-[#18181B]">
                     {trPredCategory(r.category, language)}
                     {!isHi ? `: ${r.title}` : ''}
                   </span>
-                  <span className="font-mono text-xs text-[#6B6257]">{trPolarity(r.polarity, language)}</span>
+                  <span className="font-mono text-xs text-[#52525B]">{trPolarity(r.polarity, language)}</span>
                 </div>
-                <p className="leading-relaxed text-[#2C2621]">
+                <p className="leading-relaxed text-[#27272A]">
                   {isHi ? r.interpretationHi : r.interpretationEn}
                 </p>
-                <div className="text-xs text-[#7C7163]">
+                <div className="text-xs text-[#52525B]">
                   {isHi ? 'संदर्भ:' : 'Reference:'} {r.sourceRef}
                 </div>
               </div>
             ))}
           </div>
 
-          <p className="text-xs text-[#6B6257] italic pt-2">
+          <p className="text-xs text-[#52525B] italic pt-2">
             {t.disclaimerNote}
           </p>
         </section>

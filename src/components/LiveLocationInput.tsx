@@ -331,13 +331,13 @@ export const LiveLocationInput: React.FC<LiveLocationInputProps> = ({
     <div ref={containerRef} className="relative space-y-1.5">
       {hasMapsProvider && <PlacesLibraryBridge onLib={setPlacesLib} />}
       {label && (
-        <label className="block text-xs font-medium text-[#575047] dark:text-[#B8AFA3]">
+        <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400">
           {label}
         </label>
       )}
       <div className="flex items-stretch gap-2">
         <div className="relative flex-1 min-w-0">
-          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#8A8073]" />
+          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 dark:text-zinc-400" />
           <input
             type="text"
             value={queryText}
@@ -354,10 +354,10 @@ export const LiveLocationInput: React.FC<LiveLocationInputProps> = ({
             }
             className={`w-full pl-9 pr-8 ${
               compact ? 'py-1.5 text-xs' : 'py-2 text-sm'
-            } rounded-md border border-[#D8CEBC] dark:border-[#342E27] bg-white dark:bg-[#1B1815] text-[#1C1917] dark:text-[#F2EDE4] focus:outline-none focus:ring-1 focus:ring-[#9A3412] dark:focus:ring-[#D97706]`}
+            } rounded-xl gg-glass-input text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-zinc-900/15 dark:focus:ring-white/20`}
           />
           {(isSearching || isResolvingPlace) && (
-            <Loader2 className="w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 animate-spin text-[#9A3412] dark:text-[#F59E0B]" />
+            <Loader2 className="w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 animate-spin text-zinc-600 dark:text-zinc-300" />
           )}
         </div>
 
@@ -387,10 +387,10 @@ export const LiveLocationInput: React.FC<LiveLocationInputProps> = ({
       )}
 
       {showDropdown && (
-        <div className="absolute z-40 left-0 right-0 mt-1 border border-[#D8CEBC] dark:border-[#342E27] rounded-md bg-white dark:bg-[#1B1815] shadow-md max-h-60 overflow-y-auto divide-y divide-[#EFE9DC] dark:divide-[#2A2520]">
+        <div className="absolute z-40 left-0 right-0 mt-1.5 rounded-[18px] gg-glass-overlay max-h-60 overflow-y-auto divide-y divide-zinc-900/10 dark:divide-white/10">
           {googleSuggestions.length > 0 && (
             <div>
-              <div className="px-3 py-1.5 text-xs font-medium text-[#7C7163] dark:text-[#8F867A] bg-[#F3EFE6]/60 dark:bg-[#151310] flex items-center justify-between">
+              <div className="px-3 py-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400 bg-zinc-100/60 dark:bg-white/[0.04] flex items-center justify-between">
                 <span>Live Google Maps Places</span>
                 <span>Auto coordinates & timezone</span>
               </div>
@@ -402,10 +402,10 @@ export const LiveLocationInput: React.FC<LiveLocationInputProps> = ({
                     type="button"
                     key={pred.placeId || idx}
                     onClick={() => handleSelectGooglePrediction(s)}
-                    className="w-full px-3 py-2 text-left text-xs hover:bg-[#F3EFE6] dark:hover:bg-[#24201C] flex items-center gap-2 transition-colors"
+                    className="w-full px-3 py-2 text-left text-xs hover:bg-zinc-900/[0.05] dark:hover:bg-white/[0.07] flex items-center gap-2 transition-colors"
                   >
-                    <MapPin className="w-3.5 h-3.5 text-[#9A3412] dark:text-[#F59E0B] shrink-0" />
-                    <span className="font-medium text-[#1C1917] dark:text-[#F2EDE4] truncate">
+                    <MapPin className="w-3.5 h-3.5 text-zinc-600 dark:text-zinc-300 shrink-0" />
+                    <span className="font-medium text-zinc-900 dark:text-zinc-100 truncate">
                       {pred.text.toString()}
                     </span>
                   </button>
@@ -416,7 +416,7 @@ export const LiveLocationInput: React.FC<LiveLocationInputProps> = ({
 
           {localCities.length > 0 && (
             <div>
-              <div className="px-3 py-1.5 text-xs font-medium text-[#7C7163] dark:text-[#8F867A] bg-[#F3EFE6]/60 dark:bg-[#151310]">
+              <div className="px-3 py-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400 bg-zinc-100/60 dark:bg-white/[0.04]">
                 Built-in City Gazetteer
               </div>
               {localCities.map((c) => (
@@ -434,12 +434,12 @@ export const LiveLocationInput: React.FC<LiveLocationInputProps> = ({
                     setOpen(false);
                     setStatusMessage(`Selected: ${c.name}, ${c.country} (${c.timezone})`);
                   }}
-                  className="w-full px-3 py-2 text-left text-xs hover:bg-[#F3EFE6] dark:hover:bg-[#24201C] flex items-center justify-between gap-2 transition-colors"
+                  className="w-full px-3 py-2 text-left text-xs hover:bg-zinc-900/[0.05] dark:hover:bg-white/[0.07] flex items-center justify-between gap-2 transition-colors"
                 >
-                  <span className="font-medium text-[#1C1917] dark:text-[#F2EDE4] truncate">
+                  <span className="font-medium text-zinc-900 dark:text-zinc-100 truncate">
                     {c.name}, {c.state}, {c.country}
                   </span>
-                  <span className="font-mono tabular-nums text-xs text-[#6B6257] dark:text-[#A39A8E] whitespace-nowrap shrink-0">
+                  <span className="font-mono tabular-nums text-xs text-zinc-500 dark:text-zinc-400 whitespace-nowrap shrink-0">
                     {c.latitude.toFixed(2)}°, {c.longitude.toFixed(2)}° · {c.timezone}
                   </span>
                 </button>
@@ -448,7 +448,7 @@ export const LiveLocationInput: React.FC<LiveLocationInputProps> = ({
           )}
 
           {isSearching && googleSuggestions.length === 0 && localCities.length === 0 && (
-            <div className="px-3 py-3 text-xs text-[#6B6257] dark:text-[#A39A8E] flex items-center gap-2">
+            <div className="px-3 py-3 text-xs text-zinc-600 dark:text-zinc-400 flex items-center gap-2">
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
               <span>Searching places...</span>
             </div>

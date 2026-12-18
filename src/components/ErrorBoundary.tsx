@@ -26,13 +26,13 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen flex items-center justify-center bg-[#FBF9F5] dark:bg-[#11100E] text-[#1C1917] dark:text-[#F2EDE4] p-6">
-          <div className="max-w-md w-full p-6 rounded-md border border-[#E2DACB] dark:border-[#2D2924] bg-[#F3EFE6]/70 dark:bg-[#1A1815] space-y-4">
-            <h1 className="font-serif text-2xl font-semibold">Workspace Recovery</h1>
-            <p className="text-xs text-[#6B6257] dark:text-[#A39A8E] leading-relaxed">
+        <div className="min-h-screen flex items-center justify-center gg-ambient-bg text-zinc-900 dark:text-zinc-100 p-6">
+          <div className="max-w-md w-full p-6 rounded-[22px] gg-glass-panel space-y-4">
+            <h1 className="font-serif text-2xl font-semibold text-zinc-950 dark:text-zinc-50">Workspace Recovery</h1>
+            <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
               GrahaGanita encountered an unexpected error while syncing or rendering data. Your local astronomical engine remains unaffected.
             </p>
-            <div className="p-2.5 rounded border border-[#D8CEBC] dark:border-[#342E27] bg-white/70 dark:bg-[#141210] font-mono text-xs break-all max-h-32 overflow-y-auto">
+            <div className="p-2.5 rounded-[12px] gg-data-well font-mono text-xs text-zinc-800 dark:text-zinc-200 break-all max-h-32 overflow-y-auto">
               {this.state.message}
             </div>
             <LiquidButton

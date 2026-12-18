@@ -260,10 +260,10 @@ export async function openInSystemBrowser(url: string): Promise<void> {
 }
 
 export async function syncSystemThemeChrome(theme: 'light' | 'dark'): Promise<void> {
-  const bg = theme === 'dark' ? '#11100E' : '#FBF9F5';
+  const bg = theme === 'dark' ? '#0D0E11' : '#EEF0F3';
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
-    meta.setAttribute('content', theme === 'dark' ? '#11100E' : '#9A3412');
+    meta.setAttribute('content', bg);
   }
   if (!isNativePlatform()) return;
   try {
@@ -296,7 +296,7 @@ export async function openMobileAuthInBrowser(language: string, overrideUrl?: st
 
   await Browser.open({
     url: authUrl,
-    toolbarColor: '#9A3412',
+    toolbarColor: '#18181B',
     presentationStyle: 'popover',
   });
 }

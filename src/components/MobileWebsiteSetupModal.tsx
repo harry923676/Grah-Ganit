@@ -138,16 +138,16 @@ export const MobileWebsiteSetupModal: React.FC<MobileWebsiteSetupModalProps> = (
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-[2px] no-print"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-xs no-print"
       role="dialog"
       aria-modal="true"
       aria-labelledby="mobile-web-setup-title"
     >
-      <div className="w-full max-w-md rounded-xl border border-[#E2DACB] dark:border-[#2D2924] bg-[#FBF9F5] dark:bg-[#181512] text-[#1C1917] dark:text-[#F2EDE4] shadow-2xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#E2DACB] dark:border-[#2D2924] flex items-center justify-between gap-3">
+      <div className="w-full max-w-md rounded-[22px] gg-glass-overlay text-zinc-900 dark:text-zinc-100 overflow-hidden">
+        <div className="px-5 py-4 border-b border-zinc-900/10 dark:border-white/10 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <Globe className="w-4 h-4 text-[#9A3412] dark:text-[#F59E0B] shrink-0" />
-            <h2 id="mobile-web-setup-title" className="font-serif text-lg font-semibold">
+            <Globe className="w-4 h-4 text-zinc-700 dark:text-zinc-300 shrink-0" />
+            <h2 id="mobile-web-setup-title" className="font-serif text-lg font-semibold text-zinc-950 dark:text-zinc-50">
               {isHi ? 'क्लाउड सिंक वेबसाइट कनेक्ट करें' : 'Connect Live Website for Google Sign-In'}
             </h2>
           </div>
@@ -177,7 +177,7 @@ export const MobileWebsiteSetupModal: React.FC<MobileWebsiteSetupModalProps> = (
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="hosted-web-url" className="block font-medium text-[#1C1917] dark:text-[#F2EDE4]">
+            <label htmlFor="hosted-web-url" className="block font-medium text-zinc-900 dark:text-zinc-100">
               {isHi ? 'लाइव वेबसाइट URL (VITE_WEB_APP_URL)' : 'Live Website URL (Vercel or Published App)'}
             </label>
             <input
@@ -187,9 +187,9 @@ export const MobileWebsiteSetupModal: React.FC<MobileWebsiteSetupModalProps> = (
               placeholder="https://grah-ganit-sigma.vercel.app"
               value={urlInput}
               onChange={(e) => setUrlInput(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-md border border-[#D8CEBC] dark:border-[#342E27] bg-white dark:bg-[#12100E] text-xs font-mono text-[#1C1917] dark:text-[#F2EDE4] focus:outline-none focus:ring-2 focus:ring-[#9A3412]/40 dark:focus:ring-[#F59E0B]/40"
+              className="w-full px-3 py-2.5 rounded-xl gg-glass-input text-xs font-mono text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-zinc-900/20 dark:focus:ring-white/25"
             />
-            <p className="text-xs text-[#6B6257] dark:text-[#A39A8E] leading-relaxed">
+            <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
               {isHi
                 ? 'ध्यान दें: यह डोमेन Firebase Console → Authentication → Settings → Authorized domains में जुड़ा होना चाहिए।'
                 : 'Note: Ensure this domain is also listed under Firebase Console → Authentication → Settings → Authorized domains.'}

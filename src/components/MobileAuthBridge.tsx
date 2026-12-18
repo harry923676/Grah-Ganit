@@ -87,16 +87,16 @@ export const MobileAuthBridge: React.FC = () => {
   };
 
   return (
-    <div className="min-h-dvh flex items-center justify-center px-4 py-8 bg-[#FBF9F5] dark:bg-[#11100E] text-[#1C1917] dark:text-[#F2EDE4]">
-      <div className="w-full max-w-md rounded-xl border border-[#E2DACB] dark:border-[#2D2924] bg-white dark:bg-[#181512] p-6 sm:p-8 shadow-sm space-y-5">
+    <div className="min-h-dvh flex items-center justify-center px-4 py-8 gg-ambient-bg text-zinc-900 dark:text-zinc-100">
+      <div className="w-full max-w-md rounded-[22px] gg-glass-panel p-6 sm:p-8 space-y-5">
         <div className="space-y-1.5">
-          <div className="font-serif text-3xl font-bold tracking-tight text-[#9A3412] dark:text-[#F59E0B]">
+          <div className="font-serif text-3xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
             {isHi ? 'ग्रहगणित' : 'GrahaGanita'}
           </div>
-          <h1 className="font-serif text-xl font-semibold">
+          <h1 className="font-serif text-xl font-semibold text-zinc-900 dark:text-zinc-100">
             {isHi ? 'एंड्रॉइड ऐप में Google साइन-इन' : 'Sign in to GrahaGanita Android'}
           </h1>
-          <p className="text-xs leading-relaxed text-[#575047] dark:text-[#B8AFA3]">
+          <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
             {isHi
               ? 'अपने सहेजे गए कुंडली चार्ट, मिलान रिपोर्ट और प्राथमिकताएँ सिंक करने के लिए Chrome में Google से साइन-इन करें।'
               : 'Authenticate securely with Google in Chrome to sync your saved Kundalis, matchmaking reports, and preferences back to the Android app.'}

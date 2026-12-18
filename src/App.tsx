@@ -642,64 +642,65 @@ function GrahaGanitaWorkspace() {
   };
 
   const appShell = (
-    <div className="min-h-dvh w-full max-w-full flex flex-col overflow-x-clip bg-[#FBF9F5] text-[#1C1917] dark:bg-[#11100E] dark:text-[#F2EDE4]">
-      <div className="sticky top-0 z-40 w-full pt-safe bg-[#FBF9F5]/95 dark:bg-[#11100E]/95 backdrop-blur-sm no-print">
-        {mapsQuotaExceeded && (
-          <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-responsive-safe py-2.5 text-xs md:text-sm text-center shadow-sm">
-            <span>
-              Google Maps Platform quota reached. If you are the app owner, visit{' '}
-              <a
-                href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline font-semibold text-amber-950 hover:text-amber-800"
-              >
-                maps developer site
-              </a>{' '}
-              for instructions to update your account.
-            </span>
-          </div>
-        )}
-        {/* Top Bar: Strict 3-Zone Contract */}
-        <header className="min-h-[52px] px-responsive-safe py-1.5 border-b border-[#E2DACB] dark:border-[#2D2924] flex items-center justify-between gap-2 sm:gap-4 lg:gap-8">
-        {/* Zone 1: Single-line Brand Wordmark */}
-        <button
-          type="button"
-          onClick={() => {
-            setTopSection('kundali');
-            setKundaliModule('basic');
-          }}
-          className="font-serif text-lg sm:text-2xl font-bold tracking-tight text-[#1C1917] dark:text-[#F2EDE4] whitespace-nowrap truncate min-h-[40px] flex items-center"
-        >
-          {t.brand}
-        </button>
-
-        {/* Zone 2: 5 Concise Single-Line Navigation Links */}
-        <nav className="hidden md:flex items-center gap-3.5 lg:gap-6 text-sm font-medium">
-          {([
-            ['kundali', t.navKundali],
-            ['matchmaking', t.navMatch],
-            ['panchang', t.navPanchang],
-            ['knowledge', t.navKnowledge],
-            ['validation', t.navValidation],
-          ] as const).map(([key, label]) => (
+    <div className="min-h-dvh w-full max-w-full flex flex-col overflow-x-clip gg-ambient-bg text-zinc-900 dark:text-zinc-100">
+      <div className="sticky top-0 z-40 w-full pt-safe px-2 sm:px-3 pt-2 no-print">
+        <div className="max-w-[1440px] mx-auto gg-glass-shell rounded-[22px] border border-zinc-900/10 dark:border-white/12 overflow-hidden">
+          {mapsQuotaExceeded && (
+            <div className="bg-amber-50/90 dark:bg-amber-950/60 border-b border-amber-200/80 dark:border-amber-800/60 text-amber-900 dark:text-amber-200 px-responsive-safe py-2 text-xs md:text-sm text-center">
+              <span>
+                Google Maps Platform quota reached. If you are the app owner, visit{' '}
+                <a
+                  href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline font-semibold hover:opacity-80"
+                >
+                  maps developer site
+                </a>{' '}
+                for instructions to update your account.
+              </span>
+            </div>
+          )}
+          {/* Top Bar: Strict 3-Zone Contract */}
+          <header className="min-h-[52px] px-3 sm:px-5 lg:px-6 py-1.5 border-b border-zinc-900/8 dark:border-white/10 flex items-center justify-between gap-2 sm:gap-4 lg:gap-8">
+            {/* Zone 1: Single-line Brand Wordmark */}
             <button
-              key={key}
               type="button"
               onClick={() => {
-                setTopSection(key);
-                setMobileNavOpen(false);
+                setTopSection('kundali');
+                setKundaliModule('basic');
               }}
-              className={`py-4 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
-                topSection === key
-                  ? 'border-[#9A3412] dark:border-[#D97706] text-[#9A3412] dark:text-[#F59E0B]'
-                  : 'border-transparent text-[#575047] dark:text-[#B8AFA3] hover:text-[#1C1917] dark:hover:text-[#F2EDE4]'
-              }`}
+              className="font-serif text-lg sm:text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100 whitespace-nowrap truncate min-h-[40px] flex items-center cursor-pointer"
             >
-              {label}
+              {t.brand}
             </button>
-          ))}
-        </nav>
+
+            {/* Zone 2: 5 Concise Single-Line Navigation Links */}
+            <nav className="hidden md:flex items-center gap-3.5 lg:gap-6 text-sm font-medium">
+              {([
+                ['kundali', t.navKundali],
+                ['matchmaking', t.navMatch],
+                ['panchang', t.navPanchang],
+                ['knowledge', t.navKnowledge],
+                ['validation', t.navValidation],
+              ] as const).map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => {
+                    setTopSection(key);
+                    setMobileNavOpen(false);
+                  }}
+                  className={`py-3.5 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    topSection === key
+                      ? 'border-zinc-900 dark:border-zinc-100 text-zinc-950 dark:text-white font-semibold'
+                      : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </nav>
 
         {/* Zone 3: Install Prompt, Google Account & Primary Action */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
@@ -743,7 +744,7 @@ function GrahaGanitaWorkspace() {
       </header>
 
       {/* Workspace Utility Strip (Secondary Calculation & Display Controls) */}
-      <div className="px-responsive-safe py-2 border-b border-[#E2DACB] dark:border-[#2D2924] bg-[#F3EFE6]/85 dark:bg-[#161411]/95 flex flex-col md:flex-row md:items-center md:justify-between gap-2 md:gap-3 text-xs">
+      <div className="px-3 sm:px-5 lg:px-6 py-2 bg-white/35 dark:bg-white/[0.03] flex flex-col md:flex-row md:items-center md:justify-between gap-2 md:gap-3 text-xs">
         <div className="flex items-center gap-2.5 min-w-0 w-full md:w-auto md:flex-1">
           <LiquidButton
             type="button"
@@ -788,8 +789,8 @@ function GrahaGanitaWorkspace() {
               </LiquidButton>
             ))}
           </div>
-          <div className="hidden md:flex items-center gap-2 text-[#575047] dark:text-[#B8AFA3] min-w-0 overflow-hidden">
-            <span className="font-medium text-[#1C1917] dark:text-[#F2EDE4] truncate max-w-[140px] lg:max-w-[190px]">{birthInput.name}</span>
+          <div className="hidden md:flex items-center gap-2 text-zinc-600 dark:text-zinc-400 min-w-0 overflow-hidden">
+            <span className="font-semibold text-zinc-900 dark:text-zinc-100 truncate max-w-[140px] lg:max-w-[190px]">{birthInput.name}</span>
             <span aria-hidden="true" className="hidden lg:inline">·</span>
             <span className="hidden lg:inline font-mono tabular-nums whitespace-nowrap">{birthInput.birthDate} {birthInput.birthTime}</span>
             <span aria-hidden="true" className="hidden xl:inline">·</span>
@@ -842,8 +843,8 @@ function GrahaGanitaWorkspace() {
         </div>
 
         <div className="flex flex-wrap items-center justify-between md:justify-end gap-2 w-full md:w-auto shrink-0">
-          <div className="flex md:hidden items-center gap-1.5 min-w-0 flex-1 text-[#575047] dark:text-[#B8AFA3]">
-            <span className="font-medium text-[#1C1917] dark:text-[#F2EDE4] truncate">{birthInput.name}</span>
+          <div className="flex md:hidden items-center gap-1.5 min-w-0 flex-1 text-zinc-600 dark:text-zinc-400">
+            <span className="font-semibold text-zinc-900 dark:text-zinc-100 truncate">{birthInput.name}</span>
             <span aria-hidden="true">·</span>
             <LiquidButton
               type="button"
@@ -876,7 +877,7 @@ function GrahaGanitaWorkspace() {
                 setSettings(next);
                 persistPreferencePatch(next, language, theme);
               }}
-              className="min-h-[34px] px-2 py-1 rounded border border-[#D8CEBC] dark:border-[#342E27] bg-[#FBF9F5] dark:bg-[#1C1916]"
+              className="gg-glass-input min-h-[34px] px-2.5 py-1 text-xs font-medium"
             >
               <option value="north">{t.northIndian}</option>
               <option value="south">{t.southIndian}</option>
@@ -891,7 +892,7 @@ function GrahaGanitaWorkspace() {
                 setSettings(next);
                 persistPreferencePatch(next, language, theme);
               }}
-              className="min-h-[34px] max-w-[140px] sm:max-w-none px-2 py-1 rounded border border-[#D8CEBC] dark:border-[#342E27] bg-[#FBF9F5] dark:bg-[#1C1916] truncate"
+              className="gg-glass-input min-h-[34px] max-w-[140px] sm:max-w-none px-2.5 py-1 text-xs font-medium truncate"
             >
               {AYANAMSA_OPTIONS.map((a) => (
                 <option key={a.id} value={a.id}>{trAyanamsaName(a.label, language)}</option>
@@ -928,11 +929,13 @@ function GrahaGanitaWorkspace() {
             </LiquidButton>
           </div>
         </div>
+        </div>
       </div>
       </div>
 
       {bannerError && (
-        <div className="px-4 sm:px-6 py-2.5 text-xs bg-[#B91C1C]/10 border-b border-[#B91C1C]/30 text-[#B91C1C] dark:text-[#F87171] flex flex-wrap items-center justify-between gap-2 no-print">
+        <div className="max-w-[1440px] w-full mx-auto px-2 sm:px-3 pt-2 no-print">
+          <div className="px-4 py-2.5 text-xs rounded-2xl border border-red-500/30 bg-red-500/10 backdrop-blur-md text-red-700 dark:text-red-300 flex flex-wrap items-center justify-between gap-2">
           <span className="flex-1 min-w-[220px]">{bannerError}</span>
           <div className="flex items-center gap-3 shrink-0">
             {isNativePlatform() && (
@@ -956,6 +959,7 @@ function GrahaGanitaWorkspace() {
               {language === 'hi' ? 'बंद करें' : 'Dismiss'}
             </LiquidButton>
           </div>
+        </div>
         </div>
       )}
 
@@ -1081,13 +1085,15 @@ function GrahaGanitaWorkspace() {
       </div>
 
       {/* Quiet Editorial Footer */}
-      <footer className="border-t border-[#E2DACB] dark:border-[#2D2924] px-responsive-safe pt-4 pb-footer-safe text-xs text-[#6B6257] dark:text-[#A39A8E] flex flex-wrap items-center justify-between gap-2 no-print">
-        <span>
-          {language === 'hi'
-            ? 'ग्रहगणित · VSOP87 / IAU2000B खगोलीय एवं शास्त्रीय वैदिक ज्योतिष प्रणाली'
-            : 'GrahaGanita · Deterministic VSOP87 / IAU2000B Astronomical & Classical Jyotish Workstation'}
-        </span>
-        <span>{t.disclaimerNote}</span>
+      <footer className="px-2 sm:px-3 pb-footer-safe pt-2 no-print">
+        <div className="max-w-[1440px] mx-auto gg-glass-shell rounded-[20px] border border-zinc-900/10 dark:border-white/12 px-4 sm:px-6 py-3.5 text-xs text-zinc-600 dark:text-zinc-400 flex flex-wrap items-center justify-between gap-2">
+          <span>
+            {language === 'hi'
+              ? 'ग्रहगणित · VSOP87 / IAU2000B खगोलीय एवं शास्त्रीय वैदिक ज्योतिष प्रणाली'
+              : 'GrahaGanita · Deterministic VSOP87 / IAU2000B Astronomical & Classical Jyotish Workstation'}
+          </span>
+          <span>{t.disclaimerNote}</span>
+        </div>
       </footer>
 
       <OfflineIndicator language={language} />

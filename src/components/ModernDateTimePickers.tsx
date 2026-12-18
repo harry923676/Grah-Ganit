@@ -268,7 +268,7 @@ export const ModernDatePicker: React.FC<ModernDatePickerProps> = ({
   return (
     <div className={`relative ${className}`}>
       {label && (
-        <label className="block text-xs font-medium text-[#575047] dark:text-[#B8AFA3] mb-1">
+        <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
           {label}
         </label>
       )}
@@ -286,12 +286,12 @@ export const ModernDatePicker: React.FC<ModernDatePickerProps> = ({
       >
         <span className="flex items-center gap-2 min-w-0">
           <CalendarIcon className="w-3.5 h-3.5 text-zinc-600 dark:text-zinc-300 shrink-0" />
-          <span className="font-mono tabular-nums font-medium text-[#1C1917] dark:text-[#F2EDE4] truncate">
+          <span className="font-mono tabular-nums font-medium text-zinc-900 dark:text-zinc-100 truncate">
             {displayLabel}
           </span>
         </span>
         {!compact && (
-          <span className="text-xs text-[#7C7163] dark:text-[#8F867A] whitespace-nowrap shrink-0">
+          <span className="text-xs text-zinc-500 dark:text-zinc-400 whitespace-nowrap shrink-0">
             {weekdayLabel}
           </span>
         )}
@@ -310,10 +310,10 @@ export const ModernDatePicker: React.FC<ModernDatePickerProps> = ({
                 exit={{ opacity: 0, scale: 0.97, y: coords.placement === 'bottom' ? -4 : 4 }}
                 transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
                 style={{ top: coords.top, left: coords.left, width: POPOVER_W }}
-                className="fixed z-[100] rounded-xl border border-[#D8CEBC] dark:border-[#342E27] bg-[#FBF9F5]/95 dark:bg-[#171411]/95 backdrop-blur-md shadow-2xl overflow-hidden text-[#1C1917] dark:text-[#F2EDE4]"
+                className="fixed z-[100] rounded-[20px] gg-glass-overlay overflow-hidden text-zinc-900 dark:text-zinc-100"
               >
                 {/* Popover Header */}
-                <div className="px-3.5 pt-3.5 pb-2.5 border-b border-[#E8E0D2] dark:border-[#2A2520] flex items-center justify-between gap-2">
+                <div className="px-3.5 pt-3.5 pb-2.5 border-b border-zinc-900/10 dark:border-white/10 flex items-center justify-between gap-2">
                   <LiquidButton
                     type="button"
                     variant="ghost"
@@ -379,7 +379,7 @@ export const ModernDatePicker: React.FC<ModernDatePickerProps> = ({
                         {weekdays.map((wd) => (
                           <div
                             key={wd}
-                            className="h-7 flex items-center justify-center text-xs font-medium text-[#7C7163] dark:text-[#8F867A]"
+                            className="h-7 flex items-center justify-center text-xs font-medium text-zinc-500 dark:text-zinc-400"
                           >
                             {wd}
                           </div>
@@ -406,7 +406,7 @@ export const ModernDatePicker: React.FC<ModernDatePickerProps> = ({
                               onClick={() => selectDate(cell.year, cell.month, cell.day)}
                               className={`min-h-0 h-8 w-full px-0 py-0 text-xs font-mono tabular-nums ${
                                 !isSelected && !cell.inMonth
-                                  ? 'text-[#A39A8E] dark:text-[#575047]'
+                                  ? 'text-zinc-400 dark:text-zinc-600'
                                   : ''
                               } ${
                                 isToday && !isSelected
@@ -469,7 +469,7 @@ export const ModernDatePicker: React.FC<ModernDatePickerProps> = ({
                           );
                         })}
                       </div>
-                      <div className="flex flex-wrap items-center justify-center gap-1 pt-1 border-t border-[#E8E0D2] dark:border-[#2A2520]">
+                      <div className="flex flex-wrap items-center justify-center gap-1 pt-1 border-t border-zinc-900/10 dark:border-white/10">
                         {[1950, 1970, 1985, 1995, 2005, 2020].map((jumpYr) => (
                           <LiquidButton
                             key={jumpYr}
@@ -488,7 +488,7 @@ export const ModernDatePicker: React.FC<ModernDatePickerProps> = ({
                 </div>
 
                 {/* Footer: Quick ISO Type + Today */}
-                <div className="px-3 py-2.5 border-t border-[#E8E0D2] dark:border-[#2A2520] bg-[#F3EFE6]/60 dark:bg-[#1C1915] flex items-center justify-between gap-2">
+                <div className="px-3 py-2.5 border-t border-zinc-900/10 dark:border-white/10 bg-zinc-100/60 dark:bg-white/[0.04] flex items-center justify-between gap-2">
                   <input
                     type="text"
                     value={quickInput}
@@ -502,7 +502,7 @@ export const ModernDatePicker: React.FC<ModernDatePickerProps> = ({
                     onBlur={handleQuickInputCommit}
                     placeholder="YYYY-MM-DD"
                     aria-label="Type date YYYY-MM-DD"
-                    className="w-32 px-2 py-1 text-xs font-mono tabular-nums rounded-md border border-[#D8CEBC] dark:border-[#342E27] bg-white dark:bg-[#141210] text-[#1C1917] dark:text-[#F2EDE4]"
+                    className="w-32 px-2 py-1 text-xs font-mono tabular-nums rounded-lg gg-glass-input text-zinc-900 dark:text-zinc-100"
                   />
                   <LiquidButton
                     type="button"
@@ -565,7 +565,7 @@ const TimeWheelColumn: React.FC<WheelColumnProps> = ({
 
   return (
     <div className="flex flex-col items-center">
-      <div className="text-xs font-medium text-[#7C7163] dark:text-[#8F867A] mb-1">
+      <div className="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
         {label}
       </div>
       <LiquidButton
@@ -580,7 +580,7 @@ const TimeWheelColumn: React.FC<WheelColumnProps> = ({
       </LiquidButton>
       <div
         ref={listRef}
-        className="w-full h-36 overflow-y-auto py-1 space-y-0.5 scroll-smooth rounded-lg bg-[#F3EFE6]/60 dark:bg-[#1D1915] border border-[#E8E0D2] dark:border-[#2A2520] px-1 my-1"
+        className="w-full h-36 overflow-y-auto py-1 space-y-0.5 scroll-smooth rounded-[12px] gg-data-well px-1 my-1"
       >
         {values.map((v) => {
           const isSelected = v === selected;
@@ -696,7 +696,7 @@ export const ModernTimePicker: React.FC<ModernTimePickerProps> = ({
   return (
     <div className={`relative ${className}`}>
       {label && (
-        <label className="block text-xs font-medium text-[#575047] dark:text-[#B8AFA3] mb-1">
+        <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
           {label}
         </label>
       )}
@@ -714,12 +714,12 @@ export const ModernTimePicker: React.FC<ModernTimePickerProps> = ({
       >
         <span className="flex items-center gap-2 min-w-0">
           <Clock className="w-3.5 h-3.5 text-zinc-600 dark:text-zinc-300 shrink-0" />
-          <span className="font-mono tabular-nums font-medium text-[#1C1917] dark:text-[#F2EDE4] truncate">
+          <span className="font-mono tabular-nums font-medium text-zinc-900 dark:text-zinc-100 truncate">
             {triggerDisplay}
           </span>
         </span>
         {!compact && (
-          <span className="text-xs font-mono tabular-nums text-[#7C7163] dark:text-[#8F867A] whitespace-nowrap shrink-0">
+          <span className="text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400 whitespace-nowrap shrink-0">
             {use24Hour ? '24h' : formatTime24(parsed.hour, parsed.minute, parsed.second).slice(0, 5)}
           </span>
         )}
@@ -738,12 +738,12 @@ export const ModernTimePicker: React.FC<ModernTimePickerProps> = ({
                 exit={{ opacity: 0, scale: 0.97, y: coords.placement === 'bottom' ? -4 : 4 }}
                 transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
                 style={{ top: coords.top, left: coords.left, width: POPOVER_W }}
-                className="fixed z-[100] rounded-xl border border-[#D8CEBC] dark:border-[#342E27] bg-[#FBF9F5]/95 dark:bg-[#171411]/95 backdrop-blur-md shadow-2xl overflow-hidden text-[#1C1917] dark:text-[#F2EDE4]"
+                className="fixed z-[100] rounded-[20px] gg-glass-overlay overflow-hidden text-zinc-900 dark:text-zinc-100"
               >
                 {/* Digital Readout + Mode Switch */}
-                <div className="px-3.5 pt-3.5 pb-2.5 border-b border-[#E8E0D2] dark:border-[#2A2520] flex items-center justify-between gap-2">
+                <div className="px-3.5 pt-3.5 pb-2.5 border-b border-zinc-900/10 dark:border-white/10 flex items-center justify-between gap-2">
                   <div>
-                    <div className="font-mono tabular-nums text-lg font-semibold tracking-tight text-[#1C1917] dark:text-[#F2EDE4]">
+                    <div className="font-mono tabular-nums text-lg font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
                       {use24Hour
                         ? formatTime24(parsed.hour, parsed.minute, parsed.second)
                         : formatTime12Display(parsed.hour, parsed.minute, parsed.second)}
@@ -811,7 +811,7 @@ export const ModernTimePicker: React.FC<ModernTimePickerProps> = ({
                 </div>
 
                 {/* Quick Presets + Exact 24h Input + Done */}
-                <div className="px-3 py-2 border-t border-[#E8E0D2] dark:border-[#2A2520] bg-[#F3EFE6]/60 dark:bg-[#1C1915] space-y-2">
+                <div className="px-3 py-2 border-t border-zinc-900/10 dark:border-white/10 bg-zinc-100/60 dark:bg-white/[0.04] space-y-2">
                   <div className="flex items-center justify-between gap-1 text-xs">
                     {[
                       { label: language === 'hi' ? 'अभी' : 'Now', fn: () => {
@@ -849,7 +849,7 @@ export const ModernTimePicker: React.FC<ModernTimePickerProps> = ({
                       onBlur={handleQuickTimeCommit}
                       placeholder="HH:MM:SS"
                       aria-label="Type 24-hour time HH:MM:SS"
-                      className="w-28 px-2 py-1 text-xs font-mono tabular-nums rounded-md border border-[#D8CEBC] dark:border-[#342E27] bg-white dark:bg-[#141210] text-[#1C1917] dark:text-[#F2EDE4]"
+                      className="w-28 px-2 py-1 text-xs font-mono tabular-nums rounded-lg gg-glass-input text-zinc-900 dark:text-zinc-100"
                     />
                     <LiquidButton
                       type="button"

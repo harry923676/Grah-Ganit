@@ -72,7 +72,7 @@ export const GoogleAuthControl: React.FC<GoogleAuthControlProps> = ({
 
   if (!authReady) {
     return (
-      <div className="h-8 w-24 rounded-md bg-[#EFE9DC] dark:bg-[#221E1A] animate-pulse shrink-0" />
+      <div className="h-8 w-24 rounded-full bg-zinc-200/70 dark:bg-white/[0.08] animate-pulse shrink-0" />
     );
   }
 
@@ -137,13 +137,13 @@ export const GoogleAuthControl: React.FC<GoogleAuthControlProps> = ({
       {menuOpen && (
         <div
           role="menu"
-          className="absolute right-0 mt-1.5 w-64 rounded-md border border-[#D8CEBC] dark:border-[#342E27] bg-[#FBF9F5] dark:bg-[#181512] shadow-xl z-50 overflow-hidden"
+          className="absolute right-0 mt-2 w-64 rounded-[18px] gg-glass-overlay z-50 overflow-hidden"
         >
-          <div className="px-3.5 py-3 border-b border-[#E2DACB] dark:border-[#2D2924] bg-[#F3EFE6]/60 dark:bg-[#1D1A16]">
-            <div className="text-xs font-semibold text-[#1C1917] dark:text-[#F2EDE4] truncate">
+          <div className="px-3.5 py-3 border-b border-zinc-900/10 dark:border-white/10 bg-zinc-100/60 dark:bg-white/[0.04]">
+            <div className="text-xs font-semibold text-zinc-950 dark:text-zinc-50 truncate">
               {displayName}
             </div>
-            <div className="text-xs text-[#6B6257] dark:text-[#A39A8E] truncate mt-0.5">
+            <div className="text-xs text-zinc-600 dark:text-zinc-400 truncate mt-0.5">
               {user.email}
             </div>
           </div>
@@ -205,7 +205,7 @@ export const GoogleAuthControl: React.FC<GoogleAuthControlProps> = ({
             </LiquidButton>
           </div>
 
-          <div className="border-t border-[#E2DACB] dark:border-[#2D2924] p-1">
+          <div className="border-t border-zinc-900/10 dark:border-white/10 p-1">
             <LiquidButton
               type="button"
               role="menuitem"

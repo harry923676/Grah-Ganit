@@ -117,19 +117,19 @@ export const DashaAndKPModules: React.FC<DashaAndKPProps> = ({ bundle, language,
     const bal = bundle.dashas.vimshottariBalance;
 
     return (
-      <div className="space-y-6">
+      <div className="gg-glass-panel rounded-[22px] p-5 sm:p-6 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="font-serif text-2xl font-semibold">
+            <h2 className="font-serif text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
               {isHi ? 'दशा प्रणाली (5-स्तरीय विश्लेषण)' : 'Dasha Systems — Interactive Multi-Level Explorer'}
             </h2>
-            <p className="text-xs text-[#6B6257] dark:text-[#A39A8E] mt-1 font-mono tabular-nums">
+            <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1 font-mono tabular-nums">
               {isHi
                 ? `जन्म शेष दशा: ${trPlanet(bal.lord, language)} ${bal.years}व ${bal.months}मा ${bal.days}दि (${bal.percentRemaining}%) · वर्ष मान: ${bundle.settings.dashaYearDays} दिन`
                 : `Birth Balance: ${bal.lord} ${bal.years}y ${bal.months}m ${bal.days}d (${bal.percentRemaining}%) · Year Length: ${bundle.settings.dashaYearDays} days`}
             </p>
           </div>
-          <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-zinc-200/50 dark:bg-white/[0.05]">
+          <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-zinc-900/[0.06] dark:bg-white/[0.06] border border-zinc-900/10 dark:border-white/10">
             {(['Vimshottari', 'Yogini', 'Ashtottari', 'Char'] as const).map((sys) => (
               <LiquidButton
                 key={sys}
@@ -147,13 +147,13 @@ export const DashaAndKPModules: React.FC<DashaAndKPProps> = ({ bundle, language,
         </div>
 
         {dashaSystem === 'Ashtottari' && (
-          <div className="px-4 py-2.5 text-xs rounded-md border border-[#E2DACB] dark:border-[#2D2924] bg-[#F3EFE6]/60 dark:bg-[#1A1815] text-[#575047] dark:text-[#B8AFA3]">
+          <div className="px-4 py-2.5 text-xs rounded-2xl gg-glass-card text-zinc-700 dark:text-zinc-300">
             {isHi ? 'अष्टोत्तरी प्रयोज्यता जाँच:' : 'Ashtottari Applicability Check:'} {bundle.dashas.ashtottariReason}
           </div>
         )}
 
         {/* Drill-Down Breadcrumbs */}
-        <div className="flex flex-wrap items-center gap-1.5 text-xs pb-2 border-b border-[#E2DACB] dark:border-[#2D2924]">
+        <div className="flex flex-wrap items-center gap-1.5 text-xs pb-3 border-b border-zinc-900/10 dark:border-white/10">
           <LiquidButton
             type="button"
             variant="ghost"
@@ -165,7 +165,7 @@ export const DashaAndKPModules: React.FC<DashaAndKPProps> = ({ bundle, language,
           </LiquidButton>
           {drillPath.map((node, idx) => (
             <React.Fragment key={`${node.level}-${node.lord}`}>
-              <ChevronRight className="w-3.5 h-3.5 text-[#8A8073]" />
+              <ChevronRight className="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500" />
               <LiquidButton
                 type="button"
                 variant="ghost"
@@ -177,7 +177,7 @@ export const DashaAndKPModules: React.FC<DashaAndKPProps> = ({ bundle, language,
               </LiquidButton>
             </React.Fragment>
           ))}
-          <span className="ml-auto text-[#6B6257] dark:text-[#A39A8E]">
+          <span className="ml-auto text-zinc-500 dark:text-zinc-400">
             {isHi
               ? `स्तर ${currentLevel} (${trDashaLevelNum(currentLevel, language)})`
               : `Showing Level ${currentLevel} (${trDashaLevelNum(currentLevel, language)})`}
@@ -187,68 +187,70 @@ export const DashaAndKPModules: React.FC<DashaAndKPProps> = ({ bundle, language,
           </span>
         </div>
 
-        <div className="overflow-x-auto border border-[#E2DACB] dark:border-[#2D2924] rounded-md">
-          <table className="w-full text-xs text-left border-collapse">
-            <thead className="bg-[#F3EFE6] dark:bg-[#1A1815] border-b border-[#E2DACB] dark:border-[#2D2924]">
-              <tr>
-                <th className="py-2.5 px-3">
-                  {trDashaLevelNum(currentLevel, language)} {isHi ? 'स्वामी' : 'Lord'}
-                </th>
-                <th className="py-2.5 px-3 font-mono">{isHi ? 'प्रारंभ तिथि' : 'Start Date'}</th>
-                <th className="py-2.5 px-3 font-mono">{isHi ? 'समाप्ति तिथि' : 'End Date'}</th>
-                <th className="py-2.5 px-3 font-mono text-right">{isHi ? 'अवधि' : 'Duration'}</th>
-                <th className="py-2.5 px-3">{isHi ? 'स्थिति' : 'Status'}</th>
-                {currentLevel < maxLevel && <th className="py-2.5 px-3 text-right">{isHi ? 'अगला स्तर' : 'Drill Down'}</th>}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#EFE9DC] dark:divide-[#26221D]">
-              {currentNodes.map((n, idx) => {
-                const durLabel =
-                  n.durationDays >= 365
-                    ? `${(n.durationDays / bundle.settings.dashaYearDays).toFixed(2)} ${isHi ? 'वर्ष' : 'yrs'}`
-                    : n.durationDays >= 30
-                    ? `${(n.durationDays / 30.4375).toFixed(1)} ${isHi ? 'माह' : 'mos'}`
-                    : `${n.durationDays.toFixed(1)} ${isHi ? 'दिन' : 'days'}`;
-                return (
-                  <tr
-                    key={`${n.lord}-${n.startDate}-${idx}`}
-                    onClick={() => {
-                      if (currentLevel < maxLevel) {
-                        setDrillPath([...drillPath, n]);
-                      }
-                    }}
-                    className={`${
-                      currentLevel < maxLevel ? 'cursor-pointer hover:bg-[#F3EFE6]/70 dark:hover:bg-[#1D1A16]' : ''
-                    } ${n.isCurrent ? 'bg-[#9A3412]/8 dark:bg-[#D97706]/12 font-semibold' : ''}`}
-                  >
-                    <td className="py-2.5 px-3 text-[#1C1917] dark:text-[#F2EDE4]">
-                      {drillPath.length > 0
-                        ? `${drillPath.map((p) => trDashaLordShort(p.lord, dashaSystem, language)).join('-')} / `
-                        : ''}
-                      {trDashaLord(n.lord, dashaSystem, language)}
-                    </td>
-                    <td className="py-2.5 px-3 font-mono tabular-nums">{n.startDate}</td>
-                    <td className="py-2.5 px-3 font-mono tabular-nums">{n.endDate}</td>
-                    <td className="py-2.5 px-3 font-mono tabular-nums text-right">{durLabel}</td>
-                    <td className="py-2.5 px-3">
-                      {n.isCurrent ? (
-                        <span className="text-[#9A3412] dark:text-[#F59E0B]">{isHi ? 'वर्तमान सक्रिय' : 'Active Today'}</span>
-                      ) : (
-                        <span className="text-[#8A8073]">{isHi ? 'निर्धारित' : 'Scheduled'}</span>
-                      )}
-                    </td>
-                    {currentLevel < maxLevel && (
-                      <td className="py-2.5 px-3 text-right text-[#9A3412] dark:text-[#F59E0B]">
-                        {isHi
-                          ? `${trDashaLevelNum(currentLevel + 1, language).split(' ')[0]} खोलें →`
-                          : `Open ${trDashaLevelNum(currentLevel + 1, language).split(' ')[0]} →`}
+        <div className="gg-data-well rounded-[14px] overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs text-left border-collapse">
+              <thead className="bg-zinc-100/90 dark:bg-white/[0.04] border-b border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-300">
+                <tr>
+                  <th className="py-2.5 px-3">
+                    {trDashaLevelNum(currentLevel, language)} {isHi ? 'स्वामी' : 'Lord'}
+                  </th>
+                  <th className="py-2.5 px-3 font-mono">{isHi ? 'प्रारंभ तिथि' : 'Start Date'}</th>
+                  <th className="py-2.5 px-3 font-mono">{isHi ? 'समाप्ति तिथि' : 'End Date'}</th>
+                  <th className="py-2.5 px-3 font-mono text-right">{isHi ? 'अवधि' : 'Duration'}</th>
+                  <th className="py-2.5 px-3">{isHi ? 'स्थिति' : 'Status'}</th>
+                  {currentLevel < maxLevel && <th className="py-2.5 px-3 text-right">{isHi ? 'अगला स्तर' : 'Drill Down'}</th>}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-zinc-200/75 dark:divide-white/[0.07]">
+                {currentNodes.map((n, idx) => {
+                  const durLabel =
+                    n.durationDays >= 365
+                      ? `${(n.durationDays / bundle.settings.dashaYearDays).toFixed(2)} ${isHi ? 'वर्ष' : 'yrs'}`
+                      : n.durationDays >= 30
+                      ? `${(n.durationDays / 30.4375).toFixed(1)} ${isHi ? 'माह' : 'mos'}`
+                      : `${n.durationDays.toFixed(1)} ${isHi ? 'दिन' : 'days'}`;
+                  return (
+                    <tr
+                      key={`${n.lord}-${n.startDate}-${idx}`}
+                      onClick={() => {
+                        if (currentLevel < maxLevel) {
+                          setDrillPath([...drillPath, n]);
+                        }
+                      }}
+                      className={`${
+                        currentLevel < maxLevel ? 'cursor-pointer hover:bg-zinc-100/75 dark:hover:bg-white/[0.04]' : ''
+                      } ${n.isCurrent ? 'bg-zinc-900/[0.05] dark:bg-white/[0.07] font-semibold' : ''}`}
+                    >
+                      <td className="py-2.5 px-3 text-zinc-950 dark:text-zinc-50">
+                        {drillPath.length > 0
+                          ? `${drillPath.map((p) => trDashaLordShort(p.lord, dashaSystem, language)).join('-')} / `
+                          : ''}
+                        {trDashaLord(n.lord, dashaSystem, language)}
                       </td>
-                    )}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                      <td className="py-2.5 px-3 font-mono tabular-nums">{n.startDate}</td>
+                      <td className="py-2.5 px-3 font-mono tabular-nums">{n.endDate}</td>
+                      <td className="py-2.5 px-3 font-mono tabular-nums text-right">{durLabel}</td>
+                      <td className="py-2.5 px-3">
+                        {n.isCurrent ? (
+                          <span className="text-emerald-700 dark:text-emerald-400 font-semibold">{isHi ? 'वर्तमान सक्रिय' : 'Active Today'}</span>
+                        ) : (
+                          <span className="text-zinc-500 dark:text-zinc-400">{isHi ? 'निर्धारित' : 'Scheduled'}</span>
+                        )}
+                      </td>
+                      {currentLevel < maxLevel && (
+                        <td className="py-2.5 px-3 text-right text-zinc-700 dark:text-zinc-300 font-medium">
+                          {isHi
+                            ? `${trDashaLevelNum(currentLevel + 1, language).split(' ')[0]} खोलें →`
+                            : `Open ${trDashaLevelNum(currentLevel + 1, language).split(' ')[0]} →`}
+                        </td>
+                      )}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     );
@@ -283,19 +285,19 @@ export const DashaAndKPModules: React.FC<DashaAndKPProps> = ({ bundle, language,
   }));
 
   return (
-    <div className="space-y-6">
+    <div className="gg-glass-panel rounded-[22px] p-5 sm:p-6 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="font-serif text-2xl font-semibold">
+          <h2 className="font-serif text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
             {isHi ? 'कृष्णमूर्ति पद्धति (KP) एवं 1–249 प्रश्न कुंडली' : 'Krishnamurti Paddhati (KP) System & 1–249 Horary'}
           </h2>
-          <p className="text-xs text-[#6B6257] dark:text-[#A39A8E] mt-1">
+          <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
             {isHi
               ? 'प्लैसिडस भाव संधि, नक्षत्र/उप/उप-उप स्वामी, ABCD कार्येश (Significators), नक्षत्र नाड़ी, शासक ग्रह और प्रश्न 1–249।'
               : 'Placidus Bhava Cusps, Star/Sub/Sub-Sub Lords, ABCD Significators, Nakshatra Nadi, Ruling Planets, and Prashna 1–249.'}
           </p>
         </div>
-        <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-zinc-200/50 dark:bg-white/[0.05]">
+        <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-zinc-900/[0.06] dark:bg-white/[0.06] border border-zinc-900/10 dark:border-white/10">
           {([
             ['cusps', isHi ? 'केपी भाव संधि व चार्ट' : 'KP Cusps & Chart'],
             ['significators', isHi ? 'कार्येश एवं नाड़ी' : 'Significators & Nadi'],
@@ -330,33 +332,35 @@ export const DashaAndKPModules: React.FC<DashaAndKPProps> = ({ bundle, language,
               useHouseOverride
             />
           </div>
-          <div className="xl:col-span-2 overflow-x-auto border border-[#E2DACB] dark:border-[#2D2924] rounded-md">
-            <table className="w-full text-xs text-left border-collapse">
-              <thead className="bg-[#F3EFE6] dark:bg-[#1A1815] border-b border-[#E2DACB] dark:border-[#2D2924]">
-                <tr>
-                  <th className="py-2 px-3">{isHi ? 'भाव संधि' : 'Cusp'}</th>
-                  <th className="py-2 px-3">{isHi ? 'राशि' : 'Sign'}</th>
-                  <th className="py-2 px-3 text-right font-mono">{isHi ? 'अंश' : 'Degree'}</th>
-                  <th className="py-2 px-3">{isHi ? 'राशि स्वामी' : 'Sign Lord'}</th>
-                  <th className="py-2 px-3">{isHi ? 'नक्षत्र स्वामी' : 'Star Lord'}</th>
-                  <th className="py-2 px-3 font-semibold text-[#9A3412] dark:text-[#F59E0B]">{isHi ? 'उपस्वामी' : 'Sub Lord'}</th>
-                  <th className="py-2 px-3">{isHi ? 'उप-उप स्वामी' : 'Sub-Sub'}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#EFE9DC] dark:divide-[#26221D]">
-                {bundle.kp.cusps.map((c) => (
-                  <tr key={c.house}>
-                    <td className="py-2 px-3 font-mono font-semibold">{isHi ? `भाव ${c.house}` : `House ${c.house}`}</td>
-                    <td className="py-2 px-3">{trRashi(c.rashiIndex, language)}</td>
-                    <td className="py-2 px-3 text-right font-mono tabular-nums">{formatDMS(c.degreeInRashi)}</td>
-                    <td className="py-2 px-3">{trPlanet(c.signLord, language)}</td>
-                    <td className="py-2 px-3">{trPlanet(c.starLord, language)}</td>
-                    <td className="py-2 px-3 font-semibold text-[#9A3412] dark:text-[#F59E0B]">{trPlanet(c.subLord, language)}</td>
-                    <td className="py-2 px-3 text-[#6B6257] dark:text-[#A39A8E]">{trPlanet(c.subSubLord, language)}</td>
+          <div className="xl:col-span-2 gg-data-well rounded-[14px] overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs text-left border-collapse">
+                <thead className="bg-zinc-100/90 dark:bg-white/[0.04] border-b border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-300">
+                  <tr>
+                    <th className="py-2.5 px-3">{isHi ? 'भाव संधि' : 'Cusp'}</th>
+                    <th className="py-2.5 px-3">{isHi ? 'राशि' : 'Sign'}</th>
+                    <th className="py-2.5 px-3 text-right font-mono">{isHi ? 'अंश' : 'Degree'}</th>
+                    <th className="py-2.5 px-3">{isHi ? 'राशि स्वामी' : 'Sign Lord'}</th>
+                    <th className="py-2.5 px-3">{isHi ? 'नक्षत्र स्वामी' : 'Star Lord'}</th>
+                    <th className="py-2.5 px-3 font-semibold text-zinc-950 dark:text-white">{isHi ? 'उपस्वामी' : 'Sub Lord'}</th>
+                    <th className="py-2.5 px-3">{isHi ? 'उप-उप स्वामी' : 'Sub-Sub'}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-zinc-200/75 dark:divide-white/[0.07]">
+                  {bundle.kp.cusps.map((c) => (
+                    <tr key={c.house}>
+                      <td className="py-2 px-3 font-mono font-semibold">{isHi ? `भाव ${c.house}` : `House ${c.house}`}</td>
+                      <td className="py-2 px-3">{trRashi(c.rashiIndex, language)}</td>
+                      <td className="py-2 px-3 text-right font-mono tabular-nums">{formatDMS(c.degreeInRashi)}</td>
+                      <td className="py-2 px-3">{trPlanet(c.signLord, language)}</td>
+                      <td className="py-2 px-3">{trPlanet(c.starLord, language)}</td>
+                      <td className="py-2 px-3 font-semibold text-zinc-950 dark:text-white">{trPlanet(c.subLord, language)}</td>
+                      <td className="py-2 px-3 text-zinc-500 dark:text-zinc-400">{trPlanet(c.subSubLord, language)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}
@@ -364,85 +368,89 @@ export const DashaAndKPModules: React.FC<DashaAndKPProps> = ({ bundle, language,
       {kpTab === 'significators' && (
         <div className="space-y-6">
           <div>
-            <h3 className="font-serif text-xl font-semibold mb-2">
+            <h3 className="font-serif text-xl font-semibold mb-2 text-zinc-950 dark:text-zinc-50">
               {isHi ? 'ग्रह कार्येश (ABCD) एवं नक्षत्र नाड़ी निर्देशांक' : 'Planet Significators (ABCD) & Nakshatra Nadi Coordinates'}
             </h3>
-            <div className="overflow-x-auto border border-[#E2DACB] dark:border-[#2D2924] rounded-md">
-              <table className="w-full text-xs text-left border-collapse">
-                <thead className="bg-[#F3EFE6] dark:bg-[#1A1815] border-b border-[#E2DACB] dark:border-[#2D2924]">
-                  <tr>
-                    <th className="py-2 px-3">{isHi ? 'ग्रह' : 'Planet'}</th>
-                    <th className="py-2 px-3">{isHi ? 'नक्षत्र / उप / उप-उप' : 'Star / Sub / SS'}</th>
-                    <th className="py-2 px-3 font-mono">{isHi ? 'A (नक्षत्र स्थित)' : 'A (Star Occ)'}</th>
-                    <th className="py-2 px-3 font-mono">{isHi ? 'B (ग्रह स्थित)' : 'B (Pl Occ)'}</th>
-                    <th className="py-2 px-3 font-mono">{isHi ? 'C (नक्षत्र स्वामित्व)' : 'C (Star Own)'}</th>
-                    <th className="py-2 px-3 font-mono">{isHi ? 'D (ग्रह स्वामित्व)' : 'D (Pl Own)'}</th>
-                    <th className="py-2 px-3 font-mono">{isHi ? 'संयुक्त केपी भाव' : 'Combined KP'}</th>
-                    <th className="py-2 px-3 font-mono">{isHi ? 'नक्षत्र नाड़ी' : 'Nakshatra Nadi'}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#EFE9DC] dark:divide-[#26221D]">
-                  {bundle.kp.planetSignificators.map((ps) => (
-                    <tr key={ps.planet}>
-                      <td className="py-2 px-3 font-semibold">{trPlanet(ps.planet, language)}</td>
-                      <td className="py-2 px-3 font-mono">
-                        {trPlanetShort(ps.starLord, language)} / {trPlanetShort(ps.subLord, language)} / {trPlanetShort(ps.subSubLord, language)}
-                      </td>
-                      <td className="py-2 px-3 font-mono">{ps.levelA.join(', ') || '—'}</td>
-                      <td className="py-2 px-3 font-mono">{ps.levelB.join(', ') || '—'}</td>
-                      <td className="py-2 px-3 font-mono">{ps.levelC.join(', ') || '—'}</td>
-                      <td className="py-2 px-3 font-mono">{ps.levelD.join(', ') || '—'}</td>
-                      <td className="py-2 px-3 font-mono font-semibold text-[#9A3412] dark:text-[#F59E0B]">{ps.combinedHouses.join(', ')}</td>
-                      <td className="py-2 px-3 font-mono text-[#575047] dark:text-[#B8AFA3]">{ps.nadiCoords}</td>
+            <div className="gg-data-well rounded-[14px] overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs text-left border-collapse">
+                  <thead className="bg-zinc-100/90 dark:bg-white/[0.04] border-b border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-300">
+                    <tr>
+                      <th className="py-2.5 px-3">{isHi ? 'ग्रह' : 'Planet'}</th>
+                      <th className="py-2.5 px-3">{isHi ? 'नक्षत्र / उप / उप-उप' : 'Star / Sub / SS'}</th>
+                      <th className="py-2.5 px-3 font-mono">{isHi ? 'A (नक्षत्र स्थित)' : 'A (Star Occ)'}</th>
+                      <th className="py-2.5 px-3 font-mono">{isHi ? 'B (ग्रह स्थित)' : 'B (Pl Occ)'}</th>
+                      <th className="py-2.5 px-3 font-mono">{isHi ? 'C (नक्षत्र स्वामित्व)' : 'C (Star Own)'}</th>
+                      <th className="py-2.5 px-3 font-mono">{isHi ? 'D (ग्रह स्वामित्व)' : 'D (Pl Own)'}</th>
+                      <th className="py-2.5 px-3 font-mono">{isHi ? 'संयुक्त केपी भाव' : 'Combined KP'}</th>
+                      <th className="py-2.5 px-3 font-mono">{isHi ? 'नक्षत्र नाड़ी' : 'Nakshatra Nadi'}</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-zinc-200/75 dark:divide-white/[0.07]">
+                    {bundle.kp.planetSignificators.map((ps) => (
+                      <tr key={ps.planet}>
+                        <td className="py-2 px-3 font-semibold">{trPlanet(ps.planet, language)}</td>
+                        <td className="py-2 px-3 font-mono">
+                          {trPlanetShort(ps.starLord, language)} / {trPlanetShort(ps.subLord, language)} / {trPlanetShort(ps.subSubLord, language)}
+                        </td>
+                        <td className="py-2 px-3 font-mono">{ps.levelA.join(', ') || '—'}</td>
+                        <td className="py-2 px-3 font-mono">{ps.levelB.join(', ') || '—'}</td>
+                        <td className="py-2 px-3 font-mono">{ps.levelC.join(', ') || '—'}</td>
+                        <td className="py-2 px-3 font-mono">{ps.levelD.join(', ') || '—'}</td>
+                        <td className="py-2 px-3 font-mono font-semibold text-zinc-950 dark:text-white">{ps.combinedHouses.join(', ')}</td>
+                        <td className="py-2 px-3 font-mono text-zinc-500 dark:text-zinc-400">{ps.nadiCoords}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
 
           <div>
-            <h3 className="font-serif text-xl font-semibold mb-2">
+            <h3 className="font-serif text-xl font-semibold mb-2 text-zinc-950 dark:text-zinc-50">
               {isHi ? 'भाव कार्येश (स्तर 1–4)' : 'House Significators (Levels 1–4)'}
             </h3>
-            <div className="overflow-x-auto border border-[#E2DACB] dark:border-[#2D2924] rounded-md">
-              <table className="w-full text-xs text-left border-collapse">
-                <thead className="bg-[#F3EFE6] dark:bg-[#1A1815] border-b border-[#E2DACB] dark:border-[#2D2924]">
-                  <tr>
-                    <th className="py-2 px-3">{isHi ? 'भाव' : 'House'}</th>
-                    <th className="py-2 px-3">{isHi ? 'भाव उपस्वामी' : 'Cusp Sub Lord'}</th>
-                    <th className="py-2 px-3">{isHi ? 'स्तर 1 (स्थित ग्रह नक्षत्र)' : 'L1 (Star of Occ)'}</th>
-                    <th className="py-2 px-3">{isHi ? 'स्तर 2 (भाव स्थित ग्रह)' : 'L2 (Occupants)'}</th>
-                    <th className="py-2 px-3">{isHi ? 'स्तर 3 (भावेश नक्षत्र)' : 'L3 (Star of Lord)'}</th>
-                    <th className="py-2 px-3">{isHi ? 'स्तर 4 (भावेश)' : 'L4 (Lord)'}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#EFE9DC] dark:divide-[#26221D]">
-                  {bundle.kp.houseSignificators.map((hs) => (
-                    <tr key={hs.house}>
-                      <td className="py-2 px-3 font-mono font-semibold">{isHi ? `भाव ${hs.house}` : `House ${hs.house}`}</td>
-                      <td className="py-2 px-3 font-semibold text-[#9A3412] dark:text-[#F59E0B]">{trPlanet(hs.cuspSubLord, language)}</td>
-                      <td className="py-2 px-3">{hs.level1.map((p) => trPlanet(p, language)).join(', ') || '—'}</td>
-                      <td className="py-2 px-3">{hs.level2.map((p) => trPlanet(p, language)).join(', ') || '—'}</td>
-                      <td className="py-2 px-3">{hs.level3.map((p) => trPlanet(p, language)).join(', ') || '—'}</td>
-                      <td className="py-2 px-3">{hs.level4.map((p) => trPlanet(p, language)).join(', ')}</td>
+            <div className="gg-data-well rounded-[14px] overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs text-left border-collapse">
+                  <thead className="bg-zinc-100/90 dark:bg-white/[0.04] border-b border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-300">
+                    <tr>
+                      <th className="py-2.5 px-3">{isHi ? 'भाव' : 'House'}</th>
+                      <th className="py-2.5 px-3">{isHi ? 'भाव उपस्वामी' : 'Cusp Sub Lord'}</th>
+                      <th className="py-2.5 px-3">{isHi ? 'स्तर 1 (स्थित ग्रह नक्षत्र)' : 'L1 (Star of Occ)'}</th>
+                      <th className="py-2.5 px-3">{isHi ? 'स्तर 2 (भाव स्थित ग्रह)' : 'L2 (Occupants)'}</th>
+                      <th className="py-2.5 px-3">{isHi ? 'स्तर 3 (भावेश नक्षत्र)' : 'L3 (Star of Lord)'}</th>
+                      <th className="py-2.5 px-3">{isHi ? 'स्तर 4 (भावेश)' : 'L4 (Lord)'}</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-zinc-200/75 dark:divide-white/[0.07]">
+                    {bundle.kp.houseSignificators.map((hs) => (
+                      <tr key={hs.house}>
+                        <td className="py-2 px-3 font-mono font-semibold">{isHi ? `भाव ${hs.house}` : `House ${hs.house}`}</td>
+                        <td className="py-2 px-3 font-semibold text-zinc-950 dark:text-white">{trPlanet(hs.cuspSubLord, language)}</td>
+                        <td className="py-2 px-3">{hs.level1.map((p) => trPlanet(p, language)).join(', ') || '—'}</td>
+                        <td className="py-2 px-3">{hs.level2.map((p) => trPlanet(p, language)).join(', ') || '—'}</td>
+                        <td className="py-2 px-3">{hs.level3.map((p) => trPlanet(p, language)).join(', ') || '—'}</td>
+                        <td className="py-2 px-3">{hs.level4.map((p) => trPlanet(p, language)).join(', ')}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
       )}
 
       {kpTab === 'ruling' && (
-        <div className="p-5 rounded-md border border-[#E2DACB] dark:border-[#2D2924] bg-[#F3EFE6]/40 dark:bg-[#1A1815] space-y-4">
+        <div className="p-5 rounded-[16px] gg-glass-card space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="font-serif text-xl font-semibold">
+              <h3 className="font-serif text-xl font-semibold text-zinc-950 dark:text-zinc-50">
                 {isHi ? 'तत्काल केपी शासक ग्रह (Ruling Planets)' : 'Live KP Ruling Planets (Moment of Judgment)'}
               </h3>
-              <p className="text-xs font-mono text-[#6B6257] dark:text-[#A39A8E] mt-0.5">
+              <p className="text-xs font-mono text-zinc-500 dark:text-zinc-400 mt-0.5">
                 {isHi
                   ? `${bundle.input.placeName} के लिए ${liveRP.timestampUtc.replace('T', ' ').slice(0, 19)} UTC पर गणना`
                   : `Calculated for ${bundle.input.placeName} at ${liveRP.timestampUtc.replace('T', ' ').slice(0, 19)} UTC`}
@@ -459,25 +467,25 @@ export const DashaAndKPModules: React.FC<DashaAndKPProps> = ({ bundle, language,
             </LiquidButton>
           </div>
           <dl className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
-            <div className="p-3 rounded border border-[#E2DACB] dark:border-[#2D2924] bg-[#FBF9F5] dark:bg-[#141210]">
-              <dt className="text-[#6B6257] dark:text-[#A39A8E]">{isHi ? 'वार स्वामी' : 'Day Lord (Vara)'}</dt>
-              <dd className="text-sm font-semibold mt-1">{trPlanet(liveRP.dayLord, language)}</dd>
+            <div className="p-3.5 rounded-[14px] gg-data-well">
+              <dt className="text-zinc-500 dark:text-zinc-400">{isHi ? 'वार स्वामी' : 'Day Lord (Vara)'}</dt>
+              <dd className="text-sm font-semibold mt-1 text-zinc-950 dark:text-zinc-50">{trPlanet(liveRP.dayLord, language)}</dd>
             </div>
-            <div className="p-3 rounded border border-[#E2DACB] dark:border-[#2D2924] bg-[#FBF9F5] dark:bg-[#141210]">
-              <dt className="text-[#6B6257] dark:text-[#A39A8E]">{isHi ? 'लग्न राशि / नक्षत्र / उप' : 'Lagna Sign / Star / Sub'}</dt>
-              <dd className="text-sm font-semibold mt-1">
+            <div className="p-3.5 rounded-[14px] gg-data-well">
+              <dt className="text-zinc-500 dark:text-zinc-400">{isHi ? 'लग्न राशि / नक्षत्र / उप' : 'Lagna Sign / Star / Sub'}</dt>
+              <dd className="text-sm font-semibold mt-1 text-zinc-950 dark:text-zinc-50">
                 {trPlanet(liveRP.lagnaSignLord, language)} / {trPlanet(liveRP.lagnaStarLord, language)} / {trPlanet(liveRP.lagnaSubLord, language)}
               </dd>
             </div>
-            <div className="p-3 rounded border border-[#E2DACB] dark:border-[#2D2924] bg-[#FBF9F5] dark:bg-[#141210]">
-              <dt className="text-[#6B6257] dark:text-[#A39A8E]">{isHi ? 'चंद्र राशि / नक्षत्र / उप' : 'Moon Sign / Star / Sub'}</dt>
-              <dd className="text-sm font-semibold mt-1">
+            <div className="p-3.5 rounded-[14px] gg-data-well">
+              <dt className="text-zinc-500 dark:text-zinc-400">{isHi ? 'चंद्र राशि / नक्षत्र / उप' : 'Moon Sign / Star / Sub'}</dt>
+              <dd className="text-sm font-semibold mt-1 text-zinc-950 dark:text-zinc-50">
                 {trPlanet(liveRP.moonSignLord, language)} / {trPlanet(liveRP.moonStarLord, language)} / {trPlanet(liveRP.moonSubLord, language)}
               </dd>
             </div>
-            <div className="p-3 rounded border border-[#9A3412]/40 dark:border-[#D97706]/40 bg-[#FBF9F5] dark:bg-[#141210]">
-              <dt className="text-[#9A3412] dark:text-[#F59E0B] font-medium">{isHi ? 'प्रबल शासक ग्रह' : 'Ranked Strong RPs'}</dt>
-              <dd className="text-sm font-semibold mt-1">
+            <div className="p-3.5 rounded-[14px] gg-data-well ring-1 ring-zinc-900/20 dark:ring-white/20">
+              <dt className="text-zinc-900 dark:text-zinc-100 font-semibold">{isHi ? 'प्रबल शासक ग्रह' : 'Ranked Strong RPs'}</dt>
+              <dd className="text-sm font-semibold mt-1 text-zinc-950 dark:text-zinc-50">
                 {liveRP.strongRulingPlanets.map((p) => trPlanet(p, language)).join(' · ')}
               </dd>
             </div>
@@ -487,9 +495,9 @@ export const DashaAndKPModules: React.FC<DashaAndKPProps> = ({ bundle, language,
 
       {kpTab === 'horary' && (
         <div className="space-y-6">
-          <div className="p-4 rounded-md border border-[#E2DACB] dark:border-[#2D2924] bg-[#F3EFE6]/50 dark:bg-[#1A1815] flex flex-wrap items-end gap-4">
+          <div className="p-4 rounded-[16px] gg-glass-card flex flex-wrap items-end gap-4">
             <div>
-              <label className="block text-xs font-medium text-[#575047] dark:text-[#B8AFA3] mb-1">
+              <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                 {isHi ? 'केपी प्रश्न संख्या (1–249)' : 'KP Horary Number (1–249)'}
               </label>
               <input
@@ -498,7 +506,7 @@ export const DashaAndKPModules: React.FC<DashaAndKPProps> = ({ bundle, language,
                 max={249}
                 value={horaryNum}
                 onChange={(e) => setHoraryNum(Math.max(1, Math.min(249, Number(e.target.value) || 1)))}
-                className="w-32 px-3 py-2 text-sm font-mono tabular-nums rounded-md border border-[#D8CEBC] dark:border-[#342E27] bg-white dark:bg-[#141210]"
+                className="w-32 px-3 py-2 text-sm font-mono tabular-nums rounded-xl gg-glass-input"
               />
             </div>
             <LiquidButton
@@ -509,7 +517,7 @@ export const DashaAndKPModules: React.FC<DashaAndKPProps> = ({ bundle, language,
             >
               {isHi ? 'प्रश्न समय अद्यतन करें' : 'Update Judgment Moment'}
             </LiquidButton>
-            <div className="text-xs text-[#6B6257] dark:text-[#A39A8E] font-mono tabular-nums">
+            <div className="text-xs text-zinc-600 dark:text-zinc-400 font-mono tabular-nums">
               {isHi
                 ? `प्रश्न लग्न #${horaryResult.horaryNumber}: ${trRashi(horaryResult.rashiName, language)} ${formatDMS(horaryResult.ascendantSidereal % 30)} · राशि/नक्षत्र/उप: ${trPlanet(horaryResult.signLord, language)}/${trPlanet(horaryResult.starLord, language)}/${trPlanet(horaryResult.subLord, language)}`
                 : `Horary Lagna #${horaryResult.horaryNumber}: ${horaryResult.rashiName} ${formatDMS(horaryResult.ascendantSidereal % 30)} · Sign/Star/Sub: ${horaryResult.signLord}/${horaryResult.starLord}/${horaryResult.subLord}`}
@@ -528,26 +536,26 @@ export const DashaAndKPModules: React.FC<DashaAndKPProps> = ({ bundle, language,
                 useHouseOverride
               />
             </div>
-            <div className="xl:col-span-2 divide-y divide-[#E2DACB] dark:divide-[#2D2924] border border-[#E2DACB] dark:border-[#2D2924] rounded-md">
+            <div className="xl:col-span-2 gg-data-well rounded-[14px] overflow-hidden divide-y divide-zinc-200/75 dark:divide-white/[0.07]">
               {horaryResult.eventVerdicts.map((ev) => (
-                <div key={ev.topic} className="p-3.5 bg-[#FBF9F5] dark:bg-[#141210]">
+                <div key={ev.topic} className="p-3.5">
                   <div className="flex items-baseline justify-between gap-2">
-                    <span className="font-semibold text-sm">
+                    <span className="font-semibold text-sm text-zinc-950 dark:text-zinc-50">
                       {ev.topic} ({isHi ? `भाव ${ev.primaryCusp}` : `Cusp ${ev.primaryCusp}`})
                     </span>
                     <span
                       className={`text-xs font-mono font-semibold ${
                         ev.verdict === 'Promised'
-                          ? 'text-[#15803D] dark:text-[#4ADE80]'
+                          ? 'text-emerald-700 dark:text-emerald-400'
                           : ev.verdict === 'Weak / Negated'
-                          ? 'text-[#B91C1C] dark:text-[#F87171]'
-                          : 'text-[#B45309] dark:text-[#F59E0B]'
+                          ? 'text-red-700 dark:text-red-400'
+                          : 'text-amber-700 dark:text-amber-400'
                       }`}
                     >
                       {trHoraryVerdict(ev.verdict, language)}
                     </span>
                   </div>
-                  <p className="text-xs text-[#6B6257] dark:text-[#A39A8E] mt-1">{ev.rationale}</p>
+                  <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">{ev.rationale}</p>
                 </div>
               ))}
             </div>

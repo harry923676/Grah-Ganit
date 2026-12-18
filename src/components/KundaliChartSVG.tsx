@@ -228,16 +228,16 @@ function getDignityToneClass(dignity: PlanetPosition['dignity']): string {
     case 'Exalted':
     case 'Moolatrikona':
     case 'Own Sign':
-      return 'text-[#15803D] dark:text-[#4ADE80] font-semibold';
+      return 'text-emerald-700 dark:text-emerald-400 font-semibold';
     case 'Great Friend':
     case 'Friend':
-      return 'text-[#9A3412] dark:text-[#F59E0B] font-medium';
+      return 'text-emerald-700/85 dark:text-emerald-300/90 font-medium';
     case 'Debilitated':
     case 'Great Enemy':
     case 'Enemy':
-      return 'text-[#B91C1C] dark:text-[#F87171] font-medium';
+      return 'text-red-700 dark:text-red-400 font-medium';
     default:
-      return 'text-[#575047] dark:text-[#B8AFA3] font-medium';
+      return 'text-zinc-600 dark:text-zinc-400 font-medium';
   }
 }
 
@@ -315,15 +315,15 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
       return p.rashiIndex === sign;
     });
 
-  const inkFill = forceLight ? 'fill-[#1C1917]' : 'fill-[#1C1917] dark:fill-[#F2EDE4]';
-  const mutedFill = forceLight ? 'fill-[#6B6257]' : 'fill-[#6B6257] dark:fill-[#A39A8E]';
-  const accentFill = forceLight ? 'fill-[#9A3412]' : 'fill-[#9A3412] dark:fill-[#F59E0B]';
-  const accentStroke = forceLight ? 'stroke-[#9A3412]' : 'stroke-[#9A3412] dark:stroke-[#F59E0B]';
-  const lineStroke = forceLight ? 'stroke-[#B6A78F]' : 'stroke-[#B6A78F] dark:stroke-[#4A4238]';
-  const outerStroke = forceLight ? 'stroke-[#8C7B65]' : 'stroke-[#8C7B65] dark:stroke-[#5C5347]';
+  const inkFill = forceLight ? 'fill-[#18181B]' : 'fill-zinc-900 dark:fill-zinc-100';
+  const mutedFill = forceLight ? 'fill-[#52525B]' : 'fill-zinc-500 dark:fill-zinc-400';
+  const accentFill = forceLight ? 'fill-[#27272A]' : 'fill-zinc-700 dark:fill-zinc-300';
+  const accentStroke = forceLight ? 'stroke-[#3F3F46]' : 'stroke-zinc-600 dark:stroke-zinc-400';
+  const lineStroke = forceLight ? 'stroke-[#D4D4D8]' : 'stroke-zinc-300 dark:stroke-zinc-700';
+  const outerStroke = forceLight ? 'stroke-[#A1A1AA]' : 'stroke-zinc-400 dark:stroke-zinc-600';
   const centerFill = forceLight
-    ? 'fill-[#F3EFE6]/70 stroke-[#B6A78F]'
-    : 'fill-[#F3EFE6]/70 dark:fill-[#1F1C18] stroke-[#B6A78F] dark:stroke-[#4A4238]';
+    ? 'fill-[#F4F4F5] stroke-[#D4D4D8]'
+    : 'fill-zinc-100/90 dark:fill-zinc-900/90 stroke-zinc-300 dark:stroke-zinc-700';
 
   const handleHoverHouse = (house: number, signIndex: number, ax: number, ay: number) => {
     if (forceLight) return;
@@ -469,11 +469,11 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
               y={ty - hitH / 2}
               width={hitW}
               height={hitH}
-              rx={2.5}
+              rx={3}
               className={`transition-colors duration-150 ${
                 isHighlighted
-                  ? 'fill-[#9A3412]/18 dark:fill-[#F59E0B]/24'
-                  : 'fill-transparent hover:fill-[#9A3412]/12 dark:hover:fill-[#F59E0B]/15'
+                  ? 'fill-zinc-900/12 dark:fill-white/18'
+                  : 'fill-transparent hover:fill-zinc-900/8 dark:hover:fill-white/10'
               }`}
             />
             <text
@@ -485,7 +485,7 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
               fontWeight={isHighlighted ? 700 : 600}
               className={`font-sans tabular-nums select-none pointer-events-none transition-colors duration-150 ${
                 isHighlighted
-                  ? 'fill-[#9A3412] dark:fill-[#F59E0B]'
+                  ? 'fill-zinc-950 dark:fill-white'
                   : inkFill
               }`}
             >
@@ -529,23 +529,23 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
           role="dialog"
           aria-label={trPlanet(p.id, language)}
           onClick={(e) => e.stopPropagation()}
-          className={`kundali-anim-tooltip no-print absolute z-30 w-[268px] max-w-[calc(100%-12px)] rounded-xl border border-[#D8CEBC] dark:border-[#3A332B] bg-[#FBF9F5]/96 dark:bg-[#1C1917]/96 backdrop-blur-sm p-3.5 shadow-lg text-left ${posClass} ${
+          className={`kundali-anim-tooltip no-print absolute z-30 w-[268px] max-w-[calc(100%-12px)] gg-glass-overlay rounded-2xl p-3.5 text-left ${posClass} ${
             tooltip.pinned ? 'pointer-events-auto' : 'pointer-events-none'
           }`}
         >
-          <div className="flex items-start justify-between gap-2 pb-2 border-b border-[#E7DFD1] dark:border-[#2E2923]">
+          <div className="flex items-start justify-between gap-2 pb-2 border-b border-zinc-900/10 dark:border-white/10">
             <div className="min-w-0">
-              <div className="font-serif text-xl font-semibold leading-tight text-[#1C1917] dark:text-[#F2EDE4] truncate">
+              <div className="font-serif text-xl font-semibold leading-tight text-zinc-950 dark:text-zinc-50 truncate">
                 {trPlanet(p.id, language)}
               </div>
-              <div className="text-xs text-[#6B6257] dark:text-[#A39A8E] mt-0.5 leading-snug">
+              <div className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5 leading-snug">
                 {isHi ? `भाव ${tooltip.house}` : `House ${tooltip.house}`}
                 <span aria-hidden="true"> · </span>
                 <span>{ruledLabel}</span>
                 {statusNotes.length > 0 && (
                   <>
                     <span aria-hidden="true"> · </span>
-                    <span className="text-[#9A3412] dark:text-[#F59E0B] font-medium">
+                    <span className="text-amber-700 dark:text-amber-400 font-medium">
                       {statusNotes.join(' · ')}
                     </span>
                   </>
@@ -567,35 +567,35 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
           </div>
 
           <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 pt-2 text-xs leading-snug">
-            <dt className="text-[#6B6257] dark:text-[#A39A8E] whitespace-nowrap">
+            <dt className="text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
               {isHi ? 'राशि' : 'Sign'}
             </dt>
-            <dd className="text-right font-medium text-[#1C1917] dark:text-[#F2EDE4]">
+            <dd className="text-right font-medium text-zinc-900 dark:text-zinc-100">
               {trRashi(zodiacSign, language)}
               {useHouseOverride && placedSign !== zodiacSign && (
-                <span className="text-[#6B6257] dark:text-[#A39A8E]">
+                <span className="text-zinc-500 dark:text-zinc-400">
                   {' '}({isHi ? `भाव राशि ${trRashi(placedSign, language)}` : `Bhava ${trRashi(placedSign, language)}`})
                 </span>
               )}
             </dd>
 
-            <dt className="text-[#6B6257] dark:text-[#A39A8E] whitespace-nowrap">
+            <dt className="text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
               {isHi ? 'अंश' : 'Degree'}
             </dt>
-            <dd className="text-right font-mono tabular-nums font-medium text-[#1C1917] dark:text-[#F2EDE4]">
+            <dd className="text-right font-mono tabular-nums font-medium text-zinc-900 dark:text-zinc-100">
               {typeof p.degree === 'number' ? formatDMS(p.degree) : '—'}
             </dd>
 
-            <dt className="text-[#6B6257] dark:text-[#A39A8E] whitespace-nowrap">
+            <dt className="text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
               {isHi ? 'नक्षत्र' : 'Nakshatra'}
             </dt>
-            <dd className="text-right font-medium text-[#1C1917] dark:text-[#F2EDE4]">
+            <dd className="text-right font-medium text-zinc-900 dark:text-zinc-100">
               {nak
                 ? `${trNakshatra(nak.nakIndex, language)} · ${isHi ? `पद ${nak.pada}` : `P${nak.pada}`}`
                 : '—'}
             </dd>
 
-            <dt className="text-[#6B6257] dark:text-[#A39A8E] whitespace-nowrap">
+            <dt className="text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
               {isHi ? 'अवस्था' : 'Dignity'}
             </dt>
             <dd className={`text-right ${getDignityToneClass(dignity)}`}>
@@ -618,21 +618,21 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
         role="dialog"
         aria-label={isHi ? `भाव ${tooltip.house}` : `House ${tooltip.house}`}
         onClick={(e) => e.stopPropagation()}
-        className={`kundali-anim-tooltip no-print absolute z-30 w-[268px] max-w-[calc(100%-12px)] rounded-xl border border-[#D8CEBC] dark:border-[#3A332B] bg-[#FBF9F5]/96 dark:bg-[#1C1917]/96 backdrop-blur-sm p-3.5 shadow-lg text-left ${posClass} ${
+        className={`kundali-anim-tooltip no-print absolute z-30 w-[268px] max-w-[calc(100%-12px)] gg-glass-overlay rounded-2xl p-3.5 text-left ${posClass} ${
           tooltip.pinned ? 'pointer-events-auto' : 'pointer-events-none'
         }`}
       >
-        <div className="flex items-start justify-between gap-2 pb-2 border-b border-[#E7DFD1] dark:border-[#2E2923]">
+        <div className="flex items-start justify-between gap-2 pb-2 border-b border-zinc-900/10 dark:border-white/10">
           <div className="min-w-0">
-            <div className="font-serif text-xl font-semibold leading-tight text-[#1C1917] dark:text-[#F2EDE4]">
+            <div className="font-serif text-xl font-semibold leading-tight text-zinc-950 dark:text-zinc-50">
               {isHi ? `भाव ${tooltip.house}` : `House ${tooltip.house}`}
               {tooltip.house === 1 && (
-                <span className="text-[#9A3412] dark:text-[#F59E0B] text-xs font-sans font-semibold ml-1.5">
+                <span className="text-zinc-600 dark:text-zinc-300 text-xs font-sans font-semibold ml-1.5">
                   · {isHi ? 'लग्न' : 'Lagna'}
                 </span>
               )}
             </div>
-            <div className="text-xs text-[#6B6257] dark:text-[#A39A8E] mt-0.5">
+            <div className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
               {trRashi(signIdx, language)} ({RASHIS[signIdx].sanskrit})
             </div>
           </div>
@@ -651,22 +651,22 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
         </div>
 
         <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 pt-2 text-xs leading-snug">
-          <dt className="text-[#6B6257] dark:text-[#A39A8E] whitespace-nowrap">
+          <dt className="text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
             {isHi ? 'भावेश' : 'House Lord'}
           </dt>
-          <dd className="text-right font-medium text-[#1C1917] dark:text-[#F2EDE4]">
+          <dd className="text-right font-medium text-zinc-900 dark:text-zinc-100">
             {trPlanet(houseLord, language)}
             {lordHouse && (
-              <span className="text-[#6B6257] dark:text-[#A39A8E] font-mono tabular-nums">
+              <span className="text-zinc-500 dark:text-zinc-400 font-mono tabular-nums">
                 {' '}· {isHi ? `भाव ${lordHouse}` : `in H${lordHouse}`}
               </span>
             )}
           </dd>
 
-          <dt className="text-[#6B6257] dark:text-[#A39A8E] whitespace-nowrap">
+          <dt className="text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
             {isHi ? 'स्थित ग्रह' : 'Planets'}
           </dt>
-          <dd className="text-right font-medium text-[#1C1917] dark:text-[#F2EDE4]">
+          <dd className="text-right font-medium text-zinc-900 dark:text-zinc-100">
             {occupants.length > 0
               ? occupants
                   .map((o) =>
@@ -693,12 +693,12 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
         <h3
           className={`font-serif ${
             size <= 260 ? 'text-lg' : 'text-xl'
-          } font-semibold truncate ${forceLight ? 'text-[#1C1917]' : 'text-[#1C1917] dark:text-[#F2EDE4]'}`}
+          } font-semibold truncate ${forceLight ? 'text-[#18181B]' : 'text-zinc-900 dark:text-zinc-100'}`}
         >
           {title}
         </h3>
         {subtitle && (
-          <span className={`text-xs font-mono font-medium tabular-nums whitespace-nowrap shrink-0 ${forceLight ? 'text-[#6B6257]' : 'text-[#6B6257] dark:text-[#A39A8E]'}`}>
+          <span className={`text-xs font-mono font-medium tabular-nums whitespace-nowrap shrink-0 ${forceLight ? 'text-[#52525B]' : 'text-zinc-500 dark:text-zinc-400'}`}>
             {subtitle}
           </span>
         )}
@@ -707,10 +707,10 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
       <div className={`relative w-full ${maxWidthClass} mx-auto ${frameClass}`}>
         <svg
           viewBox="0 0 300 300"
-          className={`w-full aspect-square h-auto rounded-sm border ${
+          className={`w-full aspect-square h-auto rounded-xl border ${
             forceLight
-              ? 'border-[#D8CEBC] bg-[#FBF9F5]'
-              : 'border-[#D8CEBC] dark:border-[#342E27] bg-[#FBF9F5] dark:bg-[#171512]'
+              ? 'border-[#D4D4D8] bg-[#FFFFFF]'
+              : 'border-zinc-900/12 dark:border-white/12 bg-white dark:bg-[#14161A] shadow-[0_1px_2px_rgba(0,0,0,0.04)]'
           }`}
           role="img"
           aria-label={`${title} ${style} Indian Kundali chart`}
@@ -749,13 +749,13 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
                       className={`transition-colors duration-150 ${lineStroke} stroke-[1.1] ${
                         isSelected
                           ? forceLight
-                            ? 'fill-[#B45309]/15'
-                            : 'fill-[#B45309]/15 dark:fill-[#D97706]/20'
+                            ? 'fill-[#18181B]/10'
+                            : 'fill-zinc-900/10 dark:fill-white/14'
                           : isHovered
-                            ? 'fill-[#B45309]/10 dark:fill-[#D97706]/14'
+                            ? 'fill-zinc-900/6 dark:fill-white/9'
                             : forceLight
                               ? 'fill-transparent'
-                              : 'fill-transparent hover:fill-[#B45309]/8 dark:hover:fill-[#D97706]/10'
+                              : 'fill-transparent hover:fill-zinc-900/5 dark:hover:fill-white/7'
                       }`}
                     />
                     <text
@@ -870,13 +870,13 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
                       className={`transition-colors duration-150 ${lineStroke} stroke-[1.1] ${
                         isSelected
                           ? forceLight
-                            ? 'fill-[#B45309]/15'
-                            : 'fill-[#B45309]/15 dark:fill-[#D97706]/20'
+                            ? 'fill-[#18181B]/10'
+                            : 'fill-zinc-900/10 dark:fill-white/14'
                           : isHovered
-                            ? 'fill-[#B45309]/10 dark:fill-[#D97706]/14'
+                            ? 'fill-zinc-900/6 dark:fill-white/9'
                             : forceLight
                               ? 'fill-transparent'
-                              : 'fill-transparent hover:fill-[#B45309]/8 dark:hover:fill-[#D97706]/10'
+                              : 'fill-transparent hover:fill-zinc-900/5 dark:hover:fill-white/7'
                       }`}
                     />
                     {isAsc && (
@@ -996,13 +996,13 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
                       className={`transition-colors duration-150 ${lineStroke} stroke-[1.1] ${
                         isSelected
                           ? forceLight
-                            ? 'fill-[#B45309]/15'
-                            : 'fill-[#B45309]/15 dark:fill-[#D97706]/20'
+                            ? 'fill-[#18181B]/10'
+                            : 'fill-zinc-900/10 dark:fill-white/14'
                           : isHovered
-                            ? 'fill-[#B45309]/10 dark:fill-[#D97706]/14'
+                            ? 'fill-zinc-900/6 dark:fill-white/9'
                             : forceLight
                               ? 'fill-transparent'
-                              : 'fill-transparent hover:fill-[#B45309]/8 dark:hover:fill-[#D97706]/10'
+                              : 'fill-transparent hover:fill-zinc-900/5 dark:hover:fill-white/7'
                       }`}
                     />
                     {isAsc && (

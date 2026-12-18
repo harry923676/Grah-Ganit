@@ -163,14 +163,14 @@ export const BirthProfileDrawer: React.FC<BirthProfileDrawerProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-[1px] no-print">
-      <div className="w-full max-w-xl h-full pt-safe pb-safe bg-[#FBF9F5] dark:bg-[#141210] border-l border-[#E2DACB] dark:border-[#2D2924] flex flex-col overflow-hidden">
-        <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-[#E2DACB] dark:border-[#2D2924]">
+    <div className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-xs no-print">
+      <div className="w-full max-w-xl h-full pt-safe pb-safe gg-glass-overlay sm:rounded-l-[24px] flex flex-col overflow-hidden text-zinc-900 dark:text-zinc-100">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-zinc-900/10 dark:border-white/10">
           <div className="min-w-0 pr-2">
-            <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#1C1917] dark:text-[#F2EDE4] truncate">
+            <h2 className="font-serif text-xl sm:text-2xl font-semibold text-zinc-950 dark:text-zinc-50 truncate">
               {isHi ? 'जन्म विवरण एवं क्लाउड कुंडली' : 'Birth Details & Cloud Library'}
             </h2>
-            <p className="text-xs text-[#6B6257] dark:text-[#A39A8E] mt-0.5 truncate">
+            <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5 truncate">
               {userEmail
                 ? isHi
                   ? `${userEmail} से साइन इन · लाइव क्लाउड सिंक`
@@ -244,7 +244,7 @@ export const BirthProfileDrawer: React.FC<BirthProfileDrawerProps> = ({
         </div>
 
         {feedback && (
-          <div className="mx-6 mt-2 px-3 py-2 text-xs rounded-md bg-[#F3EFE6] dark:bg-[#1F1C18] border border-[#D8CEBC] dark:border-[#3A342C] text-[#1C1917] dark:text-[#F2EDE4]">
+          <div className="mx-6 mt-2 px-3 py-2 text-xs rounded-xl gg-glass-card text-zinc-900 dark:text-zinc-100">
             {feedback}
           </div>
         )}
@@ -254,7 +254,7 @@ export const BirthProfileDrawer: React.FC<BirthProfileDrawerProps> = ({
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-medium text-[#575047] dark:text-[#B8AFA3] mb-1">
+                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                     {isHi ? 'पूरा नाम' : 'Full Name'}
                   </label>
                   <input
@@ -262,17 +262,17 @@ export const BirthProfileDrawer: React.FC<BirthProfileDrawerProps> = ({
                     required
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    className="w-full px-3 py-2 text-sm rounded-md border border-[#D8CEBC] dark:border-[#342E27] bg-white dark:bg-[#1B1815] text-[#1C1917] dark:text-[#F2EDE4]"
+                    className="w-full px-3 py-2 text-sm rounded-xl gg-glass-input text-zinc-900 dark:text-zinc-100"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#575047] dark:text-[#B8AFA3] mb-1">
+                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                     {isHi ? 'लिंग' : 'Gender'}
                   </label>
                   <select
                     value={form.gender}
                     onChange={(e) => setForm({ ...form, gender: e.target.value as BirthInput['gender'] })}
-                    className="w-full px-3 py-2 text-sm rounded-md border border-[#D8CEBC] dark:border-[#342E27] bg-white dark:bg-[#1B1815] text-[#1C1917] dark:text-[#F2EDE4]"
+                    className="w-full px-3 py-2 text-sm rounded-xl gg-glass-input text-zinc-900 dark:text-zinc-100"
                   >
                     <option value="unspecified">{isHi ? 'अनिर्दिष्ट' : 'Unspecified'}</option>
                     <option value="male">{isHi ? 'पुरुष' : 'Male'}</option>
@@ -318,18 +318,18 @@ export const BirthProfileDrawer: React.FC<BirthProfileDrawerProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-[#575047] dark:text-[#B8AFA3] mb-1">
+                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                     {isHi ? 'स्थान का नाम' : 'Place Label'}
                   </label>
                   <input
                     type="text"
                     value={form.placeName}
                     onChange={(e) => setForm({ ...form, placeName: e.target.value })}
-                    className="w-full px-3 py-2 text-xs rounded-md border border-[#D8CEBC] dark:border-[#342E27] bg-white dark:bg-[#1B1815]"
+                    className="w-full px-3 py-2 text-xs rounded-xl gg-glass-input text-zinc-900 dark:text-zinc-100"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#575047] dark:text-[#B8AFA3] mb-1">
+                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                     {isHi ? 'अक्षांश (+उ / -द)' : 'Latitude (+N / -S)'}
                   </label>
                   <input
@@ -340,11 +340,11 @@ export const BirthProfileDrawer: React.FC<BirthProfileDrawerProps> = ({
                     required
                     value={form.latitude}
                     onChange={(e) => setForm({ ...form, latitude: Number(e.target.value) })}
-                    className="w-full px-3 py-2 text-xs font-mono tabular-nums rounded-md border border-[#D8CEBC] dark:border-[#342E27] bg-white dark:bg-[#1B1815]"
+                    className="w-full px-3 py-2 text-xs font-mono tabular-nums rounded-xl gg-glass-input text-zinc-900 dark:text-zinc-100"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#575047] dark:text-[#B8AFA3] mb-1">
+                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                     {isHi ? 'देशांतर (+पू / -प)' : 'Longitude (+E / -W)'}
                   </label>
                   <input
@@ -355,25 +355,25 @@ export const BirthProfileDrawer: React.FC<BirthProfileDrawerProps> = ({
                     required
                     value={form.longitude}
                     onChange={(e) => setForm({ ...form, longitude: Number(e.target.value) })}
-                    className="w-full px-3 py-2 text-xs font-mono tabular-nums rounded-md border border-[#D8CEBC] dark:border-[#342E27] bg-white dark:bg-[#1B1815]"
+                    className="w-full px-3 py-2 text-xs font-mono tabular-nums rounded-xl gg-glass-input text-zinc-900 dark:text-zinc-100"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
                 <div>
-                  <label className="block text-xs font-medium text-[#575047] dark:text-[#B8AFA3] mb-1">
+                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                     {isHi ? 'समय क्षेत्र (IANA Time Zone)' : 'IANA Time Zone (Auto Historical DST)'}
                   </label>
                   <input
                     type="text"
                     value={form.timezone}
                     onChange={(e) => setForm({ ...form, timezone: e.target.value })}
-                    className="w-full px-3 py-2 text-xs font-mono rounded-md border border-[#D8CEBC] dark:border-[#342E27] bg-white dark:bg-[#1B1815]"
+                    className="w-full px-3 py-2 text-xs font-mono rounded-xl gg-glass-input text-zinc-900 dark:text-zinc-100"
                   />
                 </div>
                 <div>
-                  <label className="flex items-center gap-2 text-xs font-medium text-[#575047] dark:text-[#B8AFA3] mb-1">
+                  <label className="flex items-center gap-2 text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                     <input
                       type="checkbox"
                       checked={useManualOffset}
@@ -387,24 +387,24 @@ export const BirthProfileDrawer: React.FC<BirthProfileDrawerProps> = ({
                     placeholder="e.g. 330 for IST +5:30"
                     value={form.utcOffsetMinutes ?? 330}
                     onChange={(e) => setForm({ ...form, utcOffsetMinutes: Number(e.target.value) })}
-                    className="w-full px-3 py-2 text-xs font-mono tabular-nums rounded-md border border-[#D8CEBC] dark:border-[#342E27] bg-white dark:bg-[#1B1815] disabled:opacity-50"
+                    className="w-full px-3 py-2 text-xs font-mono tabular-nums rounded-xl gg-glass-input text-zinc-900 dark:text-zinc-100 disabled:opacity-50"
                   />
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-[#E2DACB] dark:border-[#2D2924]">
-                <h3 className="font-serif text-base font-semibold text-[#1C1917] dark:text-[#F2EDE4] mb-3">
+              <div className="pt-3 border-t border-zinc-900/10 dark:border-white/10">
+                <h3 className="font-serif text-base font-semibold text-zinc-950 dark:text-zinc-50 mb-3">
                   {isHi ? 'गणना प्रणाली पैरामीटर' : 'Calculation Engine Parameters'}
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-medium text-[#575047] dark:text-[#B8AFA3] mb-1">
+                    <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                       {isHi ? 'अयनांश' : 'Ayanamsa'}
                     </label>
                     <select
                       value={localSettings.ayanamsa}
                       onChange={(e) => setLocalSettings({ ...localSettings, ayanamsa: e.target.value as AyanamsaId })}
-                      className="w-full px-3 py-2 text-xs rounded-md border border-[#D8CEBC] dark:border-[#342E27] bg-white dark:bg-[#1B1815]"
+                      className="w-full px-3 py-2 text-xs rounded-xl gg-glass-input text-zinc-900 dark:text-zinc-100"
                     >
                       {AYANAMSA_OPTIONS.map((a) => (
                         <option key={a.id} value={a.id}>{trAyanamsaName(a.label, language)}</option>
@@ -412,13 +412,13 @@ export const BirthProfileDrawer: React.FC<BirthProfileDrawerProps> = ({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-[#575047] dark:text-[#B8AFA3] mb-1">
+                    <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                       {isHi ? 'भाव विभाजन प्रणाली' : 'House Division'}
                     </label>
                     <select
                       value={localSettings.houseSystem}
                       onChange={(e) => setLocalSettings({ ...localSettings, houseSystem: e.target.value as HouseSystemId })}
-                      className="w-full px-3 py-2 text-xs rounded-md border border-[#D8CEBC] dark:border-[#342E27] bg-white dark:bg-[#1B1815]"
+                      className="w-full px-3 py-2 text-xs rounded-xl gg-glass-input text-zinc-900 dark:text-zinc-100"
                     >
                       <option value="placidus">{isHi ? 'प्लैसिडस (केपी मानक)' : 'Placidus (KP Standard)'}</option>
                       <option value="sripati">{isHi ? 'श्रीपति / भाव चलित' : 'Sripati / Porphyry (Bhava Chalit)'}</option>
@@ -427,26 +427,26 @@ export const BirthProfileDrawer: React.FC<BirthProfileDrawerProps> = ({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-[#575047] dark:text-[#B8AFA3] mb-1">
+                    <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                       {isHi ? 'राहु / केतु गणना विधि' : 'Lunar Nodes (Rahu / Ketu)'}
                     </label>
                     <select
                       value={localSettings.nodeMode}
                       onChange={(e) => setLocalSettings({ ...localSettings, nodeMode: e.target.value as 'true' | 'mean' })}
-                      className="w-full px-3 py-2 text-xs rounded-md border border-[#D8CEBC] dark:border-[#342E27] bg-white dark:bg-[#1B1815]"
+                      className="w-full px-3 py-2 text-xs rounded-xl gg-glass-input text-zinc-900 dark:text-zinc-100"
                     >
                       <option value="true">{isHi ? 'स्पष्ट राहु-केतु (True Node)' : 'True Node (Apparent — AstroSage Default)'}</option>
                       <option value="mean">{isHi ? 'मध्यम राहु-केतु (Mean Node)' : 'Mean Node (Meeus Eq. 47.7)'}</option>
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-[#575047] dark:text-[#B8AFA3] mb-1">
+                    <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                       {isHi ? 'दशा वर्ष अवधि' : 'Dasha Year Length'}
                     </label>
                     <select
                       value={localSettings.dashaYearDays}
                       onChange={(e) => setLocalSettings({ ...localSettings, dashaYearDays: Number(e.target.value) })}
-                      className="w-full px-3 py-2 text-xs rounded-md border border-[#D8CEBC] dark:border-[#342E27] bg-white dark:bg-[#1B1815]"
+                      className="w-full px-3 py-2 text-xs rounded-xl gg-glass-input text-zinc-900 dark:text-zinc-100"
                     >
                       <option value={365.25}>{isHi ? '365.25 दिन (मानक जूलियन वर्ष)' : '365.25 days (Standard Julian/Gregorian)'}</option>
                       <option value={365.242199}>{isHi ? '365.2422 दिन (सौर वर्ष)' : '365.2422 days (Tropical Solar Year)'}</option>
@@ -454,7 +454,7 @@ export const BirthProfileDrawer: React.FC<BirthProfileDrawerProps> = ({
                     </select>
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-medium text-[#575047] dark:text-[#B8AFA3] mb-1">
+                    <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                       {isHi ? 'मंगल (कुज) दोष भाव परंपरा (शुद्ध लग्न आधारित)' : 'Mangal (Kuja) Dosha House Convention (Strict Lagna)'}
                     </label>
                     <select
@@ -465,7 +465,7 @@ export const BirthProfileDrawer: React.FC<BirthProfileDrawerProps> = ({
                           mangalDoshaSchool: e.target.value as MangalDoshaSchool,
                         })
                       }
-                      className="w-full px-3 py-2 text-xs rounded-md border border-[#D8CEBC] dark:border-[#342E27] bg-white dark:bg-[#1B1815]"
+                      className="w-full px-3 py-2 text-xs rounded-xl gg-glass-input text-zinc-900 dark:text-zinc-100"
                     >
                       <option value="north">
                         {isHi ? 'उत्तर भारतीय मानक — भाव 1, 4, 7, 8, 12 (डिफ़ॉल्ट)' : 'North Indian Standard — Houses 1, 4, 7, 8, 12 (Default)'}
@@ -480,7 +480,7 @@ export const BirthProfileDrawer: React.FC<BirthProfileDrawerProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-[#575047] dark:text-[#B8AFA3] mb-1">
+                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                     {isHi ? 'टैग (अल्पविराम से अलग)' : 'Tags (comma separated)'}
                   </label>
                   <input
@@ -488,11 +488,11 @@ export const BirthProfileDrawer: React.FC<BirthProfileDrawerProps> = ({
                     placeholder={isHi ? 'परिवार, परामर्श, शोध' : 'Client, Family, Research'}
                     value={form.tags || ''}
                     onChange={(e) => setForm({ ...form, tags: e.target.value })}
-                    className="w-full px-3 py-2 text-xs rounded-md border border-[#D8CEBC] dark:border-[#342E27] bg-white dark:bg-[#1B1815]"
+                    className="w-full px-3 py-2 text-xs rounded-xl gg-glass-input text-zinc-900 dark:text-zinc-100"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#575047] dark:text-[#B8AFA3] mb-1">
+                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                     {isHi ? 'टिप्पणी' : 'Notes'}
                   </label>
                   <input
@@ -500,12 +500,12 @@ export const BirthProfileDrawer: React.FC<BirthProfileDrawerProps> = ({
                     placeholder={isHi ? 'जन्म समय स्रोत या नोट' : 'Birth time source or case memo'}
                     value={form.notes || ''}
                     onChange={(e) => setForm({ ...form, notes: e.target.value })}
-                    className="w-full px-3 py-2 text-xs rounded-md border border-[#D8CEBC] dark:border-[#342E27] bg-white dark:bg-[#1B1815]"
+                    className="w-full px-3 py-2 text-xs rounded-xl gg-glass-input text-zinc-900 dark:text-zinc-100"
                   />
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-[#E2DACB] dark:border-[#2D2924]">
+              <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-zinc-900/10 dark:border-white/10">
                 <LiquidButton
                   type="submit"
                   variant="primary"
@@ -543,13 +543,13 @@ export const BirthProfileDrawer: React.FC<BirthProfileDrawerProps> = ({
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="relative w-full sm:w-auto flex-1 min-w-0 sm:min-w-[200px]">
-                  <Search className="w-4 h-4 absolute left-3 top-2.5 text-[#8A8073]" />
+                  <Search className="w-4 h-4 absolute left-3 top-2.5 text-zinc-500 dark:text-zinc-400" />
                   <input
                     type="text"
                     placeholder={isHi ? 'नाम, स्थान या टैग से कुंडली खोजें...' : 'Filter saved charts by name, place, or tag...'}
                     value={profileSearch}
                     onChange={(e) => setProfileSearch(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 text-xs rounded-md border border-[#D8CEBC] dark:border-[#342E27] bg-white dark:bg-[#1B1815]"
+                    className="w-full pl-9 pr-3 py-2 text-xs rounded-xl gg-glass-input text-zinc-900 dark:text-zinc-100"
                   />
                 </div>
                 <div className="flex items-center gap-2">
@@ -577,11 +577,11 @@ export const BirthProfileDrawer: React.FC<BirthProfileDrawerProps> = ({
               </div>
 
               {!userEmail ? (
-                <div className="p-6 text-center rounded-md border border-[#E2DACB] dark:border-[#2D2924] bg-[#F3EFE6]/60 dark:bg-[#1A1815]">
-                  <p className="font-serif text-lg font-semibold mb-1">
+                <div className="p-6 text-center rounded-[18px] gg-glass-card">
+                  <p className="font-serif text-lg font-semibold text-zinc-950 dark:text-zinc-50 mb-1">
                     {isHi ? 'Firebase क्लाउड कुंडली संग्रह' : 'Firebase Cloud Kundali Library'}
                   </p>
-                  <p className="text-xs text-[#6B6257] dark:text-[#A39A8E] mb-4 max-w-sm mx-auto">
+                  <p className="text-xs text-zinc-600 dark:text-zinc-400 mb-4 max-w-sm mx-auto">
                     {isHi
                       ? 'अपनी कुंडलियों को सुरक्षित रखने, खोजने और सभी उपकरणों पर सिंक करने के लिए Google से साइन इन करें।'
                       : 'Sign in with Google to save, search, organize, and sync your horoscope profiles in real time with Firebase Firestore.'}
@@ -600,13 +600,13 @@ export const BirthProfileDrawer: React.FC<BirthProfileDrawerProps> = ({
               ) : loadingProfiles ? (
                 <div className="space-y-2">
                   {[1, 2, 3].map((k) => (
-                    <div key={k} className="h-16 rounded-md bg-[#EFE9DC] dark:bg-[#221E1A] animate-pulse" />
+                    <div key={k} className="h-16 rounded-[14px] bg-zinc-200/60 dark:bg-white/[0.06] animate-pulse" />
                   ))}
                 </div>
               ) : filteredProfiles.length === 0 ? (
-                <div className="p-6 text-center rounded-md border border-[#E2DACB] dark:border-[#2D2924]">
-                  <p className="text-sm font-medium mb-1">{isHi ? 'अभी कोई कुंडली सहेजी नहीं गई है' : 'No saved Kundalis yet'}</p>
-                  <p className="text-xs text-[#6B6257] dark:text-[#A39A8E] mb-3">
+                <div className="p-6 text-center rounded-[18px] gg-glass-card">
+                  <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100 mb-1">{isHi ? 'अभी कोई कुंडली सहेजी नहीं गई है' : 'No saved Kundalis yet'}</p>
+                  <p className="text-xs text-zinc-600 dark:text-zinc-400 mb-3">
                     {isHi
                       ? 'पहले टैब में जन्म विवरण भरें और "क्लाउड में सहेजें" पर क्लिक करें।'
                       : 'Enter birth details in the first tab and click “Save to Firestore”.'}
@@ -621,11 +621,11 @@ export const BirthProfileDrawer: React.FC<BirthProfileDrawerProps> = ({
                   </LiquidButton>
                 </div>
               ) : (
-                <div className="divide-y divide-[#E2DACB] dark:divide-[#2D2924] border border-[#E2DACB] dark:border-[#2D2924] rounded-md">
+                <div className="space-y-2">
                   {filteredProfiles.map((p) => (
                     <div
                       key={p.id}
-                      className="p-3.5 flex items-center justify-between gap-3 hover:bg-[#F3EFE6]/70 dark:hover:bg-[#1D1A16]"
+                      className="p-3.5 rounded-[16px] gg-glass-card flex items-center justify-between gap-3 hover:bg-white/75 dark:hover:bg-white/[0.08] transition-colors"
                     >
                       <button
                         type="button"
@@ -640,14 +640,14 @@ export const BirthProfileDrawer: React.FC<BirthProfileDrawerProps> = ({
                         }}
                         className="text-left flex-1 min-w-0"
                       >
-                        <div className="text-sm font-semibold text-[#1C1917] dark:text-[#F2EDE4] truncate">
+                        <div className="text-sm font-semibold text-zinc-950 dark:text-zinc-50 truncate">
                           {p.name}
                         </div>
-                        <div className="text-xs text-[#6B6257] dark:text-[#A39A8E] font-mono tabular-nums mt-0.5 truncate">
+                        <div className="text-xs text-zinc-600 dark:text-zinc-400 font-mono tabular-nums mt-0.5 truncate">
                           {p.birthDate} {p.birthTime} · {p.placeName}
                         </div>
                         {p.tags && (
-                          <div className="text-xs text-[#9A3412] dark:text-[#F59E0B] mt-0.5 truncate">
+                          <div className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 truncate">
                             {p.tags}
                           </div>
                         )}
@@ -658,7 +658,7 @@ export const BirthProfileDrawer: React.FC<BirthProfileDrawerProps> = ({
                         size="icon"
                         onClick={() => onDeleteProfile(p.id)}
                         aria-label={`Delete ${p.name}`}
-                        className="h-9 w-9 text-[#6B6257] hover:text-[#B91C1C] dark:text-[#A39A8E] dark:hover:text-[#F87171] shrink-0"
+                        className="h-9 w-9 text-zinc-500 hover:text-red-700 dark:text-zinc-400 dark:hover:text-red-400 shrink-0"
                       >
                         <Trash2 className="w-4 h-4" />
                       </LiquidButton>

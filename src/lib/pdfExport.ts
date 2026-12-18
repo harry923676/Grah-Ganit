@@ -184,14 +184,14 @@ export function printDossierViaIframe(container: HTMLElement, title: string): bo
   ${headNodes}
   <style>
     @page { size: A4 portrait; margin: 12mm; }
-    html, body { background: #FFFFFF !important; color: #1C1917 !important; margin: 0; padding: 0; }
+    html, body { background: #FFFFFF !important; color: #18181B !important; margin: 0; padding: 0; }
     .patrika-page { break-after: page; page-break-after: always; box-shadow: none !important; border: none !important; }
     .patrika-page:last-child { break-after: auto; page-break-after: auto; }
     .no-print { display: none !important; }
     * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
   </style>
 </head>
-<body class="bg-white text-[#1C1917]">
+<body class="bg-white text-[#18181B]">
   ${container.outerHTML}
 </body>
 </html>`);

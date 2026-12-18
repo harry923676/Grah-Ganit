@@ -87,19 +87,19 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
       : [];
 
     return (
-      <div className="space-y-8">
+      <div className="space-y-6">
         {/* Birth & Ephemeris Summary Strip */}
-        <section className="border-b border-[#E2DACB] dark:border-[#2D2924] pb-6">
+        <section className="gg-glass-panel rounded-[22px] p-5 sm:p-6">
           <div className="flex flex-wrap items-baseline justify-between gap-4 mb-4">
             <div>
-              <h1 className="font-serif text-3xl font-semibold text-[#1C1917] dark:text-[#F2EDE4]">
+              <h1 className="font-serif text-3xl font-semibold text-zinc-950 dark:text-zinc-50">
                 {input.name}
               </h1>
-              <p className="text-sm text-[#6B6257] dark:text-[#A39A8E] mt-1 font-mono tabular-nums">
+              <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-1 font-mono tabular-nums">
                 {input.birthDate} · {input.birthTime} · {input.placeName} ({input.latitude.toFixed(4)}°, {input.longitude.toFixed(4)}°)
               </p>
             </div>
-            <div className="text-right text-xs text-[#6B6257] dark:text-[#A39A8E] font-mono tabular-nums">
+            <div className="text-right text-xs text-zinc-600 dark:text-zinc-400 font-mono tabular-nums">
               <div>
                 {isHi ? 'अयनांश' : 'Ayanamsa'}: {trAyanamsaName(astro.ayanamsaName, language)} ({formatDMS(astro.ayanamsaDeg)})
               </div>
@@ -109,38 +109,38 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
             </div>
           </div>
 
-          <dl className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-4 pt-4 border-t border-[#E2DACB] dark:border-[#2D2924] text-xs">
+          <dl className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-4 pt-4 border-t border-zinc-900/10 dark:border-white/10 text-xs">
             <div>
-              <dt className="text-[#6B6257] dark:text-[#A39A8E]">{isHi ? 'जूलियन दिवस (UT)' : 'Julian Day (UT / TT)'}</dt>
-              <dd className="font-mono tabular-nums font-medium mt-0.5">{astro.julianDayUT.toFixed(5)}</dd>
+              <dt className="text-zinc-500 dark:text-zinc-400">{isHi ? 'जूलियन दिवस (UT)' : 'Julian Day (UT / TT)'}</dt>
+              <dd className="font-mono tabular-nums font-medium mt-0.5 text-zinc-900 dark:text-zinc-100">{astro.julianDayUT.toFixed(5)}</dd>
             </div>
             <div>
-              <dt className="text-[#6B6257] dark:text-[#A39A8E]">{isHi ? 'UTC / समय अंतर' : 'UTC / Offset'}</dt>
-              <dd className="font-mono tabular-nums font-medium mt-0.5">
+              <dt className="text-zinc-500 dark:text-zinc-400">{isHi ? 'UTC / समय अंतर' : 'UTC / Offset'}</dt>
+              <dd className="font-mono tabular-nums font-medium mt-0.5 text-zinc-900 dark:text-zinc-100">
                 {astro.utcIso.slice(11, 19)} · {astro.localOffsetMinutes >= 0 ? '+' : ''}{(astro.localOffsetMinutes / 60).toFixed(2)}h
               </dd>
             </div>
             <div>
-              <dt className="text-[#6B6257] dark:text-[#A39A8E]">{isHi ? 'स्थानीय मध्य / नाक्षत्र समय' : 'LMT / LAST'}</dt>
-              <dd className="font-mono tabular-nums font-medium mt-0.5">
+              <dt className="text-zinc-500 dark:text-zinc-400">{isHi ? 'स्थानीय मध्य / नाक्षत्र समय' : 'LMT / LAST'}</dt>
+              <dd className="font-mono tabular-nums font-medium mt-0.5 text-zinc-900 dark:text-zinc-100">
                 {astro.lmtTimeStr} / {formatHoursHMS(astro.lastHours)}
               </dd>
             </div>
             <div>
-              <dt className="text-[#6B6257] dark:text-[#A39A8E]">{isHi ? 'क्रांति / अयन दोलन' : 'Obliquity / Nutation'}</dt>
-              <dd className="font-mono tabular-nums font-medium mt-0.5">
+              <dt className="text-zinc-500 dark:text-zinc-400">{isHi ? 'क्रांति / अयन दोलन' : 'Obliquity / Nutation'}</dt>
+              <dd className="font-mono tabular-nums font-medium mt-0.5 text-zinc-900 dark:text-zinc-100">
                 {astro.obliquityTrueDeg.toFixed(4)}° / {astro.nutationLongitudeArcsec.toFixed(2)}"
               </dd>
             </div>
             <div>
-              <dt className="text-[#6B6257] dark:text-[#A39A8E]">{isHi ? 'सूर्योदय / सूर्यास्त' : 'Sunrise / Sunset'}</dt>
-              <dd className="font-mono tabular-nums font-medium mt-0.5">
+              <dt className="text-zinc-500 dark:text-zinc-400">{isHi ? 'सूर्योदय / सूर्यास्त' : 'Sunrise / Sunset'}</dt>
+              <dd className="font-mono tabular-nums font-medium mt-0.5 text-zinc-900 dark:text-zinc-100">
                 {formatUtcToLocalTime(astro.sunriseUtc ? new Date(astro.sunriseUtc) : null, input.timezone, input.utcOffsetMinutes) ?? '—'} / {formatUtcToLocalTime(astro.sunsetUtc ? new Date(astro.sunsetUtc) : null, input.timezone, input.utcOffsetMinutes) ?? '—'}
               </dd>
             </div>
             <div>
-              <dt className="text-[#6B6257] dark:text-[#A39A8E]">{isHi ? 'विंशोत्तरी दशा शेष' : 'Vimshottari Balance'}</dt>
-              <dd className="font-mono tabular-nums font-medium mt-0.5">
+              <dt className="text-zinc-500 dark:text-zinc-400">{isHi ? 'विंशोत्तरी दशा शेष' : 'Vimshottari Balance'}</dt>
+              <dd className="font-mono tabular-nums font-medium mt-0.5 text-zinc-900 dark:text-zinc-100">
                 {trPlanet(bundle.dashas.vimshottariBalance.lord, language)} {bundle.dashas.vimshottariBalance.years}{isHi ? 'व' : 'y'} {bundle.dashas.vimshottariBalance.months}{isHi ? 'मा' : 'm'} {bundle.dashas.vimshottariBalance.days}{isHi ? 'दि' : 'd'}
               </dd>
             </div>
@@ -148,7 +148,7 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
         </section>
 
         {/* Primary Quad Chart Grid */}
-        <section>
+        <section className="gg-glass-panel rounded-[22px] p-5 sm:p-6">
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
             <KundaliChartSVG
               title={isHi ? 'लग्न कुंडली (D1)' : 'Lagna Chart (D1)'}
@@ -188,20 +188,20 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
           </div>
 
           {selectedHouse !== null && (
-            <div className="mt-4 p-4 rounded-md border border-[#D8CEBC] dark:border-[#342E27] bg-[#F3EFE6] dark:bg-[#1A1815] flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="mt-5 p-4 rounded-2xl gg-glass-card flex flex-wrap items-center justify-between gap-3 text-xs">
               <div>
-                <span className="font-semibold text-[#9A3412] dark:text-[#F59E0B]">
+                <span className="font-semibold text-zinc-950 dark:text-white">
                   {isHi ? `भाव ${selectedHouse} विवरण` : `House ${selectedHouse} Inspector`}
                 </span>
-                <span className="mx-2 text-[#8A8073]">·</span>
+                <span className="mx-2 text-zinc-400 dark:text-zinc-500">·</span>
                 <span>
                   {isHi ? 'राशि' : 'Sign'}: {trRashi((ascSign + selectedHouse - 1) % 12, language)} ({isHi ? 'स्वामी' : 'Lord'} {trPlanet(RASHIS[(ascSign + selectedHouse - 1) % 12].lord, language)})
                 </span>
-                <span className="mx-2 text-[#8A8073]">·</span>
+                <span className="mx-2 text-zinc-400 dark:text-zinc-500">·</span>
                 <span className="font-mono tabular-nums">
                   {isHi ? 'भाव संधि' : 'Cusp'}: {formatDMS(bundle.cusps[selectedHouse - 1].siderealCusp, true)} · {isHi ? 'उपस्वामी' : 'Sub Lord'}: {trPlanet(bundle.cusps[selectedHouse - 1].subLord, language)}
                 </span>
-                <span className="mx-2 text-[#8A8073]">·</span>
+                <span className="mx-2 text-zinc-400 dark:text-zinc-500">·</span>
                 <span>
                   {isHi ? 'स्थित ग्रह' : 'Occupants'}: {housePlanets.length > 0 ? housePlanets.map((p) => trPlanet(p.id, language)).join(', ') : (isHi ? 'रिक्त' : 'Empty')}
                 </span>
@@ -219,7 +219,7 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
         </section>
 
         {/* Surya Kundali + Birth Time Rectification Helper */}
-        <section className="grid grid-cols-1 lg:grid-cols-3 gap-6 pt-4 border-t border-[#E2DACB] dark:border-[#2D2924]">
+        <section className="gg-glass-panel rounded-[22px] p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div>
             <KundaliChartSVG
               title={isHi ? 'सूर्य कुंडली' : 'Surya Kundali'}
@@ -230,43 +230,43 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
               language={language}
             />
           </div>
-          <div className="lg:col-span-2 flex flex-col justify-between p-5 rounded-md border border-[#E2DACB] dark:border-[#2D2924] bg-[#F3EFE6]/50 dark:bg-[#1A1815]">
+          <div className="lg:col-span-2 flex flex-col justify-between p-5 rounded-[16px] gg-glass-card">
             <div>
-              <h3 className="font-serif text-xl font-semibold text-[#1C1917] dark:text-[#F2EDE4]">
+              <h3 className="font-serif text-xl font-semibold text-zinc-950 dark:text-zinc-50">
                 {isHi ? 'जन्म समय शुद्धि बिंदु (बृहत् पाराशर अध्याय 3)' : 'Birth Time Rectification (BPHS Ch. 3 Verification Points)'}
               </h3>
-              <p className="text-xs text-[#6B6257] dark:text-[#A39A8E] mt-1">
+              <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
                 {isHi
                   ? 'प्राणपद, कुंड और गुलिक संदिग्ध जन्म समय की गणितीय जांच के शास्त्रीय आधार हैं।'
                   : 'Pranapada, Kunda, and Gulika provide mathematical sanity checks when refining uncertain birth times.'}
               </p>
               <dl className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4 text-xs">
-                <div className="p-3 rounded border border-[#E2DACB] dark:border-[#2D2924] bg-[#FBF9F5] dark:bg-[#141210]">
-                  <dt className="text-[#6B6257] dark:text-[#A39A8E]">{isHi ? 'प्राणपद लग्न' : 'Pranapada Lagna'}</dt>
-                  <dd className="font-mono tabular-nums text-sm font-semibold mt-1">
+                <div className="p-3.5 rounded-[14px] gg-data-well">
+                  <dt className="text-zinc-500 dark:text-zinc-400">{isHi ? 'प्राणपद लग्न' : 'Pranapada Lagna'}</dt>
+                  <dd className="font-mono tabular-nums text-sm font-semibold mt-1 text-zinc-900 dark:text-zinc-100">
                     {trRashi(btrHelper.pranapadaSign, language)} {formatDMS(btrHelper.pranapadaDeg)}
                   </dd>
                 </div>
-                <div className="p-3 rounded border border-[#E2DACB] dark:border-[#2D2924] bg-[#FBF9F5] dark:bg-[#141210]">
-                  <dt className="text-[#6B6257] dark:text-[#A39A8E]">{isHi ? 'कुंड (लग्न × 81)' : 'Kunda (Asc × 81)'}</dt>
-                  <dd className="font-mono tabular-nums text-sm font-semibold mt-1">
+                <div className="p-3.5 rounded-[14px] gg-data-well">
+                  <dt className="text-zinc-500 dark:text-zinc-400">{isHi ? 'कुंड (लग्न × 81)' : 'Kunda (Asc × 81)'}</dt>
+                  <dd className="font-mono tabular-nums text-sm font-semibold mt-1 text-zinc-900 dark:text-zinc-100">
                     {trRashi(btrHelper.kundaSign, language)} {formatDMS(btrHelper.kundaDeg)}
                   </dd>
                 </div>
-                <div className="p-3 rounded border border-[#E2DACB] dark:border-[#2D2924] bg-[#FBF9F5] dark:bg-[#141210]">
-                  <dt className="text-[#6B6257] dark:text-[#A39A8E]">{isHi ? 'गुलिक (मांदी)' : 'Gulika (Mandi)'}</dt>
-                  <dd className="font-mono tabular-nums text-sm font-semibold mt-1">
+                <div className="p-3.5 rounded-[14px] gg-data-well">
+                  <dt className="text-zinc-500 dark:text-zinc-400">{isHi ? 'गुलिक (मांदी)' : 'Gulika (Mandi)'}</dt>
+                  <dd className="font-mono tabular-nums text-sm font-semibold mt-1 text-zinc-900 dark:text-zinc-100">
                     {trRashi(btrHelper.gulikaSign, language)} {formatDMS(btrHelper.gulikaDeg)}
                   </dd>
                 </div>
               </dl>
-              <p className="text-xs text-[#1C1917] dark:text-[#E5DFD5] mt-4 leading-relaxed">
+              <p className="text-xs text-zinc-800 dark:text-zinc-200 mt-4 leading-relaxed">
                 {isHi
                   ? `प्राणपद (${trRashi(btrHelper.pranapadaSign, language)}) एवं कुंड (${trRashi(btrHelper.kundaSign, language)}) की गणना जन्म समय के शास्त्रीय सत्यापन हेतु प्रस्तुत है।`
                   : btrHelper.rectificationHint}
               </p>
             </div>
-            <div className="mt-4 pt-3 border-t border-[#E2DACB] dark:border-[#2D2924] text-xs text-[#6B6257] dark:text-[#A39A8E] flex flex-wrap gap-x-4 gap-y-1 font-mono tabular-nums">
+            <div className="mt-4 pt-3 border-t border-zinc-900/10 dark:border-white/10 text-xs text-zinc-500 dark:text-zinc-400 flex flex-wrap gap-x-4 gap-y-1 font-mono tabular-nums">
               <span>{isHi ? 'चंद्रोदय' : 'Moonrise'}: {formatUtcToLocalTime(astro.moonriseUtc ? new Date(astro.moonriseUtc) : null, input.timezone, input.utcOffsetMinutes) ?? '—'}</span>
               <span>{isHi ? 'चंद्रास्त' : 'Moonset'}: {formatUtcToLocalTime(astro.moonsetUtc ? new Date(astro.moonsetUtc) : null, input.timezone, input.utcOffsetMinutes) ?? '—'}</span>
               <span>{isHi ? 'दिनमान' : 'Day Duration'}: {astro.dayDurationHours ? `${astro.dayDurationHours.toFixed(2)}h` : '—'}</span>
@@ -280,171 +280,177 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
 
   if (view === 'planets') {
     return (
-      <div className="space-y-8">
+      <div className="gg-glass-panel rounded-[22px] p-5 sm:p-6 space-y-6">
         <div>
-          <h2 className="font-serif text-2xl font-semibold text-[#1C1917] dark:text-[#F2EDE4]">
+          <h2 className="font-serif text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
             {isHi ? 'ग्रह स्पष्ट, नक्षत्र, उपस्वामी एवं अवस्थाएँ' : 'Planetary Longitudes, Nakshatra, Sub-Lords & Avasthas'}
           </h2>
-          <p className="text-xs text-[#6B6257] dark:text-[#A39A8E] mt-1">
+          <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
             {isHi
               ? `पूर्ण खगोलीय शुद्धता · ${trAyanamsaName(bundle.astro.ayanamsaName, language)} (${formatDMS(bundle.astro.ayanamsaDeg)}) · ${bundle.settings.nodeMode === 'true' ? 'स्पष्ट राहु-केतु' : 'मध्यम राहु-केतु'}`
               : `Full internal double precision rounded at display · ${bundle.astro.ayanamsaName} (${formatDMS(bundle.astro.ayanamsaDeg)}) · ${bundle.settings.nodeMode === 'true' ? 'True Nodes' : 'Mean Nodes'}`}
           </p>
         </div>
 
-        <div className="overflow-x-auto border border-[#E2DACB] dark:border-[#2D2924] rounded-md">
-          <table className="w-full text-xs text-left border-collapse">
-            <thead className="bg-[#F3EFE6] dark:bg-[#1A1815] border-b border-[#E2DACB] dark:border-[#2D2924] text-[#575047] dark:text-[#B8AFA3]">
-              <tr>
-                <th className="py-2.5 px-3 font-semibold">{isHi ? 'ग्रह' : 'Planet'}</th>
-                <th className="py-2.5 px-3 font-semibold">{isHi ? 'राशि' : 'Sign (Rashi)'}</th>
-                <th className="py-2.5 px-3 font-semibold text-right">{isHi ? 'राशि अंश' : 'Deg in Sign'}</th>
-                <th className="py-2.5 px-3 font-semibold text-right">{isHi ? 'गति °/दिन' : 'Speed °/d'}</th>
-                <th className="py-2.5 px-3 font-semibold">{isHi ? 'नक्षत्र / चरण' : 'Nakshatra / Pada'}</th>
-                <th className="py-2.5 px-3 font-semibold">{isHi ? 'नक्षत्र / उप / उप-उप' : 'Star / Sub / SS'}</th>
-                <th className="py-2.5 px-3 font-semibold text-center">{isHi ? 'राशि / भाव' : 'Rashi H / Bhava'}</th>
-                <th className="py-2.5 px-3 font-semibold">{isHi ? 'स्थिति एवं फलप्रदता' : 'Dignity & Status'}</th>
-                <th className="py-2.5 px-3 font-semibold">{isHi ? 'अवस्था' : 'Avastha'}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#EFE9DC] dark:divide-[#26221D]">
-              <tr className="bg-[#F3EFE6]/40 dark:bg-[#191613]">
-                <td className="py-2.5 px-3 font-semibold text-[#9A3412] dark:text-[#F59E0B]">{isHi ? 'लग्न' : 'Ascendant'}</td>
-                <td className="py-2.5 px-3">{trRashi(ascSign, language)}</td>
-                <td className="py-2.5 px-3 text-right font-mono tabular-nums">{formatDMS(bundle.astro.ascendantSidereal % 30)}</td>
-                <td className="py-2.5 px-3 text-right font-mono tabular-nums">—</td>
-                <td className="py-2.5 px-3">{trPlanet(bundle.cusps[0].starLord, language)} {isHi ? 'नक्षत्र' : 'star'}</td>
-                <td className="py-2.5 px-3 font-mono">
-                  {trPlanetShort(bundle.cusps[0].starLord, language)} / {trPlanetShort(bundle.cusps[0].subLord, language)} / {trPlanetShort(bundle.cusps[0].subSubLord, language)}
-                </td>
-                <td className="py-2.5 px-3 text-center font-mono">1 / 1</td>
-                <td className="py-2.5 px-3 text-[#6B6257] dark:text-[#A39A8E]">{isHi ? 'लग्न संधि' : 'Lagna Cusp'}</td>
-                <td className="py-2.5 px-3">—</td>
-              </tr>
-              {bundle.planets.map((p) => (
-                <tr key={p.id} className="hover:bg-[#F3EFE6]/60 dark:hover:bg-[#1C1916]">
-                  <td className="py-2.5 px-3 font-medium text-[#1C1917] dark:text-[#F2EDE4] whitespace-nowrap">
-                    {trPlanet(p.id, language)}
-                    {p.isRetrograde && p.id !== 'Rahu' && p.id !== 'Ketu' && (
-                      <span className="ml-1.5 font-mono text-xs text-[#B45309] dark:text-[#F59E0B]">
-                        {isHi ? '[व]' : '[R]'}
-                      </span>
-                    )}
-                    {p.isCombust && (
-                      <span className="ml-1 font-mono text-xs text-[#B91C1C] dark:text-[#F87171]">
-                        {isHi ? '[अ]' : '[C]'}
-                      </span>
-                    )}
-                  </td>
-                  <td className="py-2.5 px-3 whitespace-nowrap">{trRashi(p.rashiIndex, language)}</td>
-                  <td className="py-2.5 px-3 text-right font-mono tabular-nums whitespace-nowrap">{formatDMS(p.degreeInRashi)}</td>
-                  <td className="py-2.5 px-3 text-right font-mono tabular-nums">{p.speedDegPerDay.toFixed(3)}</td>
-                  <td className="py-2.5 px-3 whitespace-nowrap">
-                    {trNakshatra(p.nakshatraIndex, language)} · {isHi ? `च.${p.pada}` : `P${p.pada}`}
-                  </td>
-                  <td className="py-2.5 px-3 font-mono whitespace-nowrap">
-                    {trPlanetShort(p.nakshatraLord, language)} / {trPlanetShort(p.subLord, language)} / {trPlanetShort(p.subSubLord, language)}
-                  </td>
-                  <td className="py-2.5 px-3 text-center font-mono tabular-nums">{p.houseWholeSign} / {p.houseBhava}</td>
-                  <td className="py-2.5 px-3 whitespace-nowrap">
-                    <span className={
-                      p.dignity === 'Exalted' || p.dignity === 'Own Sign' || p.dignity === 'Moolatrikona'
-                        ? 'text-[#15803D] dark:text-[#4ADE80] font-medium'
-                        : p.dignity === 'Debilitated' || p.dignity === 'Great Enemy'
-                        ? 'text-[#B91C1C] dark:text-[#F87171] font-medium'
-                        : ''
-                    }>
-                      {trDignity(p.dignity, language)}
-                    </span>
-                    <span className="text-[#6B6257] dark:text-[#A39A8E]"> · {trFunctionalNature(p.functionalNature, language)}</span>
-                  </td>
-                  <td className="py-2.5 px-3 whitespace-nowrap text-[#6B6257] dark:text-[#A39A8E]">
-                    {trAvastha(p.baladiAvastha, language)} / {trAvastha(p.jagradadiAvastha, language)}
-                  </td>
+        <div className="gg-data-well rounded-[14px] overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs text-left border-collapse">
+              <thead className="bg-zinc-100/90 dark:bg-white/[0.04] border-b border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-300">
+                <tr>
+                  <th className="py-2.5 px-3 font-semibold">{isHi ? 'ग्रह' : 'Planet'}</th>
+                  <th className="py-2.5 px-3 font-semibold">{isHi ? 'राशि' : 'Sign (Rashi)'}</th>
+                  <th className="py-2.5 px-3 font-semibold text-right">{isHi ? 'राशि अंश' : 'Deg in Sign'}</th>
+                  <th className="py-2.5 px-3 font-semibold text-right">{isHi ? 'गति °/दिन' : 'Speed °/d'}</th>
+                  <th className="py-2.5 px-3 font-semibold">{isHi ? 'नक्षत्र / चरण' : 'Nakshatra / Pada'}</th>
+                  <th className="py-2.5 px-3 font-semibold">{isHi ? 'नक्षत्र / उप / उप-उप' : 'Star / Sub / SS'}</th>
+                  <th className="py-2.5 px-3 font-semibold text-center">{isHi ? 'राशि / भाव' : 'Rashi H / Bhava'}</th>
+                  <th className="py-2.5 px-3 font-semibold">{isHi ? 'स्थिति एवं फलप्रदता' : 'Dignity & Status'}</th>
+                  <th className="py-2.5 px-3 font-semibold">{isHi ? 'अवस्था' : 'Avastha'}</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-zinc-200/75 dark:divide-white/[0.07]">
+                <tr className="bg-zinc-50/80 dark:bg-white/[0.025]">
+                  <td className="py-2.5 px-3 font-semibold text-zinc-950 dark:text-white">{isHi ? 'लग्न' : 'Ascendant'}</td>
+                  <td className="py-2.5 px-3">{trRashi(ascSign, language)}</td>
+                  <td className="py-2.5 px-3 text-right font-mono tabular-nums">{formatDMS(bundle.astro.ascendantSidereal % 30)}</td>
+                  <td className="py-2.5 px-3 text-right font-mono tabular-nums">—</td>
+                  <td className="py-2.5 px-3">{trPlanet(bundle.cusps[0].starLord, language)} {isHi ? 'नक्षत्र' : 'star'}</td>
+                  <td className="py-2.5 px-3 font-mono">
+                    {trPlanetShort(bundle.cusps[0].starLord, language)} / {trPlanetShort(bundle.cusps[0].subLord, language)} / {trPlanetShort(bundle.cusps[0].subSubLord, language)}
+                  </td>
+                  <td className="py-2.5 px-3 text-center font-mono">1 / 1</td>
+                  <td className="py-2.5 px-3 text-zinc-500 dark:text-zinc-400">{isHi ? 'लग्न संधि' : 'Lagna Cusp'}</td>
+                  <td className="py-2.5 px-3">—</td>
+                </tr>
+                {bundle.planets.map((p) => (
+                  <tr key={p.id} className="hover:bg-zinc-100/70 dark:hover:bg-white/[0.03] transition-colors">
+                    <td className="py-2.5 px-3 font-medium text-zinc-900 dark:text-zinc-100 whitespace-nowrap">
+                      {trPlanet(p.id, language)}
+                      {p.isRetrograde && p.id !== 'Rahu' && p.id !== 'Ketu' && (
+                        <span className="ml-1.5 font-mono text-xs text-amber-700 dark:text-amber-400">
+                          {isHi ? '[व]' : '[R]'}
+                        </span>
+                      )}
+                      {p.isCombust && (
+                        <span className="ml-1 font-mono text-xs text-red-700 dark:text-red-400">
+                          {isHi ? '[अ]' : '[C]'}
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-2.5 px-3 whitespace-nowrap">{trRashi(p.rashiIndex, language)}</td>
+                    <td className="py-2.5 px-3 text-right font-mono tabular-nums whitespace-nowrap">{formatDMS(p.degreeInRashi)}</td>
+                    <td className="py-2.5 px-3 text-right font-mono tabular-nums">{p.speedDegPerDay.toFixed(3)}</td>
+                    <td className="py-2.5 px-3 whitespace-nowrap">
+                      {trNakshatra(p.nakshatraIndex, language)} · {isHi ? `च.${p.pada}` : `P${p.pada}`}
+                    </td>
+                    <td className="py-2.5 px-3 font-mono whitespace-nowrap">
+                      {trPlanetShort(p.nakshatraLord, language)} / {trPlanetShort(p.subLord, language)} / {trPlanetShort(p.subSubLord, language)}
+                    </td>
+                    <td className="py-2.5 px-3 text-center font-mono tabular-nums">{p.houseWholeSign} / {p.houseBhava}</td>
+                    <td className="py-2.5 px-3 whitespace-nowrap">
+                      <span className={
+                        p.dignity === 'Exalted' || p.dignity === 'Own Sign' || p.dignity === 'Moolatrikona'
+                          ? 'text-emerald-700 dark:text-emerald-400 font-medium'
+                          : p.dignity === 'Debilitated' || p.dignity === 'Great Enemy'
+                          ? 'text-red-700 dark:text-red-400 font-medium'
+                          : ''
+                      }>
+                        {trDignity(p.dignity, language)}
+                      </span>
+                      <span className="text-zinc-500 dark:text-zinc-400"> · {trFunctionalNature(p.functionalNature, language)}</span>
+                    </td>
+                    <td className="py-2.5 px-3 whitespace-nowrap text-zinc-500 dark:text-zinc-400">
+                      {trAvastha(p.baladiAvastha, language)} / {trAvastha(p.jagradadiAvastha, language)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
 
         {/* 5-Fold Panchadha Maitri & Full Aspects */}
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
           <div>
-            <h3 className="font-serif text-xl font-semibold mb-3">
+            <h3 className="font-serif text-xl font-semibold mb-3 text-zinc-950 dark:text-zinc-50">
               {isHi ? 'पंचधा मैत्री चक्र (संयुक्त ग्रह संबंध)' : 'Five-Fold Compound Friendship (Panchadha Maitri)'}
             </h3>
-            <div className="overflow-x-auto border border-[#E2DACB] dark:border-[#2D2924] rounded-md">
-              <table className="w-full text-xs text-center border-collapse">
-                <thead className="bg-[#F3EFE6] dark:bg-[#1A1815] border-b border-[#E2DACB] dark:border-[#2D2924]">
-                  <tr>
-                    <th className="py-2 px-2 text-left">{isHi ? 'ग्रह' : 'Planet'}</th>
-                    {SEVEN_PLANETS.map((q) => (
-                      <th key={q} className="py-2 px-2 font-mono">{trPlanetShort(q, language)}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#EFE9DC] dark:divide-[#26221D]">
-                  {bundle.friendships.map((row) => (
-                    <tr key={row.planet}>
-                      <td className="py-2 px-2 text-left font-medium">{trPlanet(row.planet, language)}</td>
-                      {SEVEN_PLANETS.map((q) => {
-                        const rel = row.compound[q];
-                        const shortEn = rel === 'Great Friend' ? 'GF' : rel === 'Friend' ? 'Fr' : rel === 'Neutral' ? 'Nu' : rel === 'Enemy' ? 'En' : 'GE';
-                        const shortHi = rel === 'Great Friend' ? 'अमि' : rel === 'Friend' ? 'मि' : rel === 'Neutral' ? 'सम' : rel === 'Enemy' ? 'श' : 'अश';
-                        return (
-                          <td
-                            key={q}
-                            title={`${trPlanet(row.planet, language)} → ${trPlanet(q, language)}: ${trDignity(rel, language)}`}
-                            className={`py-2 px-2 font-mono ${
-                              row.planet === q
-                                ? 'text-[#8A8073]'
-                                : shortEn === 'GF' || shortEn === 'Fr'
-                                ? 'text-[#15803D] dark:text-[#4ADE80]'
-                                : shortEn === 'GE' || shortEn === 'En'
-                                ? 'text-[#B91C1C] dark:text-[#F87171]'
-                                : 'text-[#6B6257] dark:text-[#A39A8E]'
-                            }`}
-                          >
-                            {row.planet === q ? '—' : isHi ? shortHi : shortEn}
-                          </td>
-                        );
-                      })}
+            <div className="gg-data-well rounded-[14px] overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs text-center border-collapse">
+                  <thead className="bg-zinc-100/90 dark:bg-white/[0.04] border-b border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-300">
+                    <tr>
+                      <th className="py-2 px-2 text-left">{isHi ? 'ग्रह' : 'Planet'}</th>
+                      {SEVEN_PLANETS.map((q) => (
+                        <th key={q} className="py-2 px-2 font-mono">{trPlanetShort(q, language)}</th>
+                      ))}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-zinc-200/75 dark:divide-white/[0.07]">
+                    {bundle.friendships.map((row) => (
+                      <tr key={row.planet}>
+                        <td className="py-2 px-2 text-left font-medium">{trPlanet(row.planet, language)}</td>
+                        {SEVEN_PLANETS.map((q) => {
+                          const rel = row.compound[q];
+                          const shortEn = rel === 'Great Friend' ? 'GF' : rel === 'Friend' ? 'Fr' : rel === 'Neutral' ? 'Nu' : rel === 'Enemy' ? 'En' : 'GE';
+                          const shortHi = rel === 'Great Friend' ? 'अमि' : rel === 'Friend' ? 'मि' : rel === 'Neutral' ? 'सम' : rel === 'Enemy' ? 'श' : 'अश';
+                          return (
+                            <td
+                              key={q}
+                              title={`${trPlanet(row.planet, language)} → ${trPlanet(q, language)}: ${trDignity(rel, language)}`}
+                              className={`py-2 px-2 font-mono ${
+                                row.planet === q
+                                  ? 'text-zinc-400 dark:text-zinc-500'
+                                  : shortEn === 'GF' || shortEn === 'Fr'
+                                  ? 'text-emerald-700 dark:text-emerald-400'
+                                  : shortEn === 'GE' || shortEn === 'En'
+                                  ? 'text-red-700 dark:text-red-400'
+                                  : 'text-zinc-500 dark:text-zinc-400'
+                              }`}
+                            >
+                              {row.planet === q ? '—' : isHi ? shortHi : shortEn}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
 
           <div>
-            <h3 className="font-serif text-xl font-semibold mb-3">
+            <h3 className="font-serif text-xl font-semibold mb-3 text-zinc-950 dark:text-zinc-50">
               {isHi ? 'पूर्ण एवं विशेष पाराशरी ग्रह दृष्टि' : 'Full & Special Parashari Aspects (Graha Drishti)'}
             </h3>
-            <div className="overflow-x-auto max-h-64 overflow-y-auto border border-[#E2DACB] dark:border-[#2D2924] rounded-md">
-              <table className="w-full text-xs text-left border-collapse">
-                <thead className="bg-[#F3EFE6] dark:bg-[#1A1815] sticky top-0 border-b border-[#E2DACB] dark:border-[#2D2924]">
-                  <tr>
-                    <th className="py-2 px-3">{isHi ? 'दृष्टि ग्रह' : 'From Planet'}</th>
-                    <th className="py-2 px-3">{isHi ? 'दृष्ट ग्रह' : 'Aspects Planet'}</th>
-                    <th className="py-2 px-3 font-mono">{isHi ? 'भाव दृष्टि' : 'House Aspect'}</th>
-                    <th className="py-2 px-3">{isHi ? 'प्रकार / बल' : 'Type / Strength'}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#EFE9DC] dark:divide-[#26221D]">
-                  {bundle.aspects
-                    .filter((a) => a.strength === 100)
-                    .map((a, idx) => (
-                      <tr key={idx}>
-                        <td className="py-2 px-3 font-medium">{trPlanet(a.from, language)}</td>
-                        <td className="py-2 px-3">{trPlanet(a.to, language)}</td>
-                        <td className="py-2 px-3 font-mono tabular-nums">{isHi ? `${a.houseDiff}वीं` : `${a.houseDiff}th`}</td>
-                        <td className="py-2 px-3 text-[#6B6257] dark:text-[#A39A8E]">
-                          {trAspectType(a.type, language)} ({a.strength}%)
-                        </td>
-                      </tr>
-                    ))}
-                </tbody>
-              </table>
+            <div className="gg-data-well rounded-[14px] overflow-hidden">
+              <div className="overflow-x-auto max-h-64 overflow-y-auto">
+                <table className="w-full text-xs text-left border-collapse">
+                  <thead className="bg-zinc-100 dark:bg-[#1C1F24] sticky top-0 border-b border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-300">
+                    <tr>
+                      <th className="py-2 px-3">{isHi ? 'दृष्टि ग्रह' : 'From Planet'}</th>
+                      <th className="py-2 px-3">{isHi ? 'दृष्ट ग्रह' : 'Aspects Planet'}</th>
+                      <th className="py-2 px-3 font-mono">{isHi ? 'भाव दृष्टि' : 'House Aspect'}</th>
+                      <th className="py-2 px-3">{isHi ? 'प्रकार / बल' : 'Type / Strength'}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-zinc-200/75 dark:divide-white/[0.07]">
+                    {bundle.aspects
+                      .filter((a) => a.strength === 100)
+                      .map((a, idx) => (
+                        <tr key={idx}>
+                          <td className="py-2 px-3 font-medium">{trPlanet(a.from, language)}</td>
+                          <td className="py-2 px-3">{trPlanet(a.to, language)}</td>
+                          <td className="py-2 px-3 font-mono tabular-nums">{isHi ? `${a.houseDiff}वीं` : `${a.houseDiff}th`}</td>
+                          <td className="py-2 px-3 text-zinc-500 dark:text-zinc-400">
+                            {trAspectType(a.type, language)} ({a.strength}%)
+                          </td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
@@ -458,102 +464,106 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
 
     return (
       <div className="space-y-6">
-        <div className="flex flex-wrap items-baseline justify-between gap-4">
-          <div>
-            <h2 className="font-serif text-2xl font-semibold text-[#1C1917] dark:text-[#F2EDE4]">
-              {isHi ? 'षोडशवर्ग — सभी 16 वर्ग कुंडलियाँ (D1–D60)' : 'Shodashvarga — All 16 Divisional Charts (D1–D60)'}
-            </h2>
-            <p className="text-xs text-[#6B6257] dark:text-[#A39A8E] mt-1">
-              {isHi
-                ? 'बृहत् पाराशर होरा शास्त्र अध्याय 6 के अनुसार शुद्ध वर्ग कुंडलियाँ।'
-                : `Parashari BPHS Chapter 6 harmonic divisions rendered in ${bundle.settings.chartStyle} Indian style.`}
-            </p>
-          </div>
-        </div>
-
-        {/* Focused Selected Divisional Inspector */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 pb-6 border-b border-[#E2DACB] dark:border-[#2D2924]">
-          <div>
-            <KundaliChartSVG
-              title={`${activeChart.code} — ${isHi ? activeChart.hindiName : activeChart.name}`}
-              subtitle={trRashi(activeChart.ascendantSign, language)}
-              style={bundle.settings.chartStyle}
-              ascendantSign={activeChart.ascendantSign}
-              planets={divTokens(selectedDiv)}
-              language={language}
-            />
-          </div>
-          <div className="lg:col-span-2 flex flex-col justify-between">
+        <div className="gg-glass-panel rounded-[22px] p-5 sm:p-6 space-y-6">
+          <div className="flex flex-wrap items-baseline justify-between gap-4">
             <div>
-              <div className="flex flex-wrap gap-1.5 mb-4">
-                {codes.map((c) => (
-                  <LiquidButton
-                    key={c}
-                    type="button"
-                    size="sm"
-                    active={selectedDiv === c}
-                    variant={selectedDiv === c ? 'primary' : 'default'}
-                    aria-pressed={selectedDiv === c}
-                    onClick={() => setSelectedDiv(c)}
-                    className="min-h-[32px] px-2.5 py-1 font-mono"
-                  >
-                    {c}
-                  </LiquidButton>
-                ))}
-              </div>
-              <h3 className="font-serif text-xl font-semibold">
-                {activeChart.code}: {isHi ? `${activeChart.hindiName} (${activeChart.name})` : `${activeChart.name} (${activeChart.hindiName})`}
-              </h3>
-              <p className="text-xs text-[#6B6257] dark:text-[#A39A8E] mt-1 mb-4">
-                {trDivisionalPurpose(activeChart.code, activeChart.purpose, language)}
+              <h2 className="font-serif text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
+                {isHi ? 'षोडशवर्ग — सभी 16 वर्ग कुंडलियाँ (D1–D60)' : 'Shodashvarga — All 16 Divisional Charts (D1–D60)'}
+              </h2>
+              <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
+                {isHi
+                  ? 'बृहत् पाराशर होरा शास्त्र अध्याय 6 के अनुसार शुद्ध वर्ग कुंडलियाँ।'
+                  : `Parashari BPHS Chapter 6 harmonic divisions rendered in ${bundle.settings.chartStyle} Indian style.`}
               </p>
-              <div className="overflow-x-auto border border-[#E2DACB] dark:border-[#2D2924] rounded-md">
-                <table className="w-full text-xs text-left border-collapse">
-                  <thead className="bg-[#F3EFE6] dark:bg-[#1A1815] border-b border-[#E2DACB] dark:border-[#2D2924]">
-                    <tr>
-                      <th className="py-2 px-3">{isHi ? 'ग्रह' : 'Planet'}</th>
-                      <th className="py-2 px-3">{isHi ? 'D1 राशि' : 'D1 Sign'}</th>
-                      <th className="py-2 px-3">{isHi ? `${activeChart.code} राशि` : `${activeChart.code} Sign`}</th>
-                      <th className="py-2 px-3 font-mono">{isHi ? 'भाव' : 'House'}</th>
-                      <th className="py-2 px-3">{isHi ? 'वर्गोत्तम' : 'Vargottama'}</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#EFE9DC] dark:divide-[#26221D]">
-                    {(Object.keys(activeChart.planets) as VedicPlanetId[]).map((pid) => {
-                      const d1Sign = bundle.divisionals.D1.planets[pid].rashiIndex;
-                      const dn = activeChart.planets[pid];
-                      const isVargottama = d1Sign === dn.rashiIndex && activeChart.code !== 'D1';
-                      return (
-                        <tr key={pid}>
-                          <td className="py-1.5 px-3 font-medium">{trPlanet(pid, language)}</td>
-                          <td className="py-1.5 px-3 text-[#6B6257] dark:text-[#A39A8E]">{trRashi(d1Sign, language)}</td>
-                          <td className="py-1.5 px-3 font-medium">{trRashi(dn.rashiIndex, language)}</td>
-                          <td className="py-1.5 px-3 font-mono tabular-nums">{dn.house}</td>
-                          <td className="py-1.5 px-3 text-[#15803D] dark:text-[#4ADE80]">
-                            {isVargottama ? (isHi ? 'वर्गोत्तम' : 'Vargottama') : '—'}
-                          </td>
+            </div>
+          </div>
+
+          {/* Focused Selected Divisional Inspector */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 pt-5 border-t border-zinc-900/10 dark:border-white/10">
+            <div>
+              <KundaliChartSVG
+                title={`${activeChart.code} — ${isHi ? activeChart.hindiName : activeChart.name}`}
+                subtitle={trRashi(activeChart.ascendantSign, language)}
+                style={bundle.settings.chartStyle}
+                ascendantSign={activeChart.ascendantSign}
+                planets={divTokens(selectedDiv)}
+                language={language}
+              />
+            </div>
+            <div className="lg:col-span-2 flex flex-col justify-between">
+              <div>
+                <div className="flex flex-wrap gap-1.5 mb-4">
+                  {codes.map((c) => (
+                    <LiquidButton
+                      key={c}
+                      type="button"
+                      size="sm"
+                      active={selectedDiv === c}
+                      variant={selectedDiv === c ? 'primary' : 'default'}
+                      aria-pressed={selectedDiv === c}
+                      onClick={() => setSelectedDiv(c)}
+                      className="min-h-[32px] px-2.5 py-1 font-mono"
+                    >
+                      {c}
+                    </LiquidButton>
+                  ))}
+                </div>
+                <h3 className="font-serif text-xl font-semibold text-zinc-950 dark:text-zinc-50">
+                  {activeChart.code}: {isHi ? `${activeChart.hindiName} (${activeChart.name})` : `${activeChart.name} (${activeChart.hindiName})`}
+                </h3>
+                <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1 mb-4">
+                  {trDivisionalPurpose(activeChart.code, activeChart.purpose, language)}
+                </p>
+                <div className="gg-data-well rounded-[14px] overflow-hidden">
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-xs text-left border-collapse">
+                      <thead className="bg-zinc-100/90 dark:bg-white/[0.04] border-b border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-300">
+                        <tr>
+                          <th className="py-2 px-3">{isHi ? 'ग्रह' : 'Planet'}</th>
+                          <th className="py-2 px-3">{isHi ? 'D1 राशि' : 'D1 Sign'}</th>
+                          <th className="py-2 px-3">{isHi ? `${activeChart.code} राशि` : `${activeChart.code} Sign`}</th>
+                          <th className="py-2 px-3 font-mono">{isHi ? 'भाव' : 'House'}</th>
+                          <th className="py-2 px-3">{isHi ? 'वर्गोत्तम' : 'Vargottama'}</th>
                         </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+                      </thead>
+                      <tbody className="divide-y divide-zinc-200/75 dark:divide-white/[0.07]">
+                        {(Object.keys(activeChart.planets) as VedicPlanetId[]).map((pid) => {
+                          const d1Sign = bundle.divisionals.D1.planets[pid].rashiIndex;
+                          const dn = activeChart.planets[pid];
+                          const isVargottama = d1Sign === dn.rashiIndex && activeChart.code !== 'D1';
+                          return (
+                            <tr key={pid}>
+                              <td className="py-1.5 px-3 font-medium">{trPlanet(pid, language)}</td>
+                              <td className="py-1.5 px-3 text-zinc-500 dark:text-zinc-400">{trRashi(d1Sign, language)}</td>
+                              <td className="py-1.5 px-3 font-medium">{trRashi(dn.rashiIndex, language)}</td>
+                              <td className="py-1.5 px-3 font-mono tabular-nums">{dn.house}</td>
+                              <td className="py-1.5 px-3 text-emerald-700 dark:text-emerald-400 font-medium">
+                                {isVargottama ? (isHi ? 'वर्गोत्तम' : 'Vargottama') : '—'}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
         </div>
 
         {/* Full 16-Chart Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {codes.map((code) => {
             const c = bundle.divisionals[code];
             return (
               <div
                 key={code}
                 onClick={() => setSelectedDiv(code)}
-                className={`p-3 rounded-md border cursor-pointer transition-colors print-break-inside-avoid ${
+                className={`p-3.5 rounded-[18px] cursor-pointer transition-all print-break-inside-avoid ${
                   selectedDiv === code
-                    ? 'border-[#9A3412] dark:border-[#D97706] bg-[#F3EFE6]/70 dark:bg-[#1D1915]'
-                    : 'border-[#E2DACB] dark:border-[#2D2924] hover:border-[#B6A78F]'
+                    ? 'gg-glass-panel ring-1 ring-zinc-900/25 dark:ring-white/30'
+                    : 'gg-glass-card hover:border-zinc-900/20 dark:hover:border-white/20'
                 }`}
               >
                 <KundaliChartSVG
@@ -579,19 +589,19 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
       : { shadbala: 'Shadbala', bhavabala: 'Bhavabala', ashtakavarga: 'Ashtakavarga' };
 
     return (
-      <div className="space-y-6">
+      <div className="gg-glass-panel rounded-[22px] p-5 sm:p-6 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="font-serif text-2xl font-semibold">
+            <h2 className="font-serif text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
               {isHi ? 'षड्बल, भावबल एवं अष्टकवर्ग' : 'Shadbala, Bhavabala & Ashtakavarga'}
             </h2>
-            <p className="text-xs text-[#6B6257] dark:text-[#A39A8E] mt-1">
+            <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
               {isHi
                 ? 'बृहत् पाराशर (अध्याय 27 व 66–72) आधारित षड्बल एवं 337-बिंदु सर्वाष्टकवर्ग चक्र।'
                 : 'Six-fold planetary strength (BPHS Ch. 27) and 337-bindu Sarvashtakavarga matrix (BPHS Ch. 66–72).'}
             </p>
           </div>
-          <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-zinc-200/50 dark:bg-white/[0.05]">
+          <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-zinc-900/[0.06] dark:bg-white/[0.06] border border-zinc-900/10 dark:border-white/10">
             {(['shadbala', 'bhavabala', 'ashtakavarga'] as const).map((t) => (
               <LiquidButton
                 key={t}
@@ -609,144 +619,150 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
         </div>
 
         {strengthSubTab === 'shadbala' && (
-          <div className="overflow-x-auto border border-[#E2DACB] dark:border-[#2D2924] rounded-md">
-            <table className="w-full text-xs text-right border-collapse font-mono tabular-nums">
-              <thead className="bg-[#F3EFE6] dark:bg-[#1A1815] border-b border-[#E2DACB] dark:border-[#2D2924] font-sans">
-                <tr>
-                  <th className="py-2.5 px-3 text-left">{isHi ? 'ग्रह' : 'Planet'}</th>
-                  <th className="py-2.5 px-3">{isHi ? 'स्थान' : 'Sthana'}</th>
-                  <th className="py-2.5 px-3">{isHi ? 'दिग्बल' : 'Dig'}</th>
-                  <th className="py-2.5 px-3">{isHi ? 'कालबल' : 'Kala'}</th>
-                  <th className="py-2.5 px-3">{isHi ? 'चेष्टा' : 'Cheshta'}</th>
-                  <th className="py-2.5 px-3">{isHi ? 'नैसर्गिक' : 'Naisargika'}</th>
-                  <th className="py-2.5 px-3">{isHi ? 'दृग्बल' : 'Drik'}</th>
-                  <th className="py-2.5 px-3">{isHi ? 'कुल (षष्ट्यांश)' : 'Total (Virupa)'}</th>
-                  <th className="py-2.5 px-3">{isHi ? 'रूप / आवश्यक' : 'Rupas / Req'}</th>
-                  <th className="py-2.5 px-3">{isHi ? 'अनुपात / क्रम' : 'Ratio / Rank'}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#EFE9DC] dark:divide-[#26221D]">
-                {bundle.shadbala.map((s) => (
-                  <tr key={s.planet} className="hover:bg-[#F3EFE6]/50 dark:hover:bg-[#1C1916]">
-                    <td className="py-2.5 px-3 text-left font-sans font-semibold">{trPlanet(s.planet, language)}</td>
-                    <td className="py-2.5 px-3">{s.sthanaBala.toFixed(1)}</td>
-                    <td className="py-2.5 px-3">{s.digBala.toFixed(1)}</td>
-                    <td className="py-2.5 px-3">{s.kalaBala.toFixed(1)}</td>
-                    <td className="py-2.5 px-3">{s.cheshtaBala.toFixed(1)}</td>
-                    <td className="py-2.5 px-3">{s.naisargikaBala.toFixed(1)}</td>
-                    <td className="py-2.5 px-3">{s.drikBala.toFixed(1)}</td>
-                    <td className="py-2.5 px-3 font-semibold">{s.totalShashtiamsas.toFixed(1)}</td>
-                    <td className="py-2.5 px-3">{s.totalRupas.toFixed(2)} / {s.requiredRupas.toFixed(1)}</td>
-                    <td className={`py-2.5 px-3 font-semibold ${s.isStrong ? 'text-[#15803D] dark:text-[#4ADE80]' : 'text-[#B45309] dark:text-[#F59E0B]'}`}>
-                      {s.ratio.toFixed(2)}× · #{s.rank}
-                    </td>
+          <div className="gg-data-well rounded-[14px] overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs text-right border-collapse font-mono tabular-nums">
+                <thead className="bg-zinc-100/90 dark:bg-white/[0.04] border-b border-zinc-200 dark:border-white/10 font-sans text-zinc-600 dark:text-zinc-300">
+                  <tr>
+                    <th className="py-2.5 px-3 text-left">{isHi ? 'ग्रह' : 'Planet'}</th>
+                    <th className="py-2.5 px-3">{isHi ? 'स्थान' : 'Sthana'}</th>
+                    <th className="py-2.5 px-3">{isHi ? 'दिग्बल' : 'Dig'}</th>
+                    <th className="py-2.5 px-3">{isHi ? 'कालबल' : 'Kala'}</th>
+                    <th className="py-2.5 px-3">{isHi ? 'चेष्टा' : 'Cheshta'}</th>
+                    <th className="py-2.5 px-3">{isHi ? 'नैसर्गिक' : 'Naisargika'}</th>
+                    <th className="py-2.5 px-3">{isHi ? 'दृग्बल' : 'Drik'}</th>
+                    <th className="py-2.5 px-3">{isHi ? 'कुल (षष्ट्यांश)' : 'Total (Virupa)'}</th>
+                    <th className="py-2.5 px-3">{isHi ? 'रूप / आवश्यक' : 'Rupas / Req'}</th>
+                    <th className="py-2.5 px-3">{isHi ? 'अनुपात / क्रम' : 'Ratio / Rank'}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-zinc-200/75 dark:divide-white/[0.07]">
+                  {bundle.shadbala.map((s) => (
+                    <tr key={s.planet} className="hover:bg-zinc-100/70 dark:hover:bg-white/[0.03]">
+                      <td className="py-2.5 px-3 text-left font-sans font-semibold">{trPlanet(s.planet, language)}</td>
+                      <td className="py-2.5 px-3">{s.sthanaBala.toFixed(1)}</td>
+                      <td className="py-2.5 px-3">{s.digBala.toFixed(1)}</td>
+                      <td className="py-2.5 px-3">{s.kalaBala.toFixed(1)}</td>
+                      <td className="py-2.5 px-3">{s.cheshtaBala.toFixed(1)}</td>
+                      <td className="py-2.5 px-3">{s.naisargikaBala.toFixed(1)}</td>
+                      <td className="py-2.5 px-3">{s.drikBala.toFixed(1)}</td>
+                      <td className="py-2.5 px-3 font-semibold">{s.totalShashtiamsas.toFixed(1)}</td>
+                      <td className="py-2.5 px-3">{s.totalRupas.toFixed(2)} / {s.requiredRupas.toFixed(1)}</td>
+                      <td className={`py-2.5 px-3 font-semibold ${s.isStrong ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'}`}>
+                        {s.ratio.toFixed(2)}× · #{s.rank}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
 
         {strengthSubTab === 'bhavabala' && (
-          <div className="overflow-x-auto border border-[#E2DACB] dark:border-[#2D2924] rounded-md">
-            <table className="w-full text-xs text-right border-collapse font-mono tabular-nums">
-              <thead className="bg-[#F3EFE6] dark:bg-[#1A1815] border-b border-[#E2DACB] dark:border-[#2D2924] font-sans">
-                <tr>
-                  <th className="py-2.5 px-3 text-left">{isHi ? 'भाव' : 'House'}</th>
-                  <th className="py-2.5 px-3 text-left">{isHi ? 'राशि / स्वामी' : 'Sign / Lord'}</th>
-                  <th className="py-2.5 px-3">{isHi ? 'भावाधिपति' : 'Bhavadhipati'}</th>
-                  <th className="py-2.5 px-3">{isHi ? 'भाव दिग्बल' : 'Bhava Digbala'}</th>
-                  <th className="py-2.5 px-3">{isHi ? 'भाव दृष्टि' : 'Bhava Drishti'}</th>
-                  <th className="py-2.5 px-3">{isHi ? 'कुल विरूप' : 'Total Virupas'}</th>
-                  <th className="py-2.5 px-3">{isHi ? 'कुल रूप' : 'Total Rupas'}</th>
-                  <th className="py-2.5 px-3">{isHi ? 'क्रम' : 'Rank'}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#EFE9DC] dark:divide-[#26221D]">
-                {bundle.bhavabala.map((b) => (
-                  <tr key={b.house}>
-                    <td className="py-2 px-3 text-left font-sans font-semibold">
-                      {isHi ? `भाव ${b.house}` : `House ${b.house}`}
-                    </td>
-                    <td className="py-2 px-3 text-left font-sans">
-                      {trRashi(b.sign, language)} ({trPlanet(b.lord, language)})
-                    </td>
-                    <td className="py-2 px-3">{b.bhavadhipatiBala.toFixed(1)}</td>
-                    <td className="py-2 px-3">{b.bhavaDigBala.toFixed(1)}</td>
-                    <td className="py-2 px-3">{b.bhavaDrishtiBala.toFixed(1)}</td>
-                    <td className="py-2 px-3 font-semibold">{b.totalVirupas.toFixed(1)}</td>
-                    <td className="py-2 px-3">{b.totalRupas.toFixed(2)}</td>
-                    <td className="py-2 px-3 font-semibold">#{b.rank}</td>
+          <div className="gg-data-well rounded-[14px] overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs text-right border-collapse font-mono tabular-nums">
+                <thead className="bg-zinc-100/90 dark:bg-white/[0.04] border-b border-zinc-200 dark:border-white/10 font-sans text-zinc-600 dark:text-zinc-300">
+                  <tr>
+                    <th className="py-2.5 px-3 text-left">{isHi ? 'भाव' : 'House'}</th>
+                    <th className="py-2.5 px-3 text-left">{isHi ? 'राशि / स्वामी' : 'Sign / Lord'}</th>
+                    <th className="py-2.5 px-3">{isHi ? 'भावाधिपति' : 'Bhavadhipati'}</th>
+                    <th className="py-2.5 px-3">{isHi ? 'भाव दिग्बल' : 'Bhava Digbala'}</th>
+                    <th className="py-2.5 px-3">{isHi ? 'भाव दृष्टि' : 'Bhava Drishti'}</th>
+                    <th className="py-2.5 px-3">{isHi ? 'कुल विरूप' : 'Total Virupas'}</th>
+                    <th className="py-2.5 px-3">{isHi ? 'कुल रूप' : 'Total Rupas'}</th>
+                    <th className="py-2.5 px-3">{isHi ? 'क्रम' : 'Rank'}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-zinc-200/75 dark:divide-white/[0.07]">
+                  {bundle.bhavabala.map((b) => (
+                    <tr key={b.house} className="hover:bg-zinc-100/70 dark:hover:bg-white/[0.03]">
+                      <td className="py-2 px-3 text-left font-sans font-semibold">
+                        {isHi ? `भाव ${b.house}` : `House ${b.house}`}
+                      </td>
+                      <td className="py-2 px-3 text-left font-sans">
+                        {trRashi(b.sign, language)} ({trPlanet(b.lord, language)})
+                      </td>
+                      <td className="py-2 px-3">{b.bhavadhipatiBala.toFixed(1)}</td>
+                      <td className="py-2 px-3">{b.bhavaDigBala.toFixed(1)}</td>
+                      <td className="py-2 px-3">{b.bhavaDrishtiBala.toFixed(1)}</td>
+                      <td className="py-2 px-3 font-semibold">{b.totalVirupas.toFixed(1)}</td>
+                      <td className="py-2 px-3">{b.totalRupas.toFixed(2)}</td>
+                      <td className="py-2 px-3 font-semibold">#{b.rank}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
 
         {strengthSubTab === 'ashtakavarga' && (
-          <div className="space-y-6">
-            <div className="overflow-x-auto border border-[#E2DACB] dark:border-[#2D2924] rounded-md">
-              <table className="w-full text-xs text-center border-collapse font-mono tabular-nums">
-                <thead className="bg-[#F3EFE6] dark:bg-[#1A1815] border-b border-[#E2DACB] dark:border-[#2D2924]">
-                  <tr>
-                    <th className="py-2.5 px-3 text-left font-sans">{isHi ? 'ग्रह / भिन्नाष्टक' : 'Planet / BAV'}</th>
-                    {RASHIS.map((r) => <th key={r.index} className="py-2.5 px-2">{isHi ? r.hi : r.short}</th>)}
-                    <th className="py-2.5 px-3">{isHi ? 'योग' : 'Total'}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#EFE9DC] dark:divide-[#26221D]">
-                  {SEVEN_PLANETS.map((p) => {
-                    const row = bundle.ashtakavarga.bhinnashtakavarga[p];
-                    return (
-                      <tr key={p} onClick={() => setBavPlanet(p)} className={`cursor-pointer ${bavPlanet === p ? 'bg-[#9A3412]/8 dark:bg-[#D97706]/12' : ''}`}>
-                        <td className="py-2 px-3 text-left font-sans font-medium">{trPlanet(p, language)}</td>
-                        {row.map((val, idx) => (
-                          <td key={idx} className={`py-2 px-2 ${val >= 5 ? 'text-[#15803D] dark:text-[#4ADE80] font-semibold' : val <= 2 ? 'text-[#B91C1C] dark:text-[#F87171]' : ''}`}>
-                            {val}
-                          </td>
-                        ))}
-                        <td className="py-2 px-3 font-semibold">{row.reduce((a, b) => a + b, 0)}</td>
-                      </tr>
-                    );
-                  })}
-                  <tr className="bg-[#F3EFE6] dark:bg-[#1E1B17] font-semibold">
-                    <td className="py-2.5 px-3 text-left font-sans text-[#9A3412] dark:text-[#F59E0B]">
-                      {isHi ? 'सर्वाष्टकवर्ग (SAV)' : 'Sarvashtakavarga (SAV)'}
-                    </td>
-                    {bundle.ashtakavarga.sarvashtakavarga.map((v, idx) => (
-                      <td key={idx} className={`py-2.5 px-2 ${v >= 30 ? 'text-[#15803D] dark:text-[#4ADE80]' : v < 25 ? 'text-[#B91C1C] dark:text-[#F87171]' : ''}`}>
-                        {v}
+          <div className="space-y-5">
+            <div className="gg-data-well rounded-[14px] overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs text-center border-collapse font-mono tabular-nums">
+                  <thead className="bg-zinc-100/90 dark:bg-white/[0.04] border-b border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-300">
+                    <tr>
+                      <th className="py-2.5 px-3 text-left font-sans">{isHi ? 'ग्रह / भिन्नाष्टक' : 'Planet / BAV'}</th>
+                      {RASHIS.map((r) => <th key={r.index} className="py-2.5 px-2">{isHi ? r.hi : r.short}</th>)}
+                      <th className="py-2.5 px-3">{isHi ? 'योग' : 'Total'}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-zinc-200/75 dark:divide-white/[0.07]">
+                    {SEVEN_PLANETS.map((p) => {
+                      const row = bundle.ashtakavarga.bhinnashtakavarga[p];
+                      return (
+                        <tr key={p} onClick={() => setBavPlanet(p)} className={`cursor-pointer transition-colors ${bavPlanet === p ? 'bg-zinc-900/[0.06] dark:bg-white/[0.08]' : 'hover:bg-zinc-100/70 dark:hover:bg-white/[0.03]'}`}>
+                          <td className="py-2 px-3 text-left font-sans font-medium">{trPlanet(p, language)}</td>
+                          {row.map((val, idx) => (
+                            <td key={idx} className={`py-2 px-2 ${val >= 5 ? 'text-emerald-700 dark:text-emerald-400 font-semibold' : val <= 2 ? 'text-red-700 dark:text-red-400' : ''}`}>
+                              {val}
+                            </td>
+                          ))}
+                          <td className="py-2 px-3 font-semibold">{row.reduce((a, b) => a + b, 0)}</td>
+                        </tr>
+                      );
+                    })}
+                    <tr className="bg-zinc-100/90 dark:bg-white/[0.05] font-semibold">
+                      <td className="py-2.5 px-3 text-left font-sans text-zinc-950 dark:text-white">
+                        {isHi ? 'सर्वाष्टकवर्ग (SAV)' : 'Sarvashtakavarga (SAV)'}
                       </td>
-                    ))}
-                    <td className="py-2.5 px-3 text-[#9A3412] dark:text-[#F59E0B]">{bundle.ashtakavarga.savTotal}</td>
-                  </tr>
-                </tbody>
-              </table>
+                      {bundle.ashtakavarga.sarvashtakavarga.map((v, idx) => (
+                        <td key={idx} className={`py-2.5 px-2 ${v >= 30 ? 'text-emerald-700 dark:text-emerald-400' : v < 25 ? 'text-red-700 dark:text-red-400' : ''}`}>
+                          {v}
+                        </td>
+                      ))}
+                      <td className="py-2.5 px-3 text-zinc-950 dark:text-white">{bundle.ashtakavarga.savTotal}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
 
-            <div className="p-4 rounded-md border border-[#E2DACB] dark:border-[#2D2924] bg-[#F3EFE6]/40 dark:bg-[#1A1815]">
-              <h3 className="font-serif text-lg font-semibold mb-2">
+            <div className="p-4 rounded-[16px] gg-glass-card">
+              <h3 className="font-serif text-lg font-semibold mb-2 text-zinc-950 dark:text-zinc-50">
                 {isHi
                   ? `${trPlanet(bavPlanet, language)} के लिए त्रिकोण एवं एकाधिपत्य शोधन (किसी ग्रह पंक्ति पर क्लिक करें)`
                   : `Shodhana Reductions for ${bavPlanet} (Click any planet row above)`}
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono tabular-nums">
                 <div>
-                  <div className="font-sans font-medium text-[#6B6257] dark:text-[#A39A8E] mb-1">
+                  <div className="font-sans font-medium text-zinc-500 dark:text-zinc-400 mb-1">
                     {isHi ? 'त्रिकोण शोधन' : 'Trikona Shodhana'}
                   </div>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-2 text-zinc-900 dark:text-zinc-100">
                     {bundle.ashtakavarga.trikonaShodhana[bavPlanet].map((v, idx) => (
                       <span key={idx}>{isHi ? RASHIS[idx].hi : RASHIS[idx].short}:{v}</span>
                     ))}
                   </div>
                 </div>
                 <div>
-                  <div className="font-sans font-medium text-[#6B6257] dark:text-[#A39A8E] mb-1">
+                  <div className="font-sans font-medium text-zinc-500 dark:text-zinc-400 mb-1">
                     {isHi ? 'एकाधिपत्य शोधन' : 'Ekadhipatya Shodhana'}
                   </div>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-2 text-zinc-900 dark:text-zinc-100">
                     {bundle.ashtakavarga.ekadhipatyaShodhana[bavPlanet].map((v, idx) => (
                       <span key={idx}>{isHi ? RASHIS[idx].hi : RASHIS[idx].short}:{v}</span>
                     ))}
@@ -769,13 +785,13 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
   });
 
   return (
-    <div className="space-y-6">
+    <div className="gg-glass-panel rounded-[22px] p-5 sm:p-6 space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="font-serif text-2xl font-semibold">
+          <h2 className="font-serif text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
             {isHi ? 'शास्त्रीय योग, दोष भंग एवं स्थायी शांति उपाय' : 'Classical Yogas, Doshas & Shastric Remedies'}
           </h2>
-          <p className="text-xs text-[#6B6257] dark:text-[#A39A8E] mt-1">
+          <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
             {isHi
               ? 'सटीक निरयण अंश, केवल लग्न मंगल नियम, पूर्ण भंग परीक्षण एवं प्रत्येक सक्रिय दोष हेतु प्रामाणिक वैदिक उपाय।'
               : 'Calibrated using exact sidereal degrees, strict Lagna Mangal rules, Bhanga audits, and permanent Shastric remedies for every active Dosha.'}
@@ -785,13 +801,13 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
         <div className="flex flex-wrap items-center gap-3">
           {onChangeMangalSchool && (
             <div className="flex items-center gap-2">
-              <span className="text-xs font-medium text-[#6B6257] dark:text-[#A39A8E] whitespace-nowrap">
+              <span className="text-xs font-medium text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
                 {isHi ? 'मंगल परंपरा:' : 'Mangal Houses:'}
               </span>
               <div
                 role="group"
                 aria-label="Mangal Dosha house convention"
-                className="inline-flex items-center gap-1 p-1 rounded-lg bg-zinc-200/50 dark:bg-white/[0.05]"
+                className="inline-flex items-center gap-1 p-1 rounded-xl bg-zinc-900/[0.06] dark:bg-white/[0.06] border border-zinc-900/10 dark:border-white/10"
               >
                 {([
                   ['north', isHi ? 'उत्तर · 1,4,7,8,12' : 'North · 1,4,7,8,12'],
@@ -814,7 +830,7 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
             </div>
           )}
 
-          <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-zinc-200/50 dark:bg-white/[0.05]">
+          <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-zinc-900/[0.06] dark:bg-white/[0.06] border border-zinc-900/10 dark:border-white/10">
             {([
               ['present', `${isHi ? 'सक्रिय' : 'Active'} (${bundle.yogas.filter((y) => y.present).length})`],
               ['dosha', `${isHi ? 'दोष जांच' : 'Dosha Checks'} (${bundle.yogas.filter((y) => y.category === 'Dosha').length})`],
@@ -836,7 +852,7 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
         </div>
       </div>
 
-      <div className="divide-y divide-[#E2DACB] dark:divide-[#2D2924] border border-[#E2DACB] dark:border-[#2D2924] rounded-md">
+      <div className="space-y-3">
         {filteredYogas.map((y) => {
           const titleText = isHi && y.nameHi ? y.nameHi : y.name;
           const subtypeText = isHi && y.subtypeHi ? y.subtypeHi : y.subtype;
@@ -847,60 +863,60 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
           const cancelsChecked = isHi && y.cancellationsCheckedHi ? y.cancellationsCheckedHi : y.cancellationsChecked;
 
           return (
-            <div key={y.id} className="p-4 bg-[#FBF9F5] dark:bg-[#141210]">
+            <div key={y.id} className="p-4 sm:p-5 rounded-[16px] gg-glass-card">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                  <h3 className="font-serif text-lg font-semibold text-[#1C1917] dark:text-[#F2EDE4]">{titleText}</h3>
-                  <span className="text-xs text-[#6B6257] dark:text-[#A39A8E]">{trYogaCategory(y.category, language)}</span>
+                  <h3 className="font-serif text-lg font-semibold text-zinc-950 dark:text-zinc-50">{titleText}</h3>
+                  <span className="text-xs text-zinc-500 dark:text-zinc-400">{trYogaCategory(y.category, language)}</span>
                   {subtypeText && (
                     <>
-                      <span aria-hidden="true" className="text-xs text-[#8A8073]">·</span>
-                      <span className="text-xs font-medium text-[#9A3412] dark:text-[#F59E0B]">{subtypeText}</span>
+                      <span aria-hidden="true" className="text-xs text-zinc-400 dark:text-zinc-500">·</span>
+                      <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300">{subtypeText}</span>
                     </>
                   )}
                 </div>
                 <div className="text-xs font-mono">
                   {y.present ? (
                     y.cancelled ? (
-                      <span className="text-[#15803D] dark:text-[#4ADE80] font-semibold">
+                      <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
                         {isHi ? 'उपस्थित · दोष भंग (निरस्त)' : 'Present · Cancelled (Bhanga)'}
                       </span>
                     ) : y.subStatus === 'Partial' ? (
-                      <span className="text-[#B45309] dark:text-[#F59E0B] font-semibold">
+                      <span className="text-amber-700 dark:text-amber-400 font-semibold">
                         {isHi ? `आंशिक दोष · ${trStrength(y.strength, language)}` : `Partial (Anshik) · ${y.strength}`}
                       </span>
                     ) : y.category === 'Dosha' ? (
-                      <span className="text-[#B91C1C] dark:text-[#F87171] font-semibold">
+                      <span className="text-red-700 dark:text-red-400 font-semibold">
                         {isHi ? `सक्रिय दोष · ${trStrength(y.strength, language)}` : `Active Dosha · ${y.strength}`}
                       </span>
                     ) : (
-                      <span className="text-[#15803D] dark:text-[#4ADE80] font-semibold">
+                      <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
                         {isHi ? `सक्रिय · ${trStrength(y.strength, language)} बल` : `Present · ${y.strength} Strength`}
                       </span>
                     )
                   ) : (
-                    <span className="text-[#8A8073]">{isHi ? 'निष्क्रिय / अनुपस्थित' : 'Not Formed'}</span>
+                    <span className="text-zinc-500 dark:text-zinc-400">{isHi ? 'निष्क्रिय / अनुपस्थित' : 'Not Formed'}</span>
                   )}
                 </div>
               </div>
 
               {metricsText && (
-                <div className="text-xs font-mono tabular-nums text-[#6B6257] dark:text-[#A39A8E] mt-1">
+                <div className="text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400 mt-1">
                   {metricsText}
                 </div>
               )}
 
-              <p className="text-xs text-[#575047] dark:text-[#B8AFA3] mt-1.5">{conditionsText}</p>
-              <p className="text-sm text-[#1C1917] dark:text-[#E5DFD5] mt-2 leading-relaxed max-w-3xl">{interpText}</p>
+              <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1.5">{conditionsText}</p>
+              <p className="text-sm text-zinc-900 dark:text-zinc-100 mt-2 leading-relaxed max-w-3xl">{interpText}</p>
 
               {cancelsApplied && cancelsApplied.length > 0 && (
-                <div className="mt-2.5 pt-2 border-t border-[#EFE9DC] dark:border-[#24201B] text-xs">
-                  <span className="font-semibold text-[#15803D] dark:text-[#4ADE80]">
+                <div className="mt-2.5 pt-2 border-t border-zinc-900/10 dark:border-white/10 text-xs">
+                  <span className="font-semibold text-emerald-700 dark:text-emerald-400">
                     {y.cancelled
                       ? isHi ? 'दोष भंग (परिहार लागू): ' : 'Bhanga (Cancellation Applied): '
                       : isHi ? 'शांतिदायक कारक: ' : 'Mitigating Factors Noted: '}
                   </span>
-                  <span className="text-[#575047] dark:text-[#B8AFA3]">
+                  <span className="text-zinc-600 dark:text-zinc-400">
                     {cancelsApplied.join(' · ')}
                   </span>
                 </div>
@@ -910,7 +926,7 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
                 (!cancelsApplied || cancelsApplied.length === 0) &&
                 cancelsChecked &&
                 cancelsChecked.length > 0 && (
-                  <div className="mt-2 text-xs text-[#7C7163] dark:text-[#8F867A]">
+                  <div className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
                     <span className="font-medium">
                       {isHi ? 'भंग परीक्षण (कोई अपवाद लागू नहीं): ' : 'Bhanga Audit (None Triggered): '}
                     </span>
@@ -927,7 +943,7 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
                 />
               )}
 
-              <div className="text-xs text-[#7C7163] dark:text-[#8F867A] mt-2.5 font-mono">
+              <div className="text-xs text-zinc-500 dark:text-zinc-400 mt-2.5 font-mono">
                 {y.id} · {isHi ? 'स्रोत' : 'Source'}: {y.sourceRef}
               </div>
             </div>

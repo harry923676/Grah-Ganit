@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary.tsx';
+import { LiquidGlassFilter } from './components/ui/button.tsx';
 import './index.css';
 
 // Tier 1 Global Google Maps Platform quota & auth listener (registered before React mount)
@@ -19,6 +20,7 @@ console.error = (...args: unknown[]) => {
 
 createRoot(document.getElementById('root')!).render(
   <ErrorBoundary>
+    <LiquidGlassFilter />
     <App />
   </ErrorBoundary>,
 );

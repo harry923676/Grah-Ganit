@@ -11,6 +11,7 @@ import {
   Clock,
 } from 'lucide-react';
 import type { LanguageCode } from '../engine/types.ts';
+import { LiquidButton } from './ui/button.tsx';
 
 const MONTH_NAMES_EN = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -271,22 +272,20 @@ export const ModernDatePicker: React.FC<ModernDatePickerProps> = ({
           {label}
         </label>
       )}
-      <button
+      <LiquidButton
         ref={triggerRef}
         type="button"
+        variant="outline"
+        size={compact ? 'sm' : 'default'}
         onClick={() => setOpen((prev) => !prev)}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className={`w-full group flex items-center justify-between gap-2 rounded-lg border transition-all text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A3412]/40 dark:focus-visible:ring-[#F59E0B]/40 ${
-          compact ? 'px-2.5 py-1.5 text-xs' : 'px-3 py-2 text-sm'
-        } ${
-          open
-            ? 'border-[#9A3412] dark:border-[#D97706] bg-white dark:bg-[#1E1A16] shadow-sm'
-            : 'border-[#D8CEBC] dark:border-[#342E27] bg-white dark:bg-[#1B1815] hover:border-[#B8AA94] dark:hover:border-[#4B4339]'
-        }`}
+        className={`w-full justify-between text-left font-normal [&>span:last-child]:w-full [&>span:last-child]:justify-between ${
+          compact ? 'min-h-[32px] px-2.5 py-1 text-xs' : 'h-9 px-3 py-2 text-sm'
+        } ${open ? 'ring-2 ring-ring' : ''}`}
       >
         <span className="flex items-center gap-2 min-w-0">
-          <CalendarIcon className="w-3.5 h-3.5 text-[#9A3412] dark:text-[#F59E0B] shrink-0" />
+          <CalendarIcon className="w-3.5 h-3.5 text-zinc-600 dark:text-zinc-300 shrink-0" />
           <span className="font-mono tabular-nums font-medium text-[#1C1917] dark:text-[#F2EDE4] truncate">
             {displayLabel}
           </span>
@@ -296,7 +295,7 @@ export const ModernDatePicker: React.FC<ModernDatePickerProps> = ({
             {weekdayLabel}
           </span>
         )}
-      </button>
+      </LiquidButton>
 
       {typeof document !== 'undefined' &&
         createPortal(
@@ -315,59 +314,61 @@ export const ModernDatePicker: React.FC<ModernDatePickerProps> = ({
               >
                 {/* Popover Header */}
                 <div className="px-3.5 pt-3.5 pb-2.5 border-b border-[#E8E0D2] dark:border-[#2A2520] flex items-center justify-between gap-2">
-                  <button
+                  <LiquidButton
                     type="button"
+                    variant="ghost"
+                    size="icon"
                     aria-label="Previous"
                     onClick={() => {
                       if (viewMode === 'days') stepMonth(-1);
                       else if (viewMode === 'months') setViewYear((y) => y - 1);
                       else setDecadeStart((d) => Math.max(1800, d - 12));
                     }}
-                    className="p-1.5 rounded-lg hover:bg-[#EFE9DC] dark:hover:bg-[#26211C] text-[#575047] dark:text-[#B8AFA3] transition-colors"
+                    className="h-8 w-8"
                   >
                     <ChevronLeft className="w-4 h-4" />
-                  </button>
+                  </LiquidButton>
 
                   <div className="flex items-center gap-1">
-                    <button
+                    <LiquidButton
                       type="button"
+                      variant={viewMode === 'months' ? 'primary' : 'ghost'}
+                      active={viewMode === 'months'}
+                      size="sm"
                       onClick={() => setViewMode(viewMode === 'months' ? 'days' : 'months')}
-                      className={`px-2 py-1 rounded-md text-xs font-semibold transition-colors ${
-                        viewMode === 'months'
-                          ? 'bg-[#9A3412]/12 dark:bg-[#D97706]/20 text-[#9A3412] dark:text-[#F59E0B]'
-                          : 'hover:bg-[#EFE9DC] dark:hover:bg-[#26211C]'
-                      }`}
+                      className="min-h-0 h-7 px-2 py-1 text-xs font-semibold"
                     >
                       {MONTH_NAMES_EN[viewMonth]}
-                    </button>
-                    <button
+                    </LiquidButton>
+                    <LiquidButton
                       type="button"
+                      variant={viewMode === 'years' ? 'primary' : 'ghost'}
+                      active={viewMode === 'years'}
+                      size="sm"
                       onClick={() => {
                         setDecadeStart(Math.floor(viewYear / 12) * 12);
                         setViewMode(viewMode === 'years' ? 'days' : 'years');
                       }}
-                      className={`px-2 py-1 rounded-md text-xs font-mono tabular-nums font-semibold transition-colors ${
-                        viewMode === 'years'
-                          ? 'bg-[#9A3412]/12 dark:bg-[#D97706]/20 text-[#9A3412] dark:text-[#F59E0B]'
-                          : 'hover:bg-[#EFE9DC] dark:hover:bg-[#26211C]'
-                      }`}
+                      className="min-h-0 h-7 px-2 py-1 text-xs font-mono tabular-nums font-semibold"
                     >
                       {viewMode === 'years' ? `${decadeStart}–${decadeStart + 11}` : viewYear}
-                    </button>
+                    </LiquidButton>
                   </div>
 
-                  <button
+                  <LiquidButton
                     type="button"
+                    variant="ghost"
+                    size="icon"
                     aria-label="Next"
                     onClick={() => {
                       if (viewMode === 'days') stepMonth(1);
                       else if (viewMode === 'months') setViewYear((y) => y + 1);
                       else setDecadeStart((d) => Math.min(2188, d + 12));
                     }}
-                    className="p-1.5 rounded-lg hover:bg-[#EFE9DC] dark:hover:bg-[#26211C] text-[#575047] dark:text-[#B8AFA3] transition-colors"
+                    className="h-8 w-8"
                   >
                     <ChevronRight className="w-4 h-4" />
-                  </button>
+                  </LiquidButton>
                 </div>
 
                 {/* Body */}
@@ -396,24 +397,25 @@ export const ModernDatePicker: React.FC<ModernDatePickerProps> = ({
                             cell.day === today.day;
 
                           return (
-                            <button
+                            <LiquidButton
                               key={`${cell.year}-${cell.month}-${cell.day}-${idx}`}
                               type="button"
+                              variant={isSelected ? 'primary' : 'ghost'}
+                              active={isSelected}
+                              size="sm"
                               onClick={() => selectDate(cell.year, cell.month, cell.day)}
-                              className={`h-8 w-full rounded-lg text-xs font-mono tabular-nums transition-all flex items-center justify-center relative ${
-                                isSelected
-                                  ? 'bg-[#9A3412] dark:bg-[#D97706] text-white font-semibold shadow-sm'
-                                  : cell.inMonth
-                                    ? 'text-[#1C1917] dark:text-[#F2EDE4] hover:bg-[#EFE9DC] dark:hover:bg-[#26211C]'
-                                    : 'text-[#A39A8E] dark:text-[#575047] hover:bg-[#EFE9DC]/60 dark:hover:bg-[#221D18]'
+                              className={`min-h-0 h-8 w-full px-0 py-0 text-xs font-mono tabular-nums ${
+                                !isSelected && !cell.inMonth
+                                  ? 'text-[#A39A8E] dark:text-[#575047]'
+                                  : ''
                               } ${
                                 isToday && !isSelected
-                                  ? 'ring-1 ring-inset ring-[#9A3412]/60 dark:ring-[#F59E0B]/60 font-semibold text-[#9A3412] dark:text-[#F59E0B]'
+                                  ? 'ring-1 ring-inset ring-zinc-900/45 dark:ring-zinc-100/45 font-semibold text-zinc-900 dark:text-zinc-100'
                                   : ''
                               }`}
                             >
                               {cell.day}
-                            </button>
+                            </LiquidButton>
                           );
                         })}
                       </div>
@@ -425,21 +427,20 @@ export const ModernDatePicker: React.FC<ModernDatePickerProps> = ({
                       {monthShorts.map((mName, idx) => {
                         const isActive = idx === viewMonth && viewYear === parsed.year;
                         return (
-                          <button
+                          <LiquidButton
                             key={mName}
                             type="button"
+                            variant={isActive ? 'primary' : 'default'}
+                            active={isActive}
+                            size="sm"
                             onClick={() => {
                               setViewMonth(idx);
                               setViewMode('days');
                             }}
-                            className={`py-2.5 rounded-lg text-xs font-medium transition-colors ${
-                              isActive
-                                ? 'bg-[#9A3412] dark:bg-[#D97706] text-white font-semibold'
-                                : 'bg-[#F3EFE6]/70 dark:bg-[#1F1C18] hover:bg-[#EFE9DC] dark:hover:bg-[#2A2520]'
-                            }`}
+                            className="min-h-0 w-full py-2 text-xs font-medium"
                           >
                             {mName}
-                          </button>
+                          </LiquidButton>
                         );
                       })}
                     </div>
@@ -451,34 +452,35 @@ export const ModernDatePicker: React.FC<ModernDatePickerProps> = ({
                         {Array.from({ length: 12 }, (_, i) => decadeStart + i).map((yr) => {
                           const isActive = yr === parsed.year;
                           return (
-                            <button
+                            <LiquidButton
                               key={yr}
                               type="button"
+                              variant={isActive ? 'primary' : 'default'}
+                              active={isActive}
+                              size="sm"
                               onClick={() => {
                                 setViewYear(yr);
                                 setViewMode('months');
                               }}
-                              className={`py-2 rounded-lg text-xs font-mono tabular-nums transition-colors ${
-                                isActive
-                                  ? 'bg-[#9A3412] dark:bg-[#D97706] text-white font-semibold'
-                                  : 'bg-[#F3EFE6]/70 dark:bg-[#1F1C18] hover:bg-[#EFE9DC] dark:hover:bg-[#2A2520]'
-                              }`}
+                              className="min-h-0 w-full py-1.5 text-xs font-mono tabular-nums"
                             >
                               {yr}
-                            </button>
+                            </LiquidButton>
                           );
                         })}
                       </div>
                       <div className="flex flex-wrap items-center justify-center gap-1 pt-1 border-t border-[#E8E0D2] dark:border-[#2A2520]">
                         {[1950, 1970, 1985, 1995, 2005, 2020].map((jumpYr) => (
-                          <button
+                          <LiquidButton
                             key={jumpYr}
                             type="button"
+                            variant="ghost"
+                            size="sm"
                             onClick={() => setDecadeStart(jumpYr)}
-                            className="px-2 py-0.5 text-xs font-mono tabular-nums rounded text-[#6B6257] dark:text-[#A39A8E] hover:bg-[#EFE9DC] dark:hover:bg-[#26211C] hover:text-[#1C1917] dark:hover:text-[#F2EDE4]"
+                            className="min-h-0 h-6 px-2 py-0.5 text-xs font-mono tabular-nums"
                           >
                             {jumpYr}s
-                          </button>
+                          </LiquidButton>
                         ))}
                       </div>
                     </div>
@@ -502,13 +504,15 @@ export const ModernDatePicker: React.FC<ModernDatePickerProps> = ({
                     aria-label="Type date YYYY-MM-DD"
                     className="w-32 px-2 py-1 text-xs font-mono tabular-nums rounded-md border border-[#D8CEBC] dark:border-[#342E27] bg-white dark:bg-[#141210] text-[#1C1917] dark:text-[#F2EDE4]"
                   />
-                  <button
+                  <LiquidButton
                     type="button"
+                    variant="default"
+                    size="sm"
                     onClick={() => selectDate(today.year, today.month, today.day)}
-                    className="px-2.5 py-1 text-xs font-semibold rounded-md text-[#9A3412] dark:text-[#F59E0B] hover:bg-[#9A3412]/10 dark:hover:bg-[#D97706]/15 transition-colors whitespace-nowrap"
+                    className="min-h-0 h-7 px-2.5 py-1 text-xs font-semibold whitespace-nowrap"
                   >
                     {language === 'hi' ? 'आज' : 'Today'}
-                  </button>
+                  </LiquidButton>
                 </div>
               </motion.div>
             )}
@@ -564,14 +568,16 @@ const TimeWheelColumn: React.FC<WheelColumnProps> = ({
       <div className="text-xs font-medium text-[#7C7163] dark:text-[#8F867A] mb-1">
         {label}
       </div>
-      <button
+      <LiquidButton
         type="button"
+        variant="ghost"
+        size="icon"
         aria-label={`Increment ${label}`}
         onClick={() => onStep(1)}
-        className="w-full py-0.5 flex items-center justify-center rounded-md text-[#6B6257] dark:text-[#A39A8E] hover:bg-[#EFE9DC] dark:hover:bg-[#26211C] transition-colors"
+        className="w-full h-6"
       >
         <ChevronUp className="w-3.5 h-3.5" />
-      </button>
+      </LiquidButton>
       <div
         ref={listRef}
         className="w-full h-36 overflow-y-auto py-1 space-y-0.5 scroll-smooth rounded-lg bg-[#F3EFE6]/60 dark:bg-[#1D1915] border border-[#E8E0D2] dark:border-[#2A2520] px-1 my-1"
@@ -579,30 +585,31 @@ const TimeWheelColumn: React.FC<WheelColumnProps> = ({
         {values.map((v) => {
           const isSelected = v === selected;
           return (
-            <button
+            <LiquidButton
               key={v}
               type="button"
               data-val={v}
+              variant={isSelected ? 'primary' : 'ghost'}
+              active={isSelected}
+              size="sm"
               onClick={() => onSelect(v)}
-              className={`w-full h-7 rounded-md font-mono tabular-nums text-xs transition-all flex items-center justify-center ${
-                isSelected
-                  ? 'bg-[#9A3412] dark:bg-[#D97706] text-white font-semibold shadow-sm'
-                  : 'text-[#575047] dark:text-[#B8AFA3] hover:bg-[#EFE9DC] dark:hover:bg-[#2A241E] hover:text-[#1C1917] dark:hover:text-[#F2EDE4]'
-              }`}
+              className="w-full min-h-0 h-7 px-0 py-0 font-mono tabular-nums text-xs"
             >
               {pad2(v)}
-            </button>
+            </LiquidButton>
           );
         })}
       </div>
-      <button
+      <LiquidButton
         type="button"
+        variant="ghost"
+        size="icon"
         aria-label={`Decrement ${label}`}
         onClick={() => onStep(-1)}
-        className="w-full py-0.5 flex items-center justify-center rounded-md text-[#6B6257] dark:text-[#A39A8E] hover:bg-[#EFE9DC] dark:hover:bg-[#26211C] transition-colors"
+        className="w-full h-6"
       >
         <ChevronDown className="w-3.5 h-3.5" />
-      </button>
+      </LiquidButton>
     </div>
   );
 };
@@ -693,22 +700,20 @@ export const ModernTimePicker: React.FC<ModernTimePickerProps> = ({
           {label}
         </label>
       )}
-      <button
+      <LiquidButton
         ref={triggerRef}
         type="button"
+        variant="outline"
+        size={compact ? 'sm' : 'default'}
         onClick={() => setOpen((prev) => !prev)}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className={`w-full group flex items-center justify-between gap-2 rounded-lg border transition-all text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A3412]/40 dark:focus-visible:ring-[#F59E0B]/40 ${
-          compact ? 'px-2.5 py-1.5 text-xs' : 'px-3 py-2 text-sm'
-        } ${
-          open
-            ? 'border-[#9A3412] dark:border-[#D97706] bg-white dark:bg-[#1E1A16] shadow-sm'
-            : 'border-[#D8CEBC] dark:border-[#342E27] bg-white dark:bg-[#1B1815] hover:border-[#B8AA94] dark:hover:border-[#4B4339]'
-        }`}
+        className={`w-full justify-between text-left font-normal [&>span:last-child]:w-full [&>span:last-child]:justify-between ${
+          compact ? 'min-h-[32px] px-2.5 py-1 text-xs' : 'h-9 px-3 py-2 text-sm'
+        } ${open ? 'ring-2 ring-ring' : ''}`}
       >
         <span className="flex items-center gap-2 min-w-0">
-          <Clock className="w-3.5 h-3.5 text-[#9A3412] dark:text-[#F59E0B] shrink-0" />
+          <Clock className="w-3.5 h-3.5 text-zinc-600 dark:text-zinc-300 shrink-0" />
           <span className="font-mono tabular-nums font-medium text-[#1C1917] dark:text-[#F2EDE4] truncate">
             {triggerDisplay}
           </span>
@@ -718,7 +723,7 @@ export const ModernTimePicker: React.FC<ModernTimePickerProps> = ({
             {use24Hour ? '24h' : formatTime24(parsed.hour, parsed.minute, parsed.second).slice(0, 5)}
           </span>
         )}
-      </button>
+      </LiquidButton>
 
       {typeof document !== 'undefined' &&
         createPortal(
@@ -746,33 +751,34 @@ export const ModernTimePicker: React.FC<ModernTimePickerProps> = ({
                   </div>
                   <div className="flex items-center gap-1.5">
                     {!use24Hour && (
-                      <div className="inline-flex p-0.5 rounded-md bg-[#EFE9DC] dark:bg-[#24201B]">
+                      <div className="inline-flex gap-0.5 p-0.5 rounded-md bg-zinc-200/60 dark:bg-zinc-800/60">
                         {(['AM', 'PM'] as const).map((p) => {
                           const active = (p === 'PM') === isPM;
                           return (
-                            <button
+                            <LiquidButton
                               key={p}
                               type="button"
+                              variant={active ? 'primary' : 'ghost'}
+                              active={active}
+                              size="sm"
                               onClick={() => setHourFrom12(hour12, p === 'PM')}
-                              className={`px-2 py-0.5 text-xs font-semibold rounded transition-colors ${
-                                active
-                                  ? 'bg-[#9A3412] dark:bg-[#D97706] text-white'
-                                  : 'text-[#6B6257] dark:text-[#A39A8E]'
-                              }`}
+                              className="min-h-0 h-6 px-2 py-0.5 text-xs font-semibold"
                             >
                               {p}
-                            </button>
+                            </LiquidButton>
                           );
                         })}
                       </div>
                     )}
-                    <button
+                    <LiquidButton
                       type="button"
+                      variant="outline"
+                      size="sm"
                       onClick={() => setUse24Hour((prev) => !prev)}
-                      className="px-2 py-1 text-xs font-mono font-medium rounded-md border border-[#D8CEBC] dark:border-[#342E27] hover:bg-[#EFE9DC] dark:hover:bg-[#26211C] transition-colors"
+                      className="min-h-0 h-7 px-2 py-1 text-xs font-mono font-medium"
                     >
                       {use24Hour ? '24H' : '12H'}
-                    </button>
+                    </LiquidButton>
                   </div>
                 </div>
 
@@ -816,14 +822,16 @@ export const ModernTimePicker: React.FC<ModernTimePickerProps> = ({
                       { label: '12:00', fn: () => commit(12, 0, 0) },
                       { label: '18:00', fn: () => commit(18, 0, 0) },
                     ].map((preset) => (
-                      <button
+                      <LiquidButton
                         key={preset.label}
                         type="button"
+                        variant="ghost"
+                        size="sm"
                         onClick={preset.fn}
-                        className="px-2 py-1 rounded-md font-mono text-[#6B6257] dark:text-[#A39A8E] hover:bg-[#EFE9DC] dark:hover:bg-[#26211C] hover:text-[#1C1917] dark:hover:text-[#F2EDE4] transition-colors"
+                        className="min-h-0 h-7 px-2 py-1 text-xs font-mono"
                       >
                         {preset.label}
-                      </button>
+                      </LiquidButton>
                     ))}
                   </div>
                   <div className="flex items-center justify-between gap-2">
@@ -843,14 +851,16 @@ export const ModernTimePicker: React.FC<ModernTimePickerProps> = ({
                       aria-label="Type 24-hour time HH:MM:SS"
                       className="w-28 px-2 py-1 text-xs font-mono tabular-nums rounded-md border border-[#D8CEBC] dark:border-[#342E27] bg-white dark:bg-[#141210] text-[#1C1917] dark:text-[#F2EDE4]"
                     />
-                    <button
+                    <LiquidButton
                       type="button"
+                      variant="primary"
+                      size="sm"
                       onClick={() => setOpen(false)}
-                      className="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold rounded-md bg-[#9A3412] hover:bg-[#7C2D12] dark:bg-[#D97706] dark:hover:bg-[#B45309] text-white transition-colors"
+                      className="min-h-0 h-7 px-3 py-1 text-xs font-semibold"
                     >
                       <Check className="w-3 h-3" />
                       {language === 'hi' ? 'पूर्ण' : 'Done'}
-                    </button>
+                    </LiquidButton>
                   </div>
                 </div>
               </motion.div>

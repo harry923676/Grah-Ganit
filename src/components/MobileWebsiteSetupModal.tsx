@@ -11,6 +11,7 @@ import {
   verifyHostedAuthBridge,
   type AuthBridgePreflightReason,
 } from '../lib/platform.ts';
+import { LiquidButton } from './ui/button.tsx';
 
 interface MobileWebsiteSetupModalProps {
   open: boolean;
@@ -150,14 +151,16 @@ export const MobileWebsiteSetupModal: React.FC<MobileWebsiteSetupModalProps> = (
               {isHi ? 'क्लाउड सिंक वेबसाइट कनेक्ट करें' : 'Connect Live Website for Google Sign-In'}
             </h2>
           </div>
-          <button
+          <LiquidButton
             type="button"
+            variant="ghost"
+            size="icon"
             onClick={onClose}
             aria-label={isHi ? 'बंद करें' : 'Close'}
-            className="p-1.5 rounded-md hover:bg-[#EFE9DC] dark:hover:bg-[#24201B] text-[#6B6257] dark:text-[#A39A8E]"
+            className="h-9 w-9 shrink-0"
           >
             <X className="w-4 h-4" />
-          </button>
+          </LiquidButton>
         </div>
 
         <form onSubmit={(e) => { void handleSaveAndVerify(e); }} className="p-5 space-y-4 text-xs">
@@ -201,30 +204,34 @@ export const MobileWebsiteSetupModal: React.FC<MobileWebsiteSetupModalProps> = (
 
           <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
             {hasCustomStored ? (
-              <button
+              <LiquidButton
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={handleResetDefault}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-[#D8CEBC] dark:border-[#342E27] hover:bg-[#EFE9DC] dark:hover:bg-[#24201B] text-[#575047] dark:text-[#B8AFA3] font-medium"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>{isHi ? 'डिफ़ॉल्ट रीसेट' : 'Reset Default'}</span>
-              </button>
+              </LiquidButton>
             ) : (
               <span />
             )}
 
             <div className="flex items-center gap-2">
-              <button
+              <LiquidButton
                 type="button"
+                variant="secondary"
+                size="sm"
                 onClick={onClose}
-                className="px-3.5 py-2 rounded-md border border-[#D8CEBC] dark:border-[#342E27] hover:bg-[#EFE9DC] dark:hover:bg-[#24201B] font-medium"
               >
                 {isHi ? 'बाद में' : 'Cancel'}
-              </button>
-              <button
+              </LiquidButton>
+              <LiquidButton
                 type="submit"
+                variant="primary"
+                size="sm"
                 disabled={busy}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-[#9A3412] hover:bg-[#7C2D12] dark:bg-[#D97706] dark:hover:bg-[#B45309] text-white font-semibold disabled:opacity-60"
+                className="font-semibold"
               >
                 {busy ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -232,7 +239,7 @@ export const MobileWebsiteSetupModal: React.FC<MobileWebsiteSetupModalProps> = (
                   <CheckCircle2 className="w-3.5 h-3.5" />
                 )}
                 <span>{isHi ? 'जांचें और साइन-इन करें' : 'Verify & Sign In'}</span>
-              </button>
+              </LiquidButton>
             </div>
           </div>
         </form>

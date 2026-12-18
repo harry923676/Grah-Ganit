@@ -1,4 +1,5 @@
 import React from 'react';
+import { LiquidButton } from './ui/button.tsx';
 
 interface ErrorBoundaryState {
   hasError: boolean;
@@ -34,16 +35,17 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
             <div className="p-2.5 rounded border border-[#D8CEBC] dark:border-[#342E27] bg-white/70 dark:bg-[#141210] font-mono text-xs break-all max-h-32 overflow-y-auto">
               {this.state.message}
             </div>
-            <button
+            <LiquidButton
               type="button"
+              variant="primary"
+              size="default"
               onClick={() => {
                 this.setState({ hasError: false, message: '' });
                 window.location.reload();
               }}
-              className="px-4 py-2 text-xs font-semibold rounded-md bg-[#9A3412] dark:bg-[#D97706] text-white"
             >
               Reload Workstation
-            </button>
+            </LiquidButton>
           </div>
         </div>
       );

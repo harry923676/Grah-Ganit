@@ -19,6 +19,7 @@ import {
   trRashi,
 } from '../lib/i18n.ts';
 import { KundaliChartSVG, type ChartPlanetToken } from './KundaliChartSVG.tsx';
+import { LiquidButton } from './ui/button.tsx';
 
 interface DashaAndKPProps {
   bundle: KundaliBundle;
@@ -128,20 +129,19 @@ export const DashaAndKPModules: React.FC<DashaAndKPProps> = ({ bundle, language,
                 : `Birth Balance: ${bal.lord} ${bal.years}y ${bal.months}m ${bal.days}d (${bal.percentRemaining}%) · Year Length: ${bundle.settings.dashaYearDays} days`}
             </p>
           </div>
-          <div className="inline-flex p-1 rounded-md bg-[#EFE9DC] dark:bg-[#1E1B17]">
+          <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-zinc-200/50 dark:bg-white/[0.05]">
             {(['Vimshottari', 'Yogini', 'Ashtottari', 'Char'] as const).map((sys) => (
-              <button
+              <LiquidButton
                 key={sys}
                 type="button"
+                size="sm"
+                active={dashaSystem === sys}
+                variant={dashaSystem === sys ? 'primary' : 'ghost'}
+                aria-pressed={dashaSystem === sys}
                 onClick={() => setDashaSystem(sys)}
-                className={`px-3 py-1.5 text-xs font-medium rounded whitespace-nowrap ${
-                  dashaSystem === sys
-                    ? 'bg-[#FBF9F5] dark:bg-[#2B2620] text-[#1C1917] dark:text-[#F2EDE4]'
-                    : 'text-[#6B6257] dark:text-[#A39A8E]'
-                }`}
               >
                 {trDashaSystem(sys, language)}
-              </button>
+              </LiquidButton>
             ))}
           </div>
         </div>
@@ -154,23 +154,27 @@ export const DashaAndKPModules: React.FC<DashaAndKPProps> = ({ bundle, language,
 
         {/* Drill-Down Breadcrumbs */}
         <div className="flex flex-wrap items-center gap-1.5 text-xs pb-2 border-b border-[#E2DACB] dark:border-[#2D2924]">
-          <button
+          <LiquidButton
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={() => setDrillPath([])}
-            className="font-semibold text-[#9A3412] dark:text-[#F59E0B] hover:underline"
+            className="min-h-[28px] px-2 py-0.5 font-semibold"
           >
             {trDashaSystem(dashaSystem, language)} {isHi ? 'महादशा' : 'Mahadasha'}
-          </button>
+          </LiquidButton>
           {drillPath.map((node, idx) => (
             <React.Fragment key={`${node.level}-${node.lord}`}>
               <ChevronRight className="w-3.5 h-3.5 text-[#8A8073]" />
-              <button
+              <LiquidButton
                 type="button"
+                variant="ghost"
+                size="sm"
                 onClick={() => setDrillPath(drillPath.slice(0, idx + 1))}
-                className="font-medium text-[#1C1917] dark:text-[#F2EDE4] hover:underline"
+                className="min-h-[28px] px-2 py-0.5 font-medium"
               >
                 {trDashaLord(node.lord, dashaSystem, language)} ({trDashaLevelNum(node.level, language)})
-              </button>
+              </LiquidButton>
             </React.Fragment>
           ))}
           <span className="ml-auto text-[#6B6257] dark:text-[#A39A8E]">
@@ -291,25 +295,24 @@ export const DashaAndKPModules: React.FC<DashaAndKPProps> = ({ bundle, language,
               : 'Placidus Bhava Cusps, Star/Sub/Sub-Sub Lords, ABCD Significators, Nakshatra Nadi, Ruling Planets, and Prashna 1–249.'}
           </p>
         </div>
-        <div className="inline-flex p-1 rounded-md bg-[#EFE9DC] dark:bg-[#1E1B17]">
+        <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-zinc-200/50 dark:bg-white/[0.05]">
           {([
             ['cusps', isHi ? 'केपी भाव संधि व चार्ट' : 'KP Cusps & Chart'],
             ['significators', isHi ? 'कार्येश एवं नाड़ी' : 'Significators & Nadi'],
             ['ruling', isHi ? 'शासक ग्रह (RP)' : 'Ruling Planets'],
             ['horary', isHi ? 'केपी प्रश्न (1–249)' : 'KP Horary (1–249)'],
           ] as const).map(([key, label]) => (
-            <button
+            <LiquidButton
               key={key}
               type="button"
+              size="sm"
+              active={kpTab === key}
+              variant={kpTab === key ? 'primary' : 'ghost'}
+              aria-pressed={kpTab === key}
               onClick={() => setKpTab(key)}
-              className={`px-3 py-1.5 text-xs font-medium rounded whitespace-nowrap ${
-                kpTab === key
-                  ? 'bg-[#FBF9F5] dark:bg-[#2B2620] text-[#1C1917] dark:text-[#F2EDE4]'
-                  : 'text-[#6B6257] dark:text-[#A39A8E]'
-              }`}
             >
               {label}
-            </button>
+            </LiquidButton>
           ))}
         </div>
       </div>
@@ -445,14 +448,15 @@ export const DashaAndKPModules: React.FC<DashaAndKPProps> = ({ bundle, language,
                   : `Calculated for ${bundle.input.placeName} at ${liveRP.timestampUtc.replace('T', ' ').slice(0, 19)} UTC`}
               </p>
             </div>
-            <button
+            <LiquidButton
               type="button"
+              variant="default"
+              size="sm"
               onClick={() => setRpTick(new Date())}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-[#D8CEBC] dark:border-[#342E27] hover:bg-[#EFE9DC] dark:hover:bg-[#221E1A]"
             >
               <RefreshCw className="w-3.5 h-3.5" />
-              {isHi ? 'अभी ताज़ा करें' : 'Refresh Now'}
-            </button>
+              <span>{isHi ? 'अभी ताज़ा करें' : 'Refresh Now'}</span>
+            </LiquidButton>
           </div>
           <dl className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
             <div className="p-3 rounded border border-[#E2DACB] dark:border-[#2D2924] bg-[#FBF9F5] dark:bg-[#141210]">
@@ -497,13 +501,14 @@ export const DashaAndKPModules: React.FC<DashaAndKPProps> = ({ bundle, language,
                 className="w-32 px-3 py-2 text-sm font-mono tabular-nums rounded-md border border-[#D8CEBC] dark:border-[#342E27] bg-white dark:bg-[#141210]"
               />
             </div>
-            <button
+            <LiquidButton
               type="button"
+              variant="default"
+              size="sm"
               onClick={() => setHoraryTimeIso(new Date().toISOString())}
-              className="px-3 py-2 text-xs font-medium rounded-md border border-[#D8CEBC] dark:border-[#342E27] hover:bg-[#EFE9DC] dark:hover:bg-[#221E1A]"
             >
               {isHi ? 'प्रश्न समय अद्यतन करें' : 'Update Judgment Moment'}
-            </button>
+            </LiquidButton>
             <div className="text-xs text-[#6B6257] dark:text-[#A39A8E] font-mono tabular-nums">
               {isHi
                 ? `प्रश्न लग्न #${horaryResult.horaryNumber}: ${trRashi(horaryResult.rashiName, language)} ${formatDMS(horaryResult.ascendantSidereal % 30)} · राशि/नक्षत्र/उप: ${trPlanet(horaryResult.signLord, language)}/${trPlanet(horaryResult.starLord, language)}/${trPlanet(horaryResult.subLord, language)}`

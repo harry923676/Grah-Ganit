@@ -4,6 +4,7 @@ import { Loader2, LocateFixed, MapPin, Search } from 'lucide-react';
 import { CITIES } from '../engine/cities.ts';
 import type { LanguageCode } from '../engine/types.ts';
 import { apiUrl } from '../lib/platform.ts';
+import { LiquidButton } from './ui/button.tsx';
 
 export interface ResolvedLocation {
   placeName: string;
@@ -360,14 +361,14 @@ export const LiveLocationInput: React.FC<LiveLocationInputProps> = ({
           )}
         </div>
 
-        <button
+        <LiquidButton
           type="button"
+          variant="default"
+          size="sm"
           disabled={isDetectingGps || isResolvingPlace}
           onClick={handleDetectGps}
           title="Detect current GPS coordinates, place name, and timezone"
-          className={`inline-flex items-center gap-1.5 ${
-            compact ? 'px-2.5 py-1.5 text-xs' : 'px-3 py-2 text-xs'
-          } font-medium rounded-md border border-[#9A3412]/50 dark:border-[#D97706]/50 text-[#9A3412] dark:text-[#F59E0B] bg-[#F3EFE6]/70 dark:bg-[#1E1B17] hover:bg-[#EFE9DC] dark:hover:bg-[#28231D] transition-colors whitespace-nowrap shrink-0 disabled:opacity-50`}
+          className={`${compact ? 'min-h-[30px] px-2.5 py-1' : 'min-h-[36px] px-3 py-1.5'} whitespace-nowrap shrink-0`}
         >
           {isDetectingGps ? (
             <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -375,7 +376,7 @@ export const LiveLocationInput: React.FC<LiveLocationInputProps> = ({
             <LocateFixed className="w-3.5 h-3.5" />
           )}
           <span>{isDetectingGps ? 'Locating...' : 'Live GPS'}</span>
-        </button>
+        </LiquidButton>
       </div>
 
       {statusMessage && (

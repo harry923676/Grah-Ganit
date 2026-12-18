@@ -17,6 +17,7 @@ import type {
   VedicPlanetId,
 } from '../engine/types.ts';
 import { trDignity, trNakshatra, trPlanet, trRashi } from '../lib/i18n.ts';
+import { LiquidButton } from './ui/button.tsx';
 
 export interface ChartPlanetToken {
   id: VedicPlanetId;
@@ -552,14 +553,16 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
               </div>
             </div>
             {tooltip.pinned && (
-              <button
+              <LiquidButton
                 type="button"
+                variant="ghost"
+                size="icon"
                 onClick={() => setTooltip(null)}
                 aria-label={isHi ? 'बंद करें' : 'Close'}
-                className="-mr-1 -mt-1 p-1.5 rounded-md text-[#6B6257] dark:text-[#A39A8E] hover:bg-[#EFE9DC] dark:hover:bg-[#2A2520] shrink-0"
+                className="-mr-1 -mt-1 h-8 w-8 shrink-0"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </LiquidButton>
             )}
           </div>
 
@@ -634,14 +637,16 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
             </div>
           </div>
           {tooltip.pinned && (
-            <button
+            <LiquidButton
               type="button"
+              variant="ghost"
+              size="icon"
               onClick={() => setTooltip(null)}
               aria-label={isHi ? 'बंद करें' : 'Close'}
-              className="-mr-1 -mt-1 p-1.5 rounded-md text-[#6B6257] dark:text-[#A39A8E] hover:bg-[#EFE9DC] dark:hover:bg-[#2A2520] shrink-0"
+              className="-mr-1 -mt-1 h-8 w-8 shrink-0"
             >
               <X className="w-4 h-4" />
-            </button>
+            </LiquidButton>
           )}
         </div>
 

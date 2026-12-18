@@ -7,6 +7,7 @@ import {
   signInWithGoogleRedirect,
 } from '../lib/firebase.ts';
 import { GoogleLogoSVG } from './GoogleAuthControl.tsx';
+import { LiquidButton } from './ui/button.tsx';
 
 function buildDeepLink(tokens: { idToken?: string; accessToken?: string }): string {
   const params = new URLSearchParams();
@@ -118,43 +119,51 @@ export const MobileAuthBridge: React.FC = () => {
                   : 'Signed in! Tap below if GrahaGanita did not reopen automatically.'}
               </span>
             </div>
-            <a
-              href={returnUrl}
-              className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-lg bg-[#9A3412] dark:bg-[#D97706] text-white text-sm font-semibold px-4 transition-opacity hover:opacity-95"
+            <LiquidButton
+              asChild
+              variant="primary"
+              size="lg"
+              className="w-full min-h-[48px] font-semibold"
             >
-              <span>{isHi ? 'ऐप पर वापस जाएँ' : 'Return to GrahaGanita App'}</span>
-              <ArrowRight className="w-4 h-4" />
-            </a>
+              <a href={returnUrl}>
+                <span>{isHi ? 'ऐप पर वापस जाएँ' : 'Return to GrahaGanita App'}</span>
+                <ArrowRight className="w-4 h-4" />
+              </a>
+            </LiquidButton>
           </div>
         ) : (
           <div className="space-y-3">
-            <button
+            <LiquidButton
               type="button"
+              variant="default"
+              size="lg"
               disabled={busy}
               onClick={() => {
                 void handleContinue();
               }}
-              className="w-full min-h-[48px] inline-flex items-center justify-center gap-2.5 rounded-lg border border-[#D8CEBC] dark:border-[#3A342C] bg-[#FBF9F5] dark:bg-[#221E1A] hover:bg-[#EFE9DC] dark:hover:bg-[#2B2520] text-[#1C1917] dark:text-[#F2EDE4] text-sm font-semibold px-4 transition-colors disabled:opacity-60"
+              className="w-full min-h-[48px] font-semibold"
             >
               {busy ? (
-                <Loader2 className="w-4 h-4 animate-spin text-[#9A3412] dark:text-[#F59E0B]" />
+                <Loader2 className="w-4 h-4 animate-spin" />
               ) : (
                 <GoogleLogoSVG className="w-4 h-4 shrink-0" />
               )}
               <span>{isHi ? 'Google से जारी रखें' : 'Continue with Google'}</span>
-            </button>
-            <button
+            </LiquidButton>
+            <LiquidButton
               type="button"
+              variant="link"
+              size="sm"
               disabled={busy}
               onClick={() => {
                 void handleRedirectFallback();
               }}
-              className="w-full py-2 text-xs font-medium text-[#6B6257] dark:text-[#A39A8E] hover:text-[#9A3412] dark:hover:text-[#F59E0B] underline underline-offset-2 disabled:opacity-50"
+              className="w-full"
             >
               {isHi
                 ? 'पॉपअप अवरुद्ध होने पर रीडायरेक्ट से साइन-इन करें'
                 : 'Popup blocked? Sign in with page redirect instead'}
-            </button>
+            </LiquidButton>
           </div>
         )}
       </div>

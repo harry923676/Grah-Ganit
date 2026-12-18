@@ -14,6 +14,8 @@ import { trAyanamsaName } from '../lib/i18n.ts';
 import { GoogleLogoSVG } from './GoogleAuthControl.tsx';
 import { LiveLocationInput } from './LiveLocationInput.tsx';
 import { ModernDatePicker, ModernTimePicker } from './ModernDateTimePickers.tsx';
+import { LiquidButton, liquidbuttonVariants } from './ui/button.tsx';
+import { cn } from '../lib/utils.ts';
 
 export type { SavedCloudProfile };
 
@@ -178,60 +180,66 @@ export const BirthProfileDrawer: React.FC<BirthProfileDrawerProps> = ({
                 : 'Guest workspace · Sign in with Google for Firestore sync'}
             </p>
           </div>
-          <button
+          <LiquidButton
             type="button"
+            variant="ghost"
+            size="icon"
             onClick={onClose}
             aria-label={isHi ? 'बंद करें' : 'Close drawer'}
-            className="min-h-[40px] min-w-[40px] flex items-center justify-center p-2 text-[#6B6257] hover:text-[#1C1917] dark:text-[#A39A8E] dark:hover:text-[#F2EDE4] rounded-md shrink-0"
+            className="h-10 w-10 shrink-0"
           >
             <X className="w-5 h-5" />
-          </button>
+          </LiquidButton>
         </div>
 
         {/* Segmented Tab Bar */}
         <div className="px-4 sm:px-6 pt-3 sm:pt-4 pb-2 flex items-center justify-between gap-3 overflow-x-auto">
-          <div className="inline-flex p-1 rounded-md bg-[#EFE9DC] dark:bg-[#1E1B17]">
-            <button
+          <div className="inline-flex items-center gap-1.5 p-1 rounded-lg bg-zinc-200/50 dark:bg-white/[0.05]">
+            <LiquidButton
               type="button"
+              size="sm"
+              active={tab === 'form'}
+              variant={tab === 'form' ? 'primary' : 'ghost'}
+              aria-pressed={tab === 'form'}
               onClick={() => setTab('form')}
-              className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap ${
-                tab === 'form'
-                  ? 'bg-[#FBF9F5] dark:bg-[#2B2620] text-[#1C1917] dark:text-[#F2EDE4]'
-                  : 'text-[#6B6257] dark:text-[#A39A8E]'
-              }`}
+              className="min-h-[34px]"
             >
               {isHi ? 'जन्म विवरण व सेटिंग्स' : 'Birth Details & Settings'}
-            </button>
-            <button
+            </LiquidButton>
+            <LiquidButton
               type="button"
+              size="sm"
+              active={tab === 'cloud'}
+              variant={tab === 'cloud' ? 'primary' : 'ghost'}
+              aria-pressed={tab === 'cloud'}
               onClick={() => setTab('cloud')}
-              className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap ${
-                tab === 'cloud'
-                  ? 'bg-[#FBF9F5] dark:bg-[#2B2620] text-[#1C1917] dark:text-[#F2EDE4]'
-                  : 'text-[#6B6257] dark:text-[#A39A8E]'
-              }`}
+              className="min-h-[34px]"
             >
               {isHi ? `सहेजी गई कुंडलियाँ (${savedProfiles.length})` : `Saved Charts (${savedProfiles.length})`}
-            </button>
+            </LiquidButton>
           </div>
 
           {userEmail ? (
-            <button
+            <LiquidButton
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={onSignOut}
-              className="text-xs font-medium text-[#9A3412] dark:text-[#F59E0B] hover:underline whitespace-nowrap"
+              className="min-h-[34px] shrink-0"
             >
               {isHi ? 'साइन आउट' : 'Sign Out'}
-            </button>
+            </LiquidButton>
           ) : (
-            <button
+            <LiquidButton
               type="button"
+              variant="default"
+              size="sm"
               onClick={() => { void onSignIn(); }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-[#D8CEBC] dark:border-[#3A342C] bg-white dark:bg-[#1B1815] text-[#1C1917] dark:text-[#F2EDE4] hover:bg-[#EFE9DC] dark:hover:bg-[#221E1A] whitespace-nowrap"
+              className="min-h-[34px] shrink-0"
             >
               <GoogleLogoSVG className="w-3.5 h-3.5 shrink-0" />
-              {isHi ? 'Google साइन इन' : 'Google Sign In'}
-            </button>
+              <span>{isHi ? 'Google साइन इन' : 'Google Sign In'}</span>
+            </LiquidButton>
           )}
         </div>
 
@@ -498,32 +506,36 @@ export const BirthProfileDrawer: React.FC<BirthProfileDrawerProps> = ({
               </div>
 
               <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-[#E2DACB] dark:border-[#2D2924]">
-                <button
+                <LiquidButton
                   type="submit"
-                  className="px-4 py-2 text-xs font-semibold rounded-md bg-[#9A3412] hover:bg-[#7C2D12] dark:bg-[#D97706] dark:hover:bg-[#B45309] text-white transition-colors whitespace-nowrap"
+                  variant="primary"
+                  size="default"
+                  className="font-semibold"
                 >
                   {isHi ? 'कुंडली गणना करें' : 'Calculate Chart'}
-                </button>
-                <button
+                </LiquidButton>
+                <LiquidButton
                   type="button"
+                  variant="default"
+                  size="default"
                   disabled={saving}
                   onClick={handleCloudSave}
-                  className="px-4 py-2 text-xs font-medium rounded-md border border-[#9A3412] dark:border-[#D97706] text-[#9A3412] dark:text-[#F59E0B] hover:bg-[#9A3412]/10 transition-colors whitespace-nowrap disabled:opacity-50"
                 >
                   {saving
                     ? isHi ? 'सहेजा जा रहा है...' : 'Saving...'
                     : form.id
                     ? isHi ? 'क्लाउड में अपडेट करें' : 'Update in Firestore'
                     : isHi ? 'क्लाउड में सहेजें' : 'Save to Firestore'}
-                </button>
+                </LiquidButton>
                 {form.id && (
-                  <button
+                  <LiquidButton
                     type="button"
+                    variant="ghost"
+                    size="sm"
                     onClick={() => setForm({ ...form, id: undefined, name: `${form.name} (Copy)` })}
-                    className="text-xs text-[#6B6257] dark:text-[#A39A8E] hover:underline whitespace-nowrap"
                   >
                     {isHi ? 'नई प्रति बनाएँ' : 'Detach as New Copy'}
-                  </button>
+                  </LiquidButton>
                 )}
               </div>
             </form>
@@ -541,17 +553,24 @@ export const BirthProfileDrawer: React.FC<BirthProfileDrawerProps> = ({
                   />
                 </div>
                 <div className="flex items-center gap-2">
-                  <button
+                  <LiquidButton
                     type="button"
+                    variant="default"
+                    size="sm"
                     onClick={handleExport}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-md border border-[#D8CEBC] dark:border-[#342E27] hover:bg-[#EFE9DC] dark:hover:bg-[#221E1A] whitespace-nowrap"
+                    className="min-h-[36px]"
                   >
                     <Download className="w-3.5 h-3.5" />
-                    {isHi ? 'निर्यात' : 'Export'}
-                  </button>
-                  <label className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-md border border-[#D8CEBC] dark:border-[#342E27] hover:bg-[#EFE9DC] dark:hover:bg-[#221E1A] cursor-pointer whitespace-nowrap">
+                    <span>{isHi ? 'निर्यात' : 'Export'}</span>
+                  </LiquidButton>
+                  <label
+                    className={cn(
+                      liquidbuttonVariants({ variant: 'default', size: 'sm' }),
+                      'liquid-glass-shadow liquid-glass-backdrop min-h-[36px] cursor-pointer',
+                    )}
+                  >
                     <Upload className="w-3.5 h-3.5" />
-                    {isHi ? 'आयात' : 'Import'}
+                    <span>{isHi ? 'आयात' : 'Import'}</span>
                     <input type="file" accept=".json" className="hidden" onChange={handleImportFile} />
                   </label>
                 </div>
@@ -567,14 +586,16 @@ export const BirthProfileDrawer: React.FC<BirthProfileDrawerProps> = ({
                       ? 'अपनी कुंडलियों को सुरक्षित रखने, खोजने और सभी उपकरणों पर सिंक करने के लिए Google से साइन इन करें।'
                       : 'Sign in with Google to save, search, organize, and sync your horoscope profiles in real time with Firebase Firestore.'}
                   </p>
-                  <button
+                  <LiquidButton
                     type="button"
+                    variant="default"
+                    size="default"
                     onClick={() => { void onSignIn(); }}
-                    className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-md border border-[#D8CEBC] dark:border-[#3A342C] bg-white dark:bg-[#1B1815] text-[#1C1917] dark:text-[#F2EDE4] hover:bg-[#EFE9DC] dark:hover:bg-[#24201B]"
+                    className="font-semibold"
                   >
                     <GoogleLogoSVG className="w-4 h-4 shrink-0" />
-                    {isHi ? 'Google से साइन इन करें' : 'Sign in with Google'}
-                  </button>
+                    <span>{isHi ? 'Google से साइन इन करें' : 'Sign in with Google'}</span>
+                  </LiquidButton>
                 </div>
               ) : loadingProfiles ? (
                 <div className="space-y-2">
@@ -590,13 +611,14 @@ export const BirthProfileDrawer: React.FC<BirthProfileDrawerProps> = ({
                       ? 'पहले टैब में जन्म विवरण भरें और "क्लाउड में सहेजें" पर क्लिक करें।'
                       : 'Enter birth details in the first tab and click “Save to Firestore”.'}
                   </p>
-                  <button
+                  <LiquidButton
                     type="button"
+                    variant="primary"
+                    size="sm"
                     onClick={() => setTab('form')}
-                    className="px-3 py-1.5 text-xs font-medium rounded-md border border-[#9A3412] dark:border-[#D97706] text-[#9A3412] dark:text-[#F59E0B]"
                   >
                     {isHi ? 'पहली कुंडली बनाएँ' : 'Create First Chart'}
-                  </button>
+                  </LiquidButton>
                 </div>
               ) : (
                 <div className="divide-y divide-[#E2DACB] dark:divide-[#2D2924] border border-[#E2DACB] dark:border-[#2D2924] rounded-md">
@@ -630,14 +652,16 @@ export const BirthProfileDrawer: React.FC<BirthProfileDrawerProps> = ({
                           </div>
                         )}
                       </button>
-                      <button
+                      <LiquidButton
                         type="button"
+                        variant="ghost"
+                        size="icon"
                         onClick={() => onDeleteProfile(p.id)}
                         aria-label={`Delete ${p.name}`}
-                        className="p-2 text-[#6B6257] hover:text-[#B91C1C] dark:text-[#A39A8E] dark:hover:text-[#F87171]"
+                        className="h-9 w-9 text-[#6B6257] hover:text-[#B91C1C] dark:text-[#A39A8E] dark:hover:text-[#F87171] shrink-0"
                       >
                         <Trash2 className="w-4 h-4" />
-                      </button>
+                      </LiquidButton>
                     </div>
                   ))}
                 </div>

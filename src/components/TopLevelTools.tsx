@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, Play, Search, Trash2, XCircle } from 'lucide-react';
 import { formatDMS } from '../engine/astronomy.ts';
 import { FEATURE_PARITY_MATRIX, KNOWLEDGE_BASE } from '../engine/knowledge.ts';
@@ -27,10 +27,19 @@ import {
   trSadeSatiPhase,
   trTithi,
 } from '../lib/i18n.ts';
+import {
+  loadMatchmakingState,
+  loadPanchangDate,
+  loadPanchangLocation,
+  saveMatchmakingState,
+  savePanchangDate,
+  savePanchangLocation,
+} from '../lib/workspaceStorage.ts';
 import { DoshaRemedyCard } from './DoshaRemedyCard.tsx';
 import { GoogleLogoSVG } from './GoogleAuthControl.tsx';
 import { LiveLocationInput, type ResolvedLocation } from './LiveLocationInput.tsx';
 import { ModernDatePicker, ModernTimePicker } from './ModernDateTimePickers.tsx';
+import { LiquidButton } from './ui/button.tsx';
 
 export type { SavedMatchRecord };
 
@@ -63,37 +72,26 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
 }) => {
   const isHi = language === 'hi';
 
-  // Matchmaking state
-  const [boy, setBoy] = useState<BirthInput>({
-    name: 'Groom Chart',
-    gender: 'male',
-    birthDate: '1991-05-14',
-    birthTime: '08:45:00',
-    placeName: 'New Delhi, India',
-    latitude: 28.6139,
-    longitude: 77.209,
-    timezone: 'Asia/Kolkata',
-  });
-  const [girl, setGirl] = useState<BirthInput>({
-    name: 'Bride Chart',
-    gender: 'female',
-    birthDate: '1993-09-21',
-    birthTime: '17:15:00',
-    placeName: 'Jaipur, India',
-    latitude: 26.9124,
-    longitude: 75.7873,
-    timezone: 'Asia/Kolkata',
-  });
+  // Matchmaking state (persisted across refreshes)
+  const [boy, setBoy] = useState<BirthInput>(() => loadMatchmakingState().boy);
+  const [girl, setGirl] = useState<BirthInput>(() => loadMatchmakingState().girl);
   const [matchSavedMsg, setMatchSavedMsg] = useState<string | null>(null);
 
-  // Panchang state (supports live place search + GPS coordinates)
-  const [panDate, setPanDate] = useState<string>(() => new Date().toISOString().slice(0, 10));
-  const [panLocation, setPanLocation] = useState<ResolvedLocation>({
-    placeName: 'New Delhi, India',
-    latitude: 28.6139,
-    longitude: 77.209,
-    timezone: 'Asia/Kolkata',
-  });
+  // Panchang state (supports live place search + GPS coordinates, persisted across refreshes)
+  const [panDate, setPanDate] = useState<string>(() => loadPanchangDate());
+  const [panLocation, setPanLocation] = useState<ResolvedLocation>(() => loadPanchangLocation());
+
+  useEffect(() => {
+    saveMatchmakingState(boy, girl);
+  }, [boy, girl]);
+
+  useEffect(() => {
+    savePanchangDate(panDate);
+  }, [panDate]);
+
+  useEffect(() => {
+    savePanchangLocation(panLocation);
+  }, [panLocation]);
 
   // Knowledge Base state
   const [kbQuery, setKbQuery] = useState('');
@@ -160,29 +158,31 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
               <div
                 role="group"
                 aria-label="Mangal Dosha house convention"
-                className="inline-flex p-1 rounded-md bg-[#EFE9DC] dark:bg-[#1E1B17]"
+                className="inline-flex items-center gap-1 p-1 rounded-lg bg-zinc-200/50 dark:bg-white/[0.05]"
               >
                 {([
                   ['north', isHi ? 'उत्तर · 1,4,7,8,12' : 'North · 1,4,7,8,12'],
                   ['south', isHi ? 'दक्षिण · 1,2,4,7,8,12' : 'South · 1,2,4,7,8,12'],
                 ] as const).map(([schoolKey, label]) => (
-                  <button
+                  <LiquidButton
                     key={schoolKey}
                     type="button"
+                    size="sm"
+                    active={(settings.mangalDoshaSchool ?? 'north') === schoolKey}
+                    variant={(settings.mangalDoshaSchool ?? 'north') === schoolKey ? 'primary' : 'ghost'}
+                    aria-pressed={(settings.mangalDoshaSchool ?? 'north') === schoolKey}
                     onClick={() => onChangeMangalSchool(schoolKey)}
-                    className={`px-2.5 py-1 text-xs font-mono font-medium rounded whitespace-nowrap transition-colors ${
-                      (settings.mangalDoshaSchool ?? 'north') === schoolKey
-                        ? 'bg-[#FBF9F5] dark:bg-[#2B2620] text-[#9A3412] dark:text-[#F59E0B]'
-                        : 'text-[#6B6257] dark:text-[#A39A8E] hover:text-[#1C1917] dark:hover:text-[#F2EDE4]'
-                    }`}
+                    className="min-h-[30px] px-2.5 py-1 font-mono"
                   >
                     {label}
-                  </button>
+                  </LiquidButton>
                 ))}
               </div>
             )}
-            <button
+            <LiquidButton
               type="button"
+              variant="primary"
+              size="default"
               onClick={async () => {
                 setMatchSavedMsg(null);
                 try {
@@ -198,13 +198,15 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
                   setMatchSavedMsg(err instanceof Error ? err.message : 'Unable to save matchmaking report.');
                 }
               }}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-md bg-[#9A3412] hover:bg-[#7C2D12] dark:bg-[#D97706] dark:hover:bg-[#B45309] text-white transition-colors whitespace-nowrap"
+              className="font-semibold"
             >
               {!userEmail && <GoogleLogoSVG className="w-3.5 h-3.5 shrink-0 bg-white rounded-full p-0.5" />}
-              {userEmail
-                ? isHi ? 'क्लाउड में सहेजें' : 'Save Report to Firestore'
-                : isHi ? 'सहेजने के लिए Google साइन इन' : 'Sign in with Google to Save'}
-            </button>
+              <span>
+                {userEmail
+                  ? isHi ? 'क्लाउड में सहेजें' : 'Save Report to Firestore'
+                  : isHi ? 'सहेजने के लिए Google साइन इन' : 'Sign in with Google to Save'}
+              </span>
+            </LiquidButton>
           </div>
         </div>
 
@@ -442,14 +444,16 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
                     <span className="mx-2 text-[#8A8073]">·</span>
                     <span className="font-mono font-semibold text-[#9A3412] dark:text-[#F59E0B]">{m.totalScore} / 36</span>
                   </button>
-                  <button
+                  <LiquidButton
                     type="button"
+                    variant="ghost"
+                    size="icon"
                     onClick={() => onDeleteMatch(m.id)}
                     aria-label="Delete saved match"
-                    className="p-1 text-[#6B6257] hover:text-[#B91C1C]"
+                    className="h-9 w-9 text-[#6B6257] hover:text-[#B91C1C] shrink-0"
                   >
                     <Trash2 className="w-4 h-4" />
-                  </button>
+                  </LiquidButton>
                 </div>
               ))}
             </div>
@@ -663,18 +667,17 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
           </div>
           <div className="flex flex-wrap gap-1.5">
             {traditions.map((tr) => (
-              <button
+              <LiquidButton
                 key={tr}
                 type="button"
+                size="sm"
+                active={kbTradition === tr}
+                variant={kbTradition === tr ? 'primary' : 'default'}
+                aria-pressed={kbTradition === tr}
                 onClick={() => setKbTradition(tr)}
-                className={`px-3 py-1.5 text-xs rounded-md border whitespace-nowrap ${
-                  kbTradition === tr
-                    ? 'bg-[#9A3412] dark:bg-[#D97706] text-white border-[#9A3412] dark:border-[#D97706]'
-                    : 'border-[#D8CEBC] dark:border-[#342E27] text-[#575047] dark:text-[#B8AFA3]'
-                }`}
               >
                 {tr === 'All' && isHi ? 'सभी' : tr}
-              </button>
+              </LiquidButton>
             ))}
           </div>
         </div>
@@ -724,24 +727,23 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
               : 'Execute the 1,038-case deterministic regression suite, inspect the feature parity matrix, and review REST endpoints.'}
           </p>
         </div>
-        <div className="inline-flex p-1 rounded-md bg-[#EFE9DC] dark:bg-[#1E1B17]">
+        <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-zinc-200/50 dark:bg-white/[0.05]">
           {([
             ['runner', isHi ? '1,038-परीक्षण सत्यापन' : '1,038-Case Validation Runner'],
             ['parity', isHi ? 'फीचर मैट्रिक्स' : 'Feature Parity Matrix'],
             ['api', isHi ? 'REST API एवं गाइड' : 'REST API & User Guide'],
           ] as const).map(([key, label]) => (
-            <button
+            <LiquidButton
               key={key}
               type="button"
+              size="sm"
+              active={valTab === key}
+              variant={valTab === key ? 'primary' : 'ghost'}
+              aria-pressed={valTab === key}
               onClick={() => setValTab(key)}
-              className={`px-3 py-1.5 text-xs font-medium rounded whitespace-nowrap ${
-                valTab === key
-                  ? 'bg-[#FBF9F5] dark:bg-[#2B2620] text-[#1C1917] dark:text-[#F2EDE4]'
-                  : 'text-[#6B6257] dark:text-[#A39A8E]'
-              }`}
             >
               {label}
-            </button>
+            </LiquidButton>
           ))}
         </div>
       </div>
@@ -754,17 +756,21 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
                 ? 'यह सूट 1,038 निर्धारित परीक्षण चलाता है — जिनमें J2000 पंचांग शुद्धता, लाहिड़ी/केपी/रमन अयनांश, ऐतिहासिक समय क्षेत्र, अष्टकवर्ग 337-बिंदु नियम, केपी 249, 36-गुण मिलान, और कैलिब्रेटेड दोष भंग नियम शामिल हैं।'
                 : 'Runs 1,038 reproducible test cases covering JPL/Swiss Ephemeris J2000.0 anchors, Lahiri/KP/Raman/Sayana ayanamsas, historical IANA DST time zones, leap years, midnight births, Rashi/Nakshatra/Varga boundaries, high-latitude polar fallback, Ashtakavarga 337-bindu invariance, KP 249 continuity, 36-Guna Matchmaking, calibrated Dosha Bhanga, and Panchang.'}
             </div>
-            <button
+            <LiquidButton
               type="button"
+              variant="primary"
+              size="default"
               disabled={valRunning}
               onClick={handleRunValidation}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-md bg-[#9A3412] dark:bg-[#D97706] text-white whitespace-nowrap disabled:opacity-50"
+              className="font-semibold"
             >
               <Play className="w-3.5 h-3.5" />
-              {valRunning
-                ? isHi ? '1,038 परीक्षण चल रहे हैं...' : 'Executing 1,038 Cases...'
-                : isHi ? '1,038-परीक्षण सूट चलाएँ' : 'Run 1,038-Case Validation Suite'}
-            </button>
+              <span>
+                {valRunning
+                  ? isHi ? '1,038 परीक्षण चल रहे हैं...' : 'Executing 1,038 Cases...'
+                  : isHi ? '1,038-परीक्षण सूट चलाएँ' : 'Run 1,038-Case Validation Suite'}
+              </span>
+            </LiquidButton>
           </div>
 
           {valReport && (

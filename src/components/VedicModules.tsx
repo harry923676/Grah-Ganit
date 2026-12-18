@@ -25,6 +25,7 @@ import {
 } from '../lib/i18n.ts';
 import { DoshaRemedyCard } from './DoshaRemedyCard.tsx';
 import { KundaliChartSVG, type ChartPlanetToken } from './KundaliChartSVG.tsx';
+import { LiquidButton } from './ui/button.tsx';
 
 interface VedicModuleProps {
   bundle: KundaliBundle;
@@ -205,13 +206,14 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
                   {isHi ? 'स्थित ग्रह' : 'Occupants'}: {housePlanets.length > 0 ? housePlanets.map((p) => trPlanet(p.id, language)).join(', ') : (isHi ? 'रिक्त' : 'Empty')}
                 </span>
               </div>
-              <button
+              <LiquidButton
                 type="button"
+                variant="ghost"
+                size="sm"
                 onClick={() => setSelectedHouse(null)}
-                className="text-[#6B6257] dark:text-[#A39A8E] hover:underline"
               >
                 {isHi ? 'चयन हटाएँ' : 'Clear Selection'}
-              </button>
+              </LiquidButton>
             </div>
           )}
         </section>
@@ -485,18 +487,18 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
             <div>
               <div className="flex flex-wrap gap-1.5 mb-4">
                 {codes.map((c) => (
-                  <button
+                  <LiquidButton
                     key={c}
                     type="button"
+                    size="sm"
+                    active={selectedDiv === c}
+                    variant={selectedDiv === c ? 'primary' : 'default'}
+                    aria-pressed={selectedDiv === c}
                     onClick={() => setSelectedDiv(c)}
-                    className={`px-2.5 py-1 text-xs font-mono rounded border transition-colors whitespace-nowrap ${
-                      selectedDiv === c
-                        ? 'bg-[#9A3412] dark:bg-[#D97706] text-white border-[#9A3412] dark:border-[#D97706]'
-                        : 'border-[#D8CEBC] dark:border-[#342E27] text-[#1C1917] dark:text-[#F2EDE4] hover:bg-[#F3EFE6] dark:hover:bg-[#1E1B17]'
-                    }`}
+                    className="min-h-[32px] px-2.5 py-1 font-mono"
                   >
                     {c}
-                  </button>
+                  </LiquidButton>
                 ))}
               </div>
               <h3 className="font-serif text-xl font-semibold">
@@ -589,20 +591,19 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
                 : 'Six-fold planetary strength (BPHS Ch. 27) and 337-bindu Sarvashtakavarga matrix (BPHS Ch. 66–72).'}
             </p>
           </div>
-          <div className="inline-flex p-1 rounded-md bg-[#EFE9DC] dark:bg-[#1E1B17]">
+          <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-zinc-200/50 dark:bg-white/[0.05]">
             {(['shadbala', 'bhavabala', 'ashtakavarga'] as const).map((t) => (
-              <button
+              <LiquidButton
                 key={t}
                 type="button"
+                size="sm"
+                active={strengthSubTab === t}
+                variant={strengthSubTab === t ? 'primary' : 'ghost'}
+                aria-pressed={strengthSubTab === t}
                 onClick={() => setStrengthSubTab(t)}
-                className={`px-3 py-1.5 text-xs font-medium rounded whitespace-nowrap ${
-                  strengthSubTab === t
-                    ? 'bg-[#FBF9F5] dark:bg-[#2B2620] text-[#1C1917] dark:text-[#F2EDE4]'
-                    : 'text-[#6B6257] dark:text-[#A39A8E]'
-                }`}
               >
                 {subLabels[t]}
-              </button>
+              </LiquidButton>
             ))}
           </div>
         </div>
@@ -790,47 +791,46 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
               <div
                 role="group"
                 aria-label="Mangal Dosha house convention"
-                className="inline-flex p-1 rounded-md bg-[#EFE9DC] dark:bg-[#1E1B17]"
+                className="inline-flex items-center gap-1 p-1 rounded-lg bg-zinc-200/50 dark:bg-white/[0.05]"
               >
                 {([
                   ['north', isHi ? 'उत्तर · 1,4,7,8,12' : 'North · 1,4,7,8,12'],
                   ['south', isHi ? 'दक्षिण · 1,2,4,7,8,12' : 'South · 1,2,4,7,8,12'],
                 ] as const).map(([schoolKey, label]) => (
-                  <button
+                  <LiquidButton
                     key={schoolKey}
                     type="button"
+                    size="sm"
+                    active={activeMangalSchool === schoolKey}
+                    variant={activeMangalSchool === schoolKey ? 'primary' : 'ghost'}
+                    aria-pressed={activeMangalSchool === schoolKey}
                     onClick={() => onChangeMangalSchool(schoolKey)}
-                    className={`px-2.5 py-1 text-xs font-mono font-medium rounded whitespace-nowrap transition-colors ${
-                      activeMangalSchool === schoolKey
-                        ? 'bg-[#FBF9F5] dark:bg-[#2B2620] text-[#9A3412] dark:text-[#F59E0B]'
-                        : 'text-[#6B6257] dark:text-[#A39A8E] hover:text-[#1C1917] dark:hover:text-[#F2EDE4]'
-                    }`}
+                    className="min-h-[30px] px-2.5 py-1 font-mono"
                   >
                     {label}
-                  </button>
+                  </LiquidButton>
                 ))}
               </div>
             </div>
           )}
 
-          <div className="inline-flex p-1 rounded-md bg-[#EFE9DC] dark:bg-[#1E1B17]">
+          <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-zinc-200/50 dark:bg-white/[0.05]">
             {([
               ['present', `${isHi ? 'सक्रिय' : 'Active'} (${bundle.yogas.filter((y) => y.present).length})`],
               ['dosha', `${isHi ? 'दोष जांच' : 'Dosha Checks'} (${bundle.yogas.filter((y) => y.category === 'Dosha').length})`],
               ['all', `${isHi ? 'सभी' : 'All Checked'} (${bundle.yogas.length})`],
             ] as const).map(([key, label]) => (
-              <button
+              <LiquidButton
                 key={key}
                 type="button"
+                size="sm"
+                active={yogaFilter === key}
+                variant={yogaFilter === key ? 'primary' : 'ghost'}
+                aria-pressed={yogaFilter === key}
                 onClick={() => setYogaFilter(key)}
-                className={`px-3 py-1.5 text-xs font-medium rounded whitespace-nowrap ${
-                  yogaFilter === key
-                    ? 'bg-[#FBF9F5] dark:bg-[#2B2620] text-[#1C1917] dark:text-[#F2EDE4]'
-                    : 'text-[#6B6257] dark:text-[#A39A8E]'
-                }`}
               >
                 {label}
-              </button>
+              </LiquidButton>
             ))}
           </div>
         </div>

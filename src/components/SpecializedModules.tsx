@@ -24,11 +24,13 @@ import {
 } from '../lib/i18n.ts';
 import { exportPatrikaPdf, printDossierViaIframe } from '../lib/pdfExport.ts';
 import { apiUrl } from '../lib/platform.ts';
+import { loadCompareInput, saveCompareInput } from '../lib/workspaceStorage.ts';
 import type { SavedCloudProfile } from './BirthProfileDrawer.tsx';
 import { DoshaRemedyCard } from './DoshaRemedyCard.tsx';
 import { GoogleLogoSVG } from './GoogleAuthControl.tsx';
 import { KundaliChartSVG, type ChartPlanetToken } from './KundaliChartSVG.tsx';
 import { ModernDatePicker, ModernTimePicker } from './ModernDateTimePickers.tsx';
+import { LiquidButton } from './ui/button.tsx';
 
 interface SpecializedProps {
   bundle: KundaliBundle;
@@ -88,16 +90,11 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
   }, [worksheetWidgets]);
 
   // Chart comparison state (compare active bundle against another profile or custom date)
-  const [compareInput, setCompareInput] = useState<BirthInput>({
-    name: 'Comparison Chart (Partner / Transit)',
-    gender: 'unspecified',
-    birthDate: '1994-11-22',
-    birthTime: '14:20:00',
-    placeName: 'Mumbai, India',
-    latitude: 19.076,
-    longitude: 72.8777,
-    timezone: 'Asia/Kolkata',
-  });
+  const [compareInput, setCompareInput] = useState<BirthInput>(() => loadCompareInput());
+
+  useEffect(() => {
+    saveCompareInput(compareInput);
+  }, [compareInput]);
 
   const lkData = useMemo(
     () => computeLalKitab(bundle.vedicPlanets, birthYear, targetYear),
@@ -603,15 +600,16 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
                 : 'Every reading below is triggered strictly from calculated Kundali parameters (house lords, dignities, Shadbala, Ashtakavarga, Vargas, KP Sub Lords, and Dashas) with classical scripture attribution.'}
             </p>
           </div>
-          <button
+          <LiquidButton
             type="button"
+            variant="default"
+            size="default"
             disabled={aiLoading}
             onClick={handleExplainWithAI}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-md border border-[#9A3412] dark:border-[#D97706] text-[#9A3412] dark:text-[#F59E0B] hover:bg-[#9A3412]/10 transition-colors whitespace-nowrap disabled:opacity-50"
           >
             <Sparkles className="w-3.5 h-3.5" />
-            {aiLoading ? (isHi ? 'व्याख्या तैयार हो रही है...' : 'Synthesizing Rules...') : t.explainAi}
-          </button>
+            <span>{aiLoading ? (isHi ? 'व्याख्या तैयार हो रही है...' : 'Synthesizing Rules...') : t.explainAi}</span>
+          </LiquidButton>
         </div>
 
         {aiError && (
@@ -626,13 +624,14 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
               <h3 className="font-serif text-lg font-semibold text-[#9A3412] dark:text-[#F59E0B]">
                 {isHi ? 'आपके कुंडली नियमों का सरल भाषा सारांश' : 'Plain-Language Synthesis of Your Deterministic Rules'}
               </h3>
-              <button
+              <LiquidButton
                 type="button"
+                variant="ghost"
+                size="sm"
                 onClick={() => setAiExplanation(null)}
-                className="text-xs text-[#6B6257] hover:underline"
               >
                 {isHi ? 'बंद करें' : 'Dismiss'}
-              </button>
+              </LiquidButton>
             </div>
             <div className="text-sm leading-relaxed text-[#1C1917] dark:text-[#E5DFD5] whitespace-pre-line max-w-3xl">
               {aiExplanation.text}
@@ -645,18 +644,17 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
 
         <div className="flex flex-wrap gap-1.5">
           {categories.map((cat) => (
-            <button
+            <LiquidButton
               key={cat}
               type="button"
+              size="sm"
+              active={predCategory === cat}
+              variant={predCategory === cat ? 'primary' : 'default'}
+              aria-pressed={predCategory === cat}
               onClick={() => setPredCategory(cat)}
-              className={`px-3 py-1.5 text-xs rounded-md border transition-colors whitespace-nowrap ${
-                predCategory === cat
-                  ? 'bg-[#9A3412] dark:bg-[#D97706] text-white border-[#9A3412] dark:border-[#D97706]'
-                  : 'border-[#D8CEBC] dark:border-[#342E27] text-[#575047] dark:text-[#B8AFA3] hover:bg-[#F3EFE6] dark:hover:bg-[#1E1B17]'
-              }`}
             >
               {trPredCategory(cat, language)}
-            </button>
+            </LiquidButton>
           ))}
         </div>
 
@@ -748,8 +746,10 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
               onChange={(e) => setWsTitle(e.target.value)}
               className="px-3 py-1.5 text-xs rounded-md border border-[#D8CEBC] dark:border-[#342E27] bg-white dark:bg-[#1B1815]"
             />
-            <button
+            <LiquidButton
               type="button"
+              variant="primary"
+              size="sm"
               onClick={async () => {
                 setWsMessage(null);
                 try {
@@ -763,11 +763,11 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
                   setWsMessage(err instanceof Error ? err.message : 'Unable to save worksheet layout.');
                 }
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-md bg-[#9A3412] hover:bg-[#7C2D12] dark:bg-[#D97706] dark:hover:bg-[#B45309] text-white transition-colors whitespace-nowrap"
+              className="min-h-[34px] font-semibold"
             >
               {!userEmail && <GoogleLogoSVG className="w-3.5 h-3.5 shrink-0 bg-white rounded-full p-0.5" />}
-              {userEmail ? (isHi ? 'लेआउट सहेजें' : 'Save Layout') : (isHi ? 'सहेजने के लिए Google साइन इन' : 'Sign in with Google to Save')}
-            </button>
+              <span>{userEmail ? (isHi ? 'लेआउट सहेजें' : 'Save Layout') : (isHi ? 'सहेजने के लिए Google साइन इन' : 'Sign in with Google to Save')}</span>
+            </LiquidButton>
           </div>
         </div>
 
@@ -775,18 +775,17 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
 
         <div className="flex flex-wrap gap-2">
           {ALL_WORKSHEET_WIDGETS.map((w) => (
-            <button
+            <LiquidButton
               key={w.id}
               type="button"
+              size="sm"
+              active={widgets.includes(w.id)}
+              variant={widgets.includes(w.id) ? 'primary' : 'default'}
+              aria-pressed={widgets.includes(w.id)}
               onClick={() => toggleWidget(w.id)}
-              className={`px-3 py-1.5 text-xs rounded-md border transition-colors whitespace-nowrap ${
-                widgets.includes(w.id)
-                  ? 'border-[#9A3412] dark:border-[#D97706] bg-[#9A3412]/10 text-[#9A3412] dark:text-[#F59E0B] font-medium'
-                  : 'border-[#D8CEBC] dark:border-[#342E27] text-[#6B6257] dark:text-[#A39A8E]'
-              }`}
             >
               {widgets.includes(w.id) ? '✓ ' : '+ '}{isHi ? w.hi : w.en}
-            </button>
+            </LiquidButton>
           ))}
         </div>
 
@@ -1067,24 +1066,27 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
-          <button
+          <LiquidButton
             type="button"
+            variant="primary"
+            size="default"
             disabled={Boolean(pdfProgress)}
             onClick={() => { void handleDownloadPdf(); }}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-md bg-[#9A3412] hover:bg-[#7C2D12] dark:bg-[#D97706] dark:hover:bg-[#B45309] text-white transition-colors whitespace-nowrap disabled:opacity-60"
+            className="font-semibold"
           >
             {pdfProgress ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
-            {pdfProgress || t.downloadPdf}
-          </button>
-          <button
+            <span>{pdfProgress || t.downloadPdf}</span>
+          </LiquidButton>
+          <LiquidButton
             type="button"
+            variant="default"
+            size="default"
             disabled={Boolean(pdfProgress)}
             onClick={handlePrintDossier}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-md border border-[#D8CEBC] dark:border-[#342E27] text-[#1C1917] dark:text-[#F2EDE4] hover:bg-[#EFE9DC] dark:hover:bg-[#221E1A] transition-colors whitespace-nowrap disabled:opacity-60"
           >
             <Printer className="w-4 h-4" />
-            {t.printNow}
-          </button>
+            <span>{t.printNow}</span>
+          </LiquidButton>
         </div>
       </div>
 

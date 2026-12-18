@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import type { User } from 'firebase/auth';
 import { Bookmark, ChevronDown, HeartHandshake, Loader2, LogOut, SlidersHorizontal } from 'lucide-react';
 import type { LanguageCode } from '../engine/types.ts';
+import { LiquidButton } from './ui/button.tsx';
 
 export const GoogleLogoSVG: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
   <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
@@ -77,20 +78,22 @@ export const GoogleAuthControl: React.FC<GoogleAuthControlProps> = ({
 
   if (!user) {
     return (
-      <button
+      <LiquidButton
         type="button"
+        variant="default"
+        size="sm"
         onClick={onSignIn}
         disabled={signingIn}
-        className="inline-flex items-center gap-1.5 sm:gap-2 min-h-[40px] sm:min-h-0 px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-md border border-[#D8CEBC] dark:border-[#3A342C] bg-white dark:bg-[#1B1815] text-[#1C1917] dark:text-[#F2EDE4] hover:bg-[#F3EFE6] dark:hover:bg-[#24201B] transition-colors whitespace-nowrap shrink-0 disabled:opacity-60"
+        className="min-h-[38px] sm:min-h-[34px] px-2.5 sm:px-3 shrink-0"
       >
         {signingIn ? (
-          <Loader2 className="w-3.5 h-3.5 animate-spin text-[#9A3412] dark:text-[#F59E0B]" />
+          <Loader2 className="w-3.5 h-3.5 animate-spin" />
         ) : (
           <GoogleLogoSVG className="w-3.5 h-3.5 shrink-0" />
         )}
         <span className="lg:hidden">{language === 'hi' ? 'साइन इन' : 'Sign in'}</span>
         <span className="hidden lg:inline">{language === 'hi' ? 'गूगल साइन इन' : 'Sign in with Google'}</span>
-      </button>
+      </LiquidButton>
     );
   }
 
@@ -105,12 +108,14 @@ export const GoogleAuthControl: React.FC<GoogleAuthControlProps> = ({
 
   return (
     <div ref={containerRef} className="relative shrink-0">
-      <button
+      <LiquidButton
         type="button"
+        variant="default"
+        size="sm"
         onClick={() => setMenuOpen((prev) => !prev)}
         aria-expanded={menuOpen}
         aria-haspopup="menu"
-        className="inline-flex items-center gap-2 pl-1.5 pr-2.5 py-1 text-xs font-medium rounded-md border border-[#D8CEBC] dark:border-[#3A342C] bg-white dark:bg-[#1B1815] text-[#1C1917] dark:text-[#F2EDE4] hover:bg-[#F3EFE6] dark:hover:bg-[#24201B] transition-colors whitespace-nowrap"
+        className="min-h-[38px] sm:min-h-[34px] pl-1.5 pr-2.5 py-1"
       >
         {user.photoURL && !imgError ? (
           <img
@@ -118,16 +123,16 @@ export const GoogleAuthControl: React.FC<GoogleAuthControlProps> = ({
             alt={displayName}
             referrerPolicy="no-referrer"
             onError={() => setImgError(true)}
-            className="w-6 h-6 rounded-full object-cover border border-[#E2DACB] dark:border-[#342E27]"
+            className="w-6 h-6 rounded-full object-cover border border-input"
           />
         ) : (
-          <span className="w-7 h-7 rounded-full bg-[#9A3412] dark:bg-[#D97706] text-white text-xs font-semibold inline-flex items-center justify-center">
+          <span className="w-6 h-6 rounded-full bg-zinc-800 dark:bg-zinc-200 text-white dark:text-zinc-900 text-xs font-semibold inline-flex items-center justify-center">
             {initials || 'U'}
           </span>
         )}
         <span className="hidden sm:inline max-w-[110px] truncate">{firstName}</span>
-        <ChevronDown className="w-3.5 h-3.5 text-[#6B6257] dark:text-[#A39A8E]" />
-      </button>
+        <ChevronDown className="w-3.5 h-3.5 opacity-70" />
+      </LiquidButton>
 
       {menuOpen && (
         <div
@@ -143,70 +148,78 @@ export const GoogleAuthControl: React.FC<GoogleAuthControlProps> = ({
             </div>
           </div>
 
-          <div className="py-1 text-xs">
-            <button
+          <div className="p-1 space-y-0.5 text-xs">
+            <LiquidButton
               type="button"
               role="menuitem"
+              variant="ghost"
+              size="sm"
               onClick={() => {
                 setMenuOpen(false);
                 onOpenSavedCharts();
               }}
-              className="w-full px-3.5 py-2 text-left flex items-center justify-between hover:bg-[#EFE9DC] dark:hover:bg-[#24201B] text-[#1C1917] dark:text-[#F2EDE4]"
+              className="w-full justify-between px-3 py-2"
             >
               <span className="inline-flex items-center gap-2">
-                <Bookmark className="w-3.5 h-3.5 text-[#9A3412] dark:text-[#F59E0B]" />
-                {language === 'hi' ? 'सहेजी गई कुंडलियाँ' : 'Saved Kundalis'}
+                <Bookmark className="w-3.5 h-3.5 opacity-80" />
+                <span>{language === 'hi' ? 'सहेजी गई कुंडलियाँ' : 'Saved Kundalis'}</span>
               </span>
-              <span className="font-mono tabular-nums text-xs text-[#6B6257] dark:text-[#A39A8E]">
+              <span className="font-mono tabular-nums text-xs opacity-65">
                 {savedProfilesCount}
               </span>
-            </button>
+            </LiquidButton>
 
-            <button
+            <LiquidButton
               type="button"
               role="menuitem"
+              variant="ghost"
+              size="sm"
               onClick={() => {
                 setMenuOpen(false);
                 onOpenMatches();
               }}
-              className="w-full px-3.5 py-2 text-left flex items-center justify-between hover:bg-[#EFE9DC] dark:hover:bg-[#24201B] text-[#1C1917] dark:text-[#F2EDE4]"
+              className="w-full justify-between px-3 py-2"
             >
               <span className="inline-flex items-center gap-2">
-                <HeartHandshake className="w-3.5 h-3.5 text-[#9A3412] dark:text-[#F59E0B]" />
-                {language === 'hi' ? 'कुंडली मिलान रिपोर्ट' : 'Saved Match Reports'}
+                <HeartHandshake className="w-3.5 h-3.5 opacity-80" />
+                <span>{language === 'hi' ? 'कुंडली मिलान रिपोर्ट' : 'Saved Match Reports'}</span>
               </span>
-              <span className="font-mono tabular-nums text-xs text-[#6B6257] dark:text-[#A39A8E]">
+              <span className="font-mono tabular-nums text-xs opacity-65">
                 {savedMatchesCount}
               </span>
-            </button>
+            </LiquidButton>
 
-            <button
+            <LiquidButton
               type="button"
               role="menuitem"
+              variant="ghost"
+              size="sm"
               onClick={() => {
                 setMenuOpen(false);
                 onOpenWorksheet();
               }}
-              className="w-full px-3.5 py-2 text-left flex items-center gap-2 hover:bg-[#EFE9DC] dark:hover:bg-[#24201B] text-[#1C1917] dark:text-[#F2EDE4]"
+              className="w-full justify-start px-3 py-2"
             >
-              <SlidersHorizontal className="w-3.5 h-3.5 text-[#9A3412] dark:text-[#F59E0B]" />
+              <SlidersHorizontal className="w-3.5 h-3.5 opacity-80" />
               <span>{language === 'hi' ? 'कस्टम वर्कशीट लेआउट' : 'Saved Worksheet Layout'}</span>
-            </button>
+            </LiquidButton>
           </div>
 
-          <div className="border-t border-[#E2DACB] dark:border-[#2D2924] py-1">
-            <button
+          <div className="border-t border-[#E2DACB] dark:border-[#2D2924] p-1">
+            <LiquidButton
               type="button"
               role="menuitem"
+              variant="ghost"
+              size="sm"
               onClick={() => {
                 setMenuOpen(false);
                 onSignOut();
               }}
-              className="w-full px-3.5 py-2 text-left text-xs font-medium text-[#B91C1C] dark:text-[#F87171] hover:bg-[#EFE9DC] dark:hover:bg-[#24201B] inline-flex items-center gap-2"
+              className="w-full justify-start px-3 py-2 text-[#B91C1C] dark:text-[#F87171]"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>{language === 'hi' ? 'साइन आउट' : 'Sign Out'}</span>
-            </button>
+            </LiquidButton>
           </div>
         </div>
       )}

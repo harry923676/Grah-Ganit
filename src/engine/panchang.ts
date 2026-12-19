@@ -5,6 +5,8 @@ import {
   computeBodyApparentEcliptic,
   computeHouseCusps,
   findAngularCrossing,
+  formatUtcToLocalDateIso,
+  formatUtcToLocalShortDate,
   formatUtcToLocalTime,
   norm360,
 } from './astronomy.ts';
@@ -17,6 +19,28 @@ const RAHU_KAAL_OCTANT = [8, 2, 7, 5, 6, 4, 3];
 const YAMAGANDA_OCTANT = [5, 4, 3, 2, 1, 7, 6];
 const GULIKA_OCTANT = [7, 6, 5, 4, 3, 2, 1];
 
+function getKaranaNameByIndex(karanaNum: number): string {
+  const k = ((karanaNum % 60) + 60) % 60;
+  if (k === 0) return 'Kimstughna';
+  if (k === 57) return 'Shakuni';
+  if (k === 58) return 'Chatushpada';
+  if (k === 59) return 'Naga';
+  return KARANA_MOVABLE[(k - 1) % 7];
+}
+
+function formatCrossing(
+  utcDate: Date | null,
+  timezone: string,
+  baseDateIso: string,
+): { time: string | null; dateTime: string | null; isSameDay: boolean } {
+  if (!utcDate) return { time: null, dateTime: null, isSameDay: false };
+  const time = formatUtcToLocalTime(utcDate, timezone);
+  const crossingDateIso = formatUtcToLocalDateIso(utcDate, timezone);
+  const isSameDay = crossingDateIso === baseDateIso;
+  const dateTime = isSameDay ? time : `${formatUtcToLocalShortDate(utcDate, timezone)}, ${time}`;
+  return { time, dateTime, isSameDay };
+}
+
 export function computePanchang(
   dateIso: string,
   placeName: string,
@@ -25,6 +49,7 @@ export function computePanchang(
   timezone: string,
   ayanamsa: AyanamsaId = 'lahiri',
   natalMoonRashiIndex?: number,
+  referenceDate?: Date,
 ): PanchangData {
   const input: BirthInput = {
     name: 'Panchang Moment',
@@ -46,10 +71,14 @@ export function computePanchang(
 
   const { astro, time: initialTime, ramcDeg } = computeAstronomicalContext(input, settings);
 
-  // Anchor Panchang to local sunrise (authentic Vedic Panchang rule), falling back to 06:00 local
+  // Anchor solar/lunar timings, Vara & Muhurat octants to local sunrise (authentic Vedic rule)
   const sunriseDate = astro.sunriseUtc ? new Date(astro.sunriseUtc) : astro.utcDate;
   const sunsetDate = astro.sunsetUtc ? new Date(astro.sunsetUtc) : new Date(sunriseDate.getTime() + 12 * 3600000);
-  const evalTime = Astronomy.MakeTime(sunriseDate);
+
+  // When a live referenceDate is provided for today's date, evaluate running limbs at that exact moment
+  const evaluationMode: 'live' | 'sunrise' = referenceDate ? 'live' : 'sunrise';
+  const evalDate = referenceDate ?? sunriseDate;
+  const evalTime = Astronomy.MakeTime(evalDate);
 
   const ay = computeAyanamsa(evalTime, ayanamsa);
   const sunTrop = computeBodyApparentEcliptic('Sun', evalTime, 'true').lon;
@@ -57,7 +86,7 @@ export function computePanchang(
   const sunSid = norm360(sunTrop - ay);
   const moonSid = norm360(moonTrop - ay);
 
-  // 1. Vara (Weekday at sunrise)
+  // 1. Vara (Weekday at local date)
   const localDayNum = new Date(
     Date.UTC(Number(dateIso.slice(0, 4)), Number(dateIso.slice(5, 7)) - 1, Number(dateIso.slice(8, 10))),
   ).getUTCDay();
@@ -66,48 +95,84 @@ export function computePanchang(
   // 2. Tithi (Moon - Sun) / 12°
   const tithiAngle = norm360(moonSid - sunSid);
   const tithiIdx = Math.floor(tithiAngle / 12) % 30;
+  const nextTithiIdx = (tithiIdx + 1) % 30;
   const tithiElapsed = ((tithiAngle % 12) / 12) * 100;
   const nextTithiTarget = ((tithiIdx + 1) * 12) % 360;
-  const tithiEndUtc = findAngularCrossing(sunriseDate, 36, nextTithiTarget, (t) => {
+  const tithiEndUtc = findAngularCrossing(evalDate, 36, nextTithiTarget, (t) => {
     const m = computeBodyApparentEcliptic('Moon', t, 'true').lon;
     const s = computeBodyApparentEcliptic('Sun', t, 'true').lon;
     return norm360(m - s);
   });
+  const tithiCross = formatCrossing(tithiEndUtc, timezone, dateIso);
 
   // 3. Nakshatra (Moon sidereal / 13°20')
   const nakSpan = 360 / 27;
   const nakIdx = Math.floor(moonSid / nakSpan) % 27;
+  const nextNakIdx = (nakIdx + 1) % 27;
   const nakPos = moonSid - nakIdx * nakSpan;
   const nakElapsed = (nakPos / nakSpan) * 100;
   const pada = Math.min(4, Math.floor(nakPos / (nakSpan / 4)) + 1);
   const nextNakTarget = norm360((nakIdx + 1) * nakSpan);
-  const nakEndUtc = findAngularCrossing(sunriseDate, 36, nextNakTarget, (t) => {
+  const nakEndUtc = findAngularCrossing(evalDate, 36, nextNakTarget, (t) => {
     const m = computeBodyApparentEcliptic('Moon', t, 'true').lon;
     const a = computeAyanamsa(t, ayanamsa);
     return norm360(m - a);
   });
+  const nakCross = formatCrossing(nakEndUtc, timezone, dateIso);
 
   // 4. Nitya Yoga (Sun + Moon sidereal) / 13°20'
   const yogaAngle = norm360(sunSid + moonSid);
   const yogaIdx = Math.floor(yogaAngle / nakSpan) % 27;
+  const nextYogaIdx = (yogaIdx + 1) % 27;
   const yogaElapsed = ((yogaAngle % nakSpan) / nakSpan) * 100;
   const nextYogaTarget = norm360((yogaIdx + 1) * nakSpan);
-  const yogaEndUtc = findAngularCrossing(sunriseDate, 36, nextYogaTarget, (t) => {
+  const yogaEndUtc = findAngularCrossing(evalDate, 36, nextYogaTarget, (t) => {
     const m = computeBodyApparentEcliptic('Moon', t, 'true').lon;
     const s = computeBodyApparentEcliptic('Sun', t, 'true').lon;
     const a = computeAyanamsa(t, ayanamsa);
     return norm360(m + s - 2 * a);
   });
+  const yogaCross = formatCrossing(yogaEndUtc, timezone, dateIso);
 
   // 5. Karana (half-Tithi = 6°)
-  const karanaNum = Math.floor(tithiAngle / 6); // 0..59
-  let karanaName = 'Bava';
-  if (karanaNum === 0) karanaName = 'Kimstughna';
-  else if (karanaNum === 57) karanaName = 'Shakuni';
-  else if (karanaNum === 58) karanaName = 'Chatushpada';
-  else if (karanaNum === 59) karanaName = 'Naga';
-  else karanaName = KARANA_MOVABLE[(karanaNum - 1) % 7];
+  const karanaNum = Math.floor(tithiAngle / 6) % 60; // 0..59
+  const karanaName = getKaranaNameByIndex(karanaNum);
+  const nextKaranaName = getKaranaNameByIndex(karanaNum + 1);
   const karanaElapsed = ((tithiAngle % 6) / 6) * 100;
+  const nextKaranaTarget = ((karanaNum + 1) * 6) % 360;
+  const karanaEndUtc = findAngularCrossing(evalDate, 24, nextKaranaTarget, (t) => {
+    const m = computeBodyApparentEcliptic('Moon', t, 'true').lon;
+    const s = computeBodyApparentEcliptic('Sun', t, 'true').lon;
+    return norm360(m - s);
+  });
+  const karanaCross = formatCrossing(karanaEndUtc, timezone, dateIso);
+
+  // 5b. Moon Rashi & Sun Rashi ingress transitions
+  const moonRashiIdx = Math.floor(moonSid / 30) % 12;
+  const nextMoonRashiIdx = (moonRashiIdx + 1) % 12;
+  const moonRashiElapsed = ((moonSid % 30) / 30) * 100;
+  const moonRashiEndUtc = findAngularCrossing(evalDate, 72, (nextMoonRashiIdx * 30) % 360, (t) => {
+    const m = computeBodyApparentEcliptic('Moon', t, 'true').lon;
+    const a = computeAyanamsa(t, ayanamsa);
+    return norm360(m - a);
+  });
+  const moonRashiCross = formatCrossing(moonRashiEndUtc, timezone, dateIso);
+
+  const sunRashiIdx = Math.floor(sunSid / 30) % 12;
+  const nextSunRashiIdx = (sunRashiIdx + 1) % 12;
+  const sunRashiElapsed = ((sunSid % 30) / 30) * 100;
+  const sunRashiEndUtc = findAngularCrossing(
+    evalDate,
+    840, // up to 35 days ahead for Sankranti
+    (nextSunRashiIdx * 30) % 360,
+    (t) => {
+      const s = computeBodyApparentEcliptic('Sun', t, 'true').lon;
+      const a = computeAyanamsa(t, ayanamsa);
+      return norm360(s - a);
+    },
+    12,
+  );
+  const sunRashiCross = formatCrossing(sunRashiEndUtc, timezone, dateIso);
 
   // 6. Octant timings (Rahu Kaal, Yamaganda, Gulika)
   const dayMs = Math.max(3600000, sunsetDate.getTime() - sunriseDate.getTime());
@@ -195,35 +260,66 @@ export function computePanchang(
     latitude,
     longitude,
     timezone,
+    evaluationMode,
+    evaluatedAtLocal: formatUtcToLocalTime(evalDate, timezone),
     vara: { index: varaObj.index, name: varaObj.name, hindiName: varaObj.hi, lord: varaObj.lord },
     tithi: {
       index: tithiIdx + 1,
       name: TITHI_NAMES[tithiIdx],
+      nextName: TITHI_NAMES[nextTithiIdx],
       paksha: tithiIdx < 15 ? 'Shukla' : 'Krishna',
       percentElapsed: Number(tithiElapsed.toFixed(1)),
-      endTimeLocal: formatUtcToLocalTime(tithiEndUtc, timezone),
+      endTimeLocal: tithiCross.time,
+      endDateTimeLocal: tithiCross.dateTime,
+      endIsSameDay: tithiCross.isSameDay,
     },
     nakshatra: {
       index: nakIdx + 1,
       name: NAKSHATRAS[nakIdx].en,
+      nextName: NAKSHATRAS[nextNakIdx].en,
       pada,
       lord: NAKSHATRAS[nakIdx].lord,
       percentElapsed: Number(nakElapsed.toFixed(1)),
-      endTimeLocal: formatUtcToLocalTime(nakEndUtc, timezone),
+      endTimeLocal: nakCross.time,
+      endDateTimeLocal: nakCross.dateTime,
+      endIsSameDay: nakCross.isSameDay,
     },
     yoga: {
       index: yogaIdx + 1,
       name: NITYA_YOGA_NAMES[yogaIdx],
+      nextName: NITYA_YOGA_NAMES[nextYogaIdx],
       percentElapsed: Number(yogaElapsed.toFixed(1)),
-      endTimeLocal: formatUtcToLocalTime(yogaEndUtc, timezone),
+      endTimeLocal: yogaCross.time,
+      endDateTimeLocal: yogaCross.dateTime,
+      endIsSameDay: yogaCross.isSameDay,
     },
     karana: {
       index: karanaNum + 1,
       name: karanaName,
+      nextName: nextKaranaName,
       percentElapsed: Number(karanaElapsed.toFixed(1)),
+      endTimeLocal: karanaCross.time,
+      endDateTimeLocal: karanaCross.dateTime,
+      endIsSameDay: karanaCross.isSameDay,
     },
-    moonRashi: RASHIS[Math.floor(moonSid / 30) % 12].en,
-    sunRashi: RASHIS[Math.floor(sunSid / 30) % 12].en,
+    moonRashi: RASHIS[moonRashiIdx].en,
+    sunRashi: RASHIS[sunRashiIdx].en,
+    moonRashiTransition: {
+      current: RASHIS[moonRashiIdx].en,
+      next: RASHIS[nextMoonRashiIdx].en,
+      percentElapsed: Number(moonRashiElapsed.toFixed(1)),
+      endTimeLocal: moonRashiCross.time,
+      endDateTimeLocal: moonRashiCross.dateTime,
+      isSameDay: moonRashiCross.isSameDay,
+    },
+    sunRashiTransition: {
+      current: RASHIS[sunRashiIdx].en,
+      next: RASHIS[nextSunRashiIdx].en,
+      percentElapsed: Number(sunRashiElapsed.toFixed(1)),
+      endTimeLocal: sunRashiCross.time,
+      endDateTimeLocal: sunRashiCross.dateTime,
+      isSameDay: sunRashiCross.isSameDay,
+    },
     sunriseLocal: formatUtcToLocalTime(sunriseDate, timezone),
     sunsetLocal: formatUtcToLocalTime(sunsetDate, timezone),
     moonriseLocal: formatUtcToLocalTime(astro.moonriseUtc ? new Date(astro.moonriseUtc) : null, timezone),

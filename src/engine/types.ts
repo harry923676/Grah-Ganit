@@ -452,32 +452,67 @@ export interface MatchResult {
   summaryHi?: string;
 }
 
+export interface PanchangRashiTransition {
+  current: string;
+  next: string;
+  percentElapsed: number;
+  endTimeLocal: string | null;
+  endDateTimeLocal: string | null;
+  isSameDay: boolean;
+}
+
 export interface PanchangData {
   dateIso: string;
   placeName: string;
   latitude: number;
   longitude: number;
   timezone: string;
+  evaluationMode?: 'live' | 'sunrise';
+  evaluatedAtLocal?: string | null;
   vara: { index: number; name: string; hindiName: string; lord: VedicPlanetId };
   tithi: {
     index: number;
     name: string;
+    nextName?: string;
     paksha: 'Shukla' | 'Krishna';
     percentElapsed: number;
     endTimeLocal: string | null;
+    endDateTimeLocal?: string | null;
+    endIsSameDay?: boolean;
   };
   nakshatra: {
     index: number;
     name: string;
+    nextName?: string;
     pada: number;
     lord: VedicPlanetId;
     percentElapsed: number;
     endTimeLocal: string | null;
+    endDateTimeLocal?: string | null;
+    endIsSameDay?: boolean;
   };
-  yoga: { index: number; name: string; percentElapsed: number; endTimeLocal: string | null };
-  karana: { index: number; name: string; percentElapsed: number };
+  yoga: {
+    index: number;
+    name: string;
+    nextName?: string;
+    percentElapsed: number;
+    endTimeLocal: string | null;
+    endDateTimeLocal?: string | null;
+    endIsSameDay?: boolean;
+  };
+  karana: {
+    index: number;
+    name: string;
+    nextName?: string;
+    percentElapsed: number;
+    endTimeLocal?: string | null;
+    endDateTimeLocal?: string | null;
+    endIsSameDay?: boolean;
+  };
   moonRashi: string;
   sunRashi: string;
+  moonRashiTransition?: PanchangRashiTransition;
+  sunRashiTransition?: PanchangRashiTransition;
   sunriseLocal: string | null;
   sunsetLocal: string | null;
   moonriseLocal: string | null;

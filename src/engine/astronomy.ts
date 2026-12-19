@@ -136,6 +136,31 @@ export function formatUtcToLocalTime(utcDate: Date | null, timezone: string, man
   }
 }
 
+export function formatUtcToLocalDateIso(utcDate: Date, timezone: string): string {
+  try {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: timezone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(utcDate);
+  } catch {
+    return utcDate.toISOString().slice(0, 10);
+  }
+}
+
+export function formatUtcToLocalShortDate(utcDate: Date, timezone: string): string {
+  try {
+    return new Intl.DateTimeFormat('en-US', {
+      timeZone: timezone,
+      month: 'short',
+      day: 'numeric',
+    }).format(utcDate);
+  } catch {
+    return utcDate.toISOString().slice(5, 10);
+  }
+}
+
 /**
  * Computes Ayanamsa in degrees at a given AstroTime for supported reference systems.
  * Uses IAU 1976 Lieske general precession polynomial & IAU 2000B nutation in longitude (dpsi).
@@ -704,18 +729,17 @@ export function findAngularCrossing(
   maxHours: number,
   targetDeg: number,
   evalFn: (t: Astronomy.AstroTime) => number,
+  stepHours = 2,
 ): Date | null {
   const t0 = startUtc.getTime();
   const evalAt = (ms: number) => norm180(evalFn(Astronomy.MakeTime(new Date(ms))) - targetDeg);
 
   let low = t0;
   let fLow = evalAt(low);
-  // Step forward in 2-hour increments to bracket the root
-  const stepMs = 2 * 3600000;
   let high = low;
   let found = false;
 
-  for (let h = 2; h <= maxHours; h += 2) {
+  for (let h = stepHours; h <= maxHours; h += stepHours) {
     high = t0 + h * 3600000;
     const fHigh = evalAt(high);
     if (fLow <= 0 && fHigh >= 0 && Math.abs(fHigh - fLow) < 180) {
@@ -728,7 +752,7 @@ export function findAngularCrossing(
 
   if (!found) return null;
 
-  for (let iter = 0; iter < 24; iter++) {
+  for (let iter = 0; iter < 28; iter++) {
     const mid = (low + high) / 2;
     const fMid = evalAt(mid);
     if (Math.abs(fMid) < 1e-5 || high - low < 1000) {

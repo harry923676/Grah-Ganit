@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, Play, Search, Trash2, XCircle } from 'lucide-react';
-import { formatDMS } from '../engine/astronomy.ts';
+import { formatDMS, formatUtcToLocalDateIso } from '../engine/astronomy.ts';
 import { FEATURE_PARITY_MATRIX, KNOWLEDGE_BASE } from '../engine/knowledge.ts';
 import { computeKundali } from '../engine/kundali.ts';
 import { computeAshtakootaMatch } from '../engine/matchmaking.ts';
@@ -80,6 +80,9 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
   // Panchang state (supports live place search + GPS coordinates, persisted across refreshes)
   const [panDate, setPanDate] = useState<string>(() => loadPanchangDate());
   const [panLocation, setPanLocation] = useState<ResolvedLocation>(() => loadPanchangLocation());
+  const [nowTick, setNowTick] = useState<number>(() => Date.now());
+
+  const isPanchangToday = formatUtcToLocalDateIso(new Date(nowTick), panLocation.timezone) === panDate;
 
   useEffect(() => {
     saveMatchmakingState(boy, girl);
@@ -92,6 +95,26 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
   useEffect(() => {
     savePanchangLocation(panLocation);
   }, [panLocation]);
+
+  // Auto-refresh today's Panchang every 30 seconds and on app resume so expired limbs roll over immediately
+  useEffect(() => {
+    if (section !== 'panchang') return;
+    const refreshNow = () => setNowTick(Date.now());
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') refreshNow();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    if (!isPanchangToday) {
+      return () => {
+        document.removeEventListener('visibilitychange', onVisibility);
+      };
+    }
+    const intervalId = window.setInterval(refreshNow, 30_000);
+    return () => {
+      window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [section, isPanchangToday]);
 
   // Knowledge Base state
   const [kbQuery, setKbQuery] = useState('');
@@ -120,8 +143,9 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
       panLocation.timezone,
       settings.ayanamsa,
       activeMoon,
+      isPanchangToday ? new Date(nowTick) : undefined,
     );
-  }, [section, panDate, panLocation, settings.ayanamsa, activeBundle]);
+  }, [section, panDate, panLocation, settings.ayanamsa, activeBundle, isPanchangToday, nowTick]);
 
   const handleRunValidation = () => {
     setValRunning(true);
@@ -473,10 +497,31 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
             <h1 className="font-serif text-xl sm:text-2xl lg:text-3xl font-semibold text-zinc-950 dark:text-zinc-50">
               {isHi ? 'दैनिक वैदिक पंचांग, मुहूर्त एवं गोचर' : 'Daily Vedic Panchang, Muhurat & Transits'}
             </h1>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
-              {isHi
-                ? 'सूर्योदय-आधारित पंचांग अंग, समाप्ति समय, राहुकाल, अभिजीत मुहूर्त, साढ़ेसाती एवं ग्रह गोचर।'
-                : 'Exact sunrise-anchored limbs, root-found transition end times, Rahu Kaal octants, Abhijit Muhurat, and live Gochara.'}
+            <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span>
+                {isHi
+                  ? 'सक्रिय तिथि, नक्षत्र, योग, करण व राशि परिवर्तन समय, राहुकाल, अभिजीत मुहूर्त एवं गोचर।'
+                  : 'Running Tithi, Nakshatra, Yoga, Karana & Rashi transition times, Rahu Kaal, Abhijit Muhurat, and Gochara.'}
+              </span>
+              {panchang.evaluatedAtLocal && (
+                <span className="inline-flex items-center gap-1.5 font-mono tabular-nums text-[11px] font-medium text-zinc-700 dark:text-zinc-200">
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${
+                      panchang.evaluationMode === 'live'
+                        ? 'bg-emerald-500 animate-pulse'
+                        : 'bg-zinc-400'
+                    }`}
+                    aria-hidden="true"
+                  />
+                  {panchang.evaluationMode === 'live'
+                    ? isHi
+                      ? `लाइव · ${panchang.evaluatedAtLocal}`
+                      : `Live · ${panchang.evaluatedAtLocal}`
+                    : isHi
+                      ? `सूर्योदय · ${panchang.evaluatedAtLocal}`
+                      : `Sunrise · ${panchang.evaluatedAtLocal}`}
+                </span>
+              )}
             </p>
           </div>
           <div className="flex flex-wrap items-start gap-2.5 text-xs w-full lg:w-auto">
@@ -503,11 +548,11 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
         </div>
 
         {/* Five Limbs (Panch-Anga) */}
-        <dl className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-4 text-xs">
+        <dl className="grid grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-4 text-xs">
           <div className="p-3 sm:p-4 rounded-[14px] sm:rounded-[16px] gg-glass-card">
             <dt className="text-zinc-500 dark:text-zinc-400">{isHi ? 'वार' : 'Vara (Weekday)'}</dt>
             <dd className="font-serif text-base sm:text-xl font-semibold mt-1 text-zinc-950 dark:text-zinc-50">{isHi ? panchang.vara.hindiName : panchang.vara.name}</dd>
-            <div className="text-zinc-500 dark:text-zinc-400 mt-0.5">
+            <div className="text-zinc-500 dark:text-zinc-400 mt-1">
               {isHi ? `स्वामी: ${trPlanet(panchang.vara.lord, language)}` : `${panchang.vara.hindiName} · Lord ${panchang.vara.lord}`}
             </div>
           </div>
@@ -516,8 +561,17 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
               {isHi ? `तिथि (${trPaksha(panchang.tithi.paksha, language)})` : `Tithi (${panchang.tithi.paksha})`}
             </dt>
             <dd className="font-serif text-base sm:text-xl font-semibold mt-1 text-zinc-950 dark:text-zinc-50">{trTithi(panchang.tithi.name, language)}</dd>
-            <div className="font-mono tabular-nums text-zinc-500 dark:text-zinc-400 mt-0.5">
-              {isHi ? 'समाप्ति:' : 'Ends:'} {panchang.tithi.endTimeLocal ?? (isHi ? 'अगला दिन' : 'Next day')} ({panchang.tithi.percentElapsed}%)
+            <div className="font-mono tabular-nums text-zinc-500 dark:text-zinc-400 mt-1 leading-snug">
+              <div>
+                {isHi ? 'समाप्ति:' : 'Ends:'}{' '}
+                {panchang.tithi.endDateTimeLocal ?? panchang.tithi.endTimeLocal ?? (isHi ? 'अगला दिन' : 'Next day')}{' '}
+                ({panchang.tithi.percentElapsed}%)
+              </div>
+              {panchang.tithi.nextName && (
+                <div className="font-sans text-zinc-700 dark:text-zinc-300 mt-0.5">
+                  {isHi ? 'अगली:' : 'Next:'} {trTithi(panchang.tithi.nextName, language)}
+                </div>
+              )}
             </div>
           </div>
           <div className="p-3 sm:p-4 rounded-[14px] sm:rounded-[16px] gg-glass-card">
@@ -525,24 +579,81 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
             <dd className="font-serif text-base sm:text-xl font-semibold mt-1 text-zinc-950 dark:text-zinc-50">
               {trNakshatra(panchang.nakshatra.name, language)} {isHi ? `पद ${panchang.nakshatra.pada}` : `P${panchang.nakshatra.pada}`}
             </dd>
-            <div className="font-mono tabular-nums text-zinc-500 dark:text-zinc-400 mt-0.5">
-              {isHi ? 'समाप्ति:' : 'Ends:'} {panchang.nakshatra.endTimeLocal ?? (isHi ? 'अगला दिन' : 'Next day')} · {trPlanet(panchang.nakshatra.lord, language)}
+            <div className="font-mono tabular-nums text-zinc-500 dark:text-zinc-400 mt-1 leading-snug">
+              <div>
+                {isHi ? 'समाप्ति:' : 'Ends:'}{' '}
+                {panchang.nakshatra.endDateTimeLocal ?? panchang.nakshatra.endTimeLocal ?? (isHi ? 'अगला दिन' : 'Next day')}{' '}
+                · {trPlanet(panchang.nakshatra.lord, language)}
+              </div>
+              {panchang.nakshatra.nextName && (
+                <div className="font-sans text-zinc-700 dark:text-zinc-300 mt-0.5">
+                  {isHi ? 'अगला:' : 'Next:'} {trNakshatra(panchang.nakshatra.nextName, language)}
+                </div>
+              )}
             </div>
           </div>
           <div className="p-3 sm:p-4 rounded-[14px] sm:rounded-[16px] gg-glass-card">
             <dt className="text-zinc-500 dark:text-zinc-400">{isHi ? 'नित्य योग' : 'Nitya Yoga'}</dt>
             <dd className="font-serif text-base sm:text-xl font-semibold mt-1 text-zinc-950 dark:text-zinc-50">{trNityaYoga(panchang.yoga.name, language)}</dd>
-            <div className="font-mono tabular-nums text-zinc-500 dark:text-zinc-400 mt-0.5">
-              {isHi ? 'समाप्ति:' : 'Ends:'} {panchang.yoga.endTimeLocal ?? (isHi ? 'अगला दिन' : 'Next day')}
+            <div className="font-mono tabular-nums text-zinc-500 dark:text-zinc-400 mt-1 leading-snug">
+              <div>
+                {isHi ? 'समाप्ति:' : 'Ends:'}{' '}
+                {panchang.yoga.endDateTimeLocal ?? panchang.yoga.endTimeLocal ?? (isHi ? 'अगला दिन' : 'Next day')}
+              </div>
+              {panchang.yoga.nextName && (
+                <div className="font-sans text-zinc-700 dark:text-zinc-300 mt-0.5">
+                  {isHi ? 'अगला:' : 'Next:'} {trNityaYoga(panchang.yoga.nextName, language)}
+                </div>
+              )}
             </div>
           </div>
-          <div className="col-span-2 sm:col-span-1 p-3 sm:p-4 rounded-[14px] sm:rounded-[16px] gg-glass-card">
+          <div className="col-span-2 lg:col-span-1 p-3 sm:p-4 rounded-[14px] sm:rounded-[16px] gg-glass-card">
             <dt className="text-zinc-500 dark:text-zinc-400">{isHi ? 'करण एवं राशि' : 'Karana & Rashi'}</dt>
             <dd className="font-serif text-base sm:text-xl font-semibold mt-1 text-zinc-950 dark:text-zinc-50">{trKarana(panchang.karana.name, language)}</dd>
-            <div className="text-zinc-500 dark:text-zinc-400 mt-0.5">
-              {isHi
-                ? `चंद्र: ${trRashi(panchang.moonRashi, language)} · सूर्य: ${trRashi(panchang.sunRashi, language)}`
-                : `Moon: ${panchang.moonRashi} · Sun: ${panchang.sunRashi}`}
+            <div className="font-mono tabular-nums text-zinc-500 dark:text-zinc-400 mt-1 leading-snug">
+              <div>
+                {isHi ? 'समाप्ति:' : 'Ends:'}{' '}
+                {panchang.karana.endDateTimeLocal ?? panchang.karana.endTimeLocal ?? (isHi ? 'अगला दिन' : 'Next day')}
+              </div>
+              {panchang.karana.nextName && (
+                <div className="font-sans text-zinc-700 dark:text-zinc-300 mt-0.5">
+                  {isHi ? 'अगला:' : 'Next:'} {trKarana(panchang.karana.nextName, language)}
+                </div>
+              )}
+            </div>
+            <div className="mt-2 pt-2 border-t border-zinc-900/10 dark:border-white/10 space-y-1.5 text-[11px] leading-snug">
+              <div>
+                <span className="font-medium text-zinc-800 dark:text-zinc-200">
+                  {isHi ? 'चंद्र:' : 'Moon:'}{' '}
+                  {trRashi(panchang.moonRashiTransition?.current ?? panchang.moonRashi, language)}
+                </span>
+                {panchang.moonRashiTransition?.next && (
+                  <span className="text-zinc-500 dark:text-zinc-400">
+                    {' '}→ {trRashi(panchang.moonRashiTransition.next, language)}
+                  </span>
+                )}
+                {panchang.moonRashiTransition?.endDateTimeLocal && (
+                  <div className="font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
+                    {isHi ? 'तक:' : 'Ends:'} {panchang.moonRashiTransition.endDateTimeLocal}
+                  </div>
+                )}
+              </div>
+              <div>
+                <span className="font-medium text-zinc-800 dark:text-zinc-200">
+                  {isHi ? 'सूर्य:' : 'Sun:'}{' '}
+                  {trRashi(panchang.sunRashiTransition?.current ?? panchang.sunRashi, language)}
+                </span>
+                {panchang.sunRashiTransition?.next && (
+                  <span className="text-zinc-500 dark:text-zinc-400">
+                    {' '}→ {trRashi(panchang.sunRashiTransition.next, language)}
+                  </span>
+                )}
+                {panchang.sunRashiTransition?.endDateTimeLocal && (
+                  <div className="font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
+                    {isHi ? 'तक:' : 'Ends:'} {panchang.sunRashiTransition.endDateTimeLocal}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </dl>

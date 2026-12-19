@@ -242,17 +242,17 @@ export const AstrologyOverview: React.FC<AstrologyOverviewProps> = ({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3 sm:space-y-4">
       {/* Top Overview Grid (mirrors GlassWorkspace 0.82fr / 1.5fr) */}
-      <div className="grid grid-cols-1 lg:grid-cols-[0.84fr_1.46fr] gap-4 items-stretch">
+      <div className="grid grid-cols-1 lg:grid-cols-[0.84fr_1.46fr] gap-3 sm:gap-4 items-stretch">
         {/* Left Focal Card: Ascendant & Active Profile */}
-        <section className="gw-panel gw-reveal p-5 sm:p-6 flex flex-col">
-          <div className="flex items-center justify-between gap-3 text-xs text-zinc-600 dark:text-zinc-400 mb-5">
+        <section className="gw-panel gw-reveal p-3.5 sm:p-5 lg:p-6 flex flex-col">
+          <div className="flex items-center justify-between gap-2 text-xs text-zinc-600 dark:text-zinc-400 mb-2.5 sm:mb-4">
             <span>{isHi ? 'जन्म लग्न (प्रमुख बिंदु)' : 'Ascendant (Lagna)'}</span>
             <Compass className="w-4 h-4 opacity-70" aria-hidden="true" />
           </div>
 
-          <div className="font-serif text-3xl sm:text-[38px] leading-[1.12] font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+          <div className="font-serif text-[26px] sm:text-[34px] leading-[1.12] font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
             {trRashi(ascSignIdx, language)}
           </div>
 
@@ -291,7 +291,7 @@ export const AstrologyOverview: React.FC<AstrologyOverviewProps> = ({
           )}
 
           {/* Account-style profile action strip matching gw-account */}
-          <div className="mt-auto pt-7 flex items-center gap-3">
+          <div className="mt-auto pt-4 sm:pt-6 flex items-center gap-2.5">
             <span className="w-9 h-9 rounded-[11px] bg-zinc-900/[0.06] dark:bg-white/[0.08] grid place-items-center text-zinc-700 dark:text-zinc-200 shrink-0">
               <Orbit className="w-4 h-4" aria-hidden="true" />
             </span>
@@ -316,9 +316,9 @@ export const AstrologyOverview: React.FC<AstrologyOverviewProps> = ({
         </section>
 
         {/* Right Visual Card: Strength Curve / SAV / D1 / D9 */}
-        <section className="gw-panel gw-reveal p-5 sm:p-6 flex flex-col">
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-            <h2 className="font-sans text-[14px] font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+        <section className="gw-panel gw-reveal p-3.5 sm:p-5 lg:p-6 flex flex-col">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3 sm:mb-4">
+            <h2 className="font-sans text-[13.5px] sm:text-[14px] font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
               {visualMode === 'shadbala'
                 ? isHi ? 'ग्रह षड्बल विश्लेषण' : 'Planetary strength'
                 : visualMode === 'sav'
@@ -357,31 +357,31 @@ export const AstrologyOverview: React.FC<AstrologyOverviewProps> = ({
 
           {visualMode === 'shadbala' && (
             <>
-              <div className="flex flex-wrap gap-6 sm:gap-9 mb-4">
+              <div className="grid grid-cols-3 gap-2.5 sm:flex sm:flex-wrap sm:gap-8 mb-3">
                 <div>
-                  <div className="flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400">
-                    <span className="w-1.5 h-1.5 rounded-full bg-zinc-900 dark:bg-zinc-100" aria-hidden="true" />
-                    <span>{isHi ? 'औसत बल (रूप)' : 'Avg Rupas'}</span>
+                  <div className="flex items-center gap-1.5 text-[11px] sm:text-xs text-zinc-500 dark:text-zinc-400">
+                    <span className="w-1.5 h-1.5 rounded-full bg-zinc-900 dark:bg-zinc-100 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{isHi ? 'औसत बल' : 'Avg Rupas'}</span>
                   </div>
-                  <div className="text-[22px] font-medium tracking-tight font-mono tabular-nums text-zinc-950 dark:text-zinc-50 mt-0.5">
+                  <div className="text-[18px] sm:text-[22px] font-medium tracking-tight font-mono tabular-nums text-zinc-950 dark:text-zinc-50 mt-0.5">
                     {shadbalaStats.avgRupas.toFixed(2)}
                   </div>
                 </div>
                 <div>
-                  <div className="flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400">
-                    <span className="w-1.5 h-1.5 rounded-full bg-zinc-400 dark:bg-zinc-500" aria-hidden="true" />
-                    <span>{isHi ? 'सशक्त ग्रह' : 'Strong planets'}</span>
+                  <div className="flex items-center gap-1.5 text-[11px] sm:text-xs text-zinc-500 dark:text-zinc-400">
+                    <span className="w-1.5 h-1.5 rounded-full bg-zinc-400 dark:bg-zinc-500 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{isHi ? 'सशक्त ग्रह' : 'Strong'}</span>
                   </div>
-                  <div className="text-[22px] font-medium tracking-tight font-mono tabular-nums text-zinc-950 dark:text-zinc-50 mt-0.5">
-                    {shadbalaStats.strongCount} / {shadbalaStats.entries.length}
+                  <div className="text-[18px] sm:text-[22px] font-medium tracking-tight font-mono tabular-nums text-zinc-950 dark:text-zinc-50 mt-0.5">
+                    {shadbalaStats.strongCount}/{shadbalaStats.entries.length}
                   </div>
                 </div>
                 {shadbalaStats.strongest && (
-                  <div>
-                    <div className="text-xs text-zinc-500 dark:text-zinc-400">
-                      {isHi ? 'सर्वोच्च ग्रह' : 'Strongest'}
+                  <div className="min-w-0">
+                    <div className="text-[11px] sm:text-xs text-zinc-500 dark:text-zinc-400 truncate">
+                      {isHi ? 'सर्वोच्च' : 'Strongest'}
                     </div>
-                    <div className="text-[22px] font-medium tracking-tight text-zinc-950 dark:text-zinc-50 mt-0.5">
+                    <div className="text-[18px] sm:text-[22px] font-medium tracking-tight text-zinc-950 dark:text-zinc-50 mt-0.5 truncate">
                       {trPlanet(shadbalaStats.strongest.planet, language)}
                     </div>
                   </div>
@@ -415,28 +415,28 @@ export const AstrologyOverview: React.FC<AstrologyOverviewProps> = ({
 
           {visualMode === 'sav' && (
             <>
-              <div className="flex flex-wrap gap-6 sm:gap-9 mb-4">
+              <div className="grid grid-cols-3 gap-2.5 sm:flex sm:flex-wrap sm:gap-8 mb-3">
                 <div>
-                  <div className="text-xs text-zinc-500 dark:text-zinc-400">
-                    {isHi ? 'कुल योग' : 'Total Bindus'}
+                  <div className="text-[11px] sm:text-xs text-zinc-500 dark:text-zinc-400 truncate">
+                    {isHi ? 'कुल योग' : 'Total'}
                   </div>
-                  <div className="text-[22px] font-medium font-mono tabular-nums text-zinc-950 dark:text-zinc-50 mt-0.5">
+                  <div className="text-[18px] sm:text-[22px] font-medium font-mono tabular-nums text-zinc-950 dark:text-zinc-50 mt-0.5">
                     {bundle.ashtakavarga.savTotal}
                   </div>
                 </div>
                 <div>
-                  <div className="text-xs text-zinc-500 dark:text-zinc-400">
-                    {isHi ? 'उच्चतम राशि' : 'Peak Sign'}
+                  <div className="text-[11px] sm:text-xs text-zinc-500 dark:text-zinc-400 truncate">
+                    {isHi ? 'उच्चतम' : 'Peak'}
                   </div>
-                  <div className="text-[22px] font-medium font-mono tabular-nums text-zinc-950 dark:text-zinc-50 mt-0.5">
+                  <div className="text-[18px] sm:text-[22px] font-medium font-mono tabular-nums text-zinc-950 dark:text-zinc-50 mt-0.5">
                     {savStats.maxVal}
                   </div>
                 </div>
                 <div>
-                  <div className="text-xs text-zinc-500 dark:text-zinc-400">
-                    {isHi ? 'न्यूनतम राशि' : 'Lowest Sign'}
+                  <div className="text-[11px] sm:text-xs text-zinc-500 dark:text-zinc-400 truncate">
+                    {isHi ? 'न्यूनतम' : 'Lowest'}
                   </div>
-                  <div className="text-[22px] font-medium font-mono tabular-nums text-zinc-950 dark:text-zinc-50 mt-0.5">
+                  <div className="text-[18px] sm:text-[22px] font-medium font-mono tabular-nums text-zinc-950 dark:text-zinc-50 mt-0.5">
                     {savStats.minVal}
                   </div>
                 </div>
@@ -468,8 +468,8 @@ export const AstrologyOverview: React.FC<AstrologyOverviewProps> = ({
           )}
 
           {(visualMode === 'd1' || visualMode === 'd9') && (
-            <div className="flex-1 flex flex-col sm:flex-row items-center justify-center gap-4">
-              <div className="gg-data-well p-3 w-full max-w-[290px]">
+            <div className="flex-1 flex flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-4">
+              <div className="gg-data-well p-2.5 sm:p-3 w-full max-w-[340px] sm:max-w-[290px]">
                 <KundaliChartSVG
                   title={visualMode === 'd1' ? (isHi ? 'लग्न कुंडली (D1)' : 'Lagna (D1)') : (isHi ? 'नवमांश (D9)' : 'Navamsha (D9)')}
                   style={chartStyle}
@@ -518,11 +518,11 @@ export const AstrologyOverview: React.FC<AstrologyOverviewProps> = ({
       </div>
 
       {/* Lower Overview Grid (mirrors GlassWorkspace 1.3fr / 1fr) */}
-      <div className="grid grid-cols-1 lg:grid-cols-[1.32fr_1fr] gap-4 items-stretch">
+      <div className="grid grid-cols-1 lg:grid-cols-[1.32fr_1fr] gap-3 sm:gap-4 items-stretch">
         {/* Left Card: Active Yogas & Doshas (mirrors gw-transactions) */}
-        <section className="gw-panel gw-reveal p-5 sm:p-6 flex flex-col">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <h2 className="font-sans text-[14px] font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+        <section className="gw-panel gw-reveal p-3.5 sm:p-5 lg:p-6 flex flex-col">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 className="font-sans text-[13.5px] sm:text-[14px] font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
               {isHi ? 'सक्रिय योग एवं दोष' : 'Key yogas & doshas'}
               <span className="ml-2 text-xs font-mono font-normal text-zinc-500 dark:text-zinc-400">
                 {highlightYogas.totalPresent}
@@ -632,9 +632,9 @@ export const AstrologyOverview: React.FC<AstrologyOverviewProps> = ({
         </section>
 
         {/* Right Card: Dasha Progress & Strength Trackers (mirrors gw-goals) */}
-        <section className="gw-panel gw-reveal p-5 sm:p-6 flex flex-col">
-          <div className="flex items-center justify-between gap-2 mb-5">
-            <h2 className="font-sans text-[14px] font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+        <section className="gw-panel gw-reveal p-3.5 sm:p-5 lg:p-6 flex flex-col">
+          <div className="flex items-center justify-between gap-2 mb-3.5 sm:mb-5">
+            <h2 className="font-sans text-[13.5px] sm:text-[14px] font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
               {isHi ? 'दशा एवं प्रमुख बल' : 'Dasha & key pillars'}
             </h2>
             <button

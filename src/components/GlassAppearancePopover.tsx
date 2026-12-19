@@ -75,7 +75,7 @@ export const GlassAppearancePopover: React.FC<GlassAppearancePopoverProps> = ({
       id={id}
       role="dialog"
       aria-label={isHi ? 'ग्लास स्वरूप' : 'Glass appearance'}
-      className="fixed sm:absolute right-2.5 sm:right-3 top-[66px] sm:top-[calc(100%+8px)] z-50 w-[min(310px,calc(100vw-20px))] max-h-[calc(100dvh-96px)] overflow-y-auto rounded-[22px] gg-glass-overlay p-5 text-zinc-900 dark:text-zinc-100 no-print"
+      className="fixed sm:absolute right-2.5 sm:right-3 top-[calc(58px+var(--safe-top))] sm:top-[calc(100%+8px)] z-50 w-[min(310px,calc(100vw-20px))] max-h-[calc(100dvh-96px)] overflow-y-auto rounded-[18px] sm:rounded-[22px] gg-glass-overlay p-4 sm:p-5 text-zinc-900 dark:text-zinc-100 no-print"
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
@@ -305,7 +305,7 @@ export const WorkspaceAlertsPopover: React.FC<WorkspaceAlertsPopoverProps> = ({
     <aside
       role="dialog"
       aria-label={isHi ? 'सूचनाएँ' : 'Notifications'}
-      className="fixed sm:absolute right-2.5 sm:right-3 top-[66px] sm:top-[calc(100%+8px)] z-50 w-[min(300px,calc(100vw-20px))] rounded-[18px] gg-glass-overlay p-5 text-zinc-900 dark:text-zinc-100 no-print"
+      className="fixed sm:absolute right-2.5 sm:right-3 top-[calc(58px+var(--safe-top))] sm:top-[calc(100%+8px)] z-50 w-[min(300px,calc(100vw-20px))] rounded-[16px] sm:rounded-[18px] gg-glass-overlay p-4 sm:p-5 text-zinc-900 dark:text-zinc-100 no-print"
     >
       <div className="flex items-center justify-between gap-2 mb-2">
         <h2 className="font-sans text-[15px] font-semibold text-zinc-950 dark:text-zinc-50">

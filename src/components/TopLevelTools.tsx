@@ -141,10 +141,10 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
       (matchResult.bhakootDosha.present && matchResult.bhakootDosha.cancelled);
 
     return (
-      <div className="gg-glass-panel rounded-[22px] p-5 sm:p-6 space-y-6">
-        <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-zinc-900/10 dark:border-white/10 pb-4">
+      <div className="gg-glass-panel rounded-[16px] sm:rounded-[22px] p-3.5 sm:p-5 lg:p-6 space-y-4 sm:space-y-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-3 sm:gap-4 border-b border-zinc-900/10 dark:border-white/10 pb-3.5 sm:pb-4">
           <div>
-            <h1 className="font-serif text-3xl font-semibold text-zinc-950 dark:text-zinc-50">
+            <h1 className="font-serif text-xl sm:text-2xl lg:text-3xl font-semibold text-zinc-950 dark:text-zinc-50">
               {isHi ? 'कुंडली मिलान — अष्टकूट गुण मिलान (36 गुण)' : 'Kundali Matching — Ashtakoota Milan (36 Gunas)'}
             </h1>
             <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
@@ -153,12 +153,12 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
                 : 'Full 8-Koota compatibility scoring with classical Nadi, Bhakoot, and Mangal Dosha cancellation logic and remedies.'}
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
             {onChangeMangalSchool && (
               <div
                 role="group"
                 aria-label="Mangal Dosha house convention"
-                className="inline-flex items-center gap-1 p-1 rounded-xl bg-zinc-900/[0.06] dark:bg-white/[0.06] border border-zinc-900/10 dark:border-white/10"
+                className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-zinc-900/[0.06] dark:bg-white/[0.06] border border-zinc-900/10 dark:border-white/10"
               >
                 {([
                   ['north', isHi ? 'उत्तर · 1,4,7,8,12' : 'North · 1,4,7,8,12'],
@@ -285,12 +285,12 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
         </div>
 
         {/* Overall Score Banner */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 p-4 sm:p-5 rounded-[16px] gg-glass-card">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-3.5 sm:gap-4 p-3.5 sm:p-5 rounded-[14px] sm:rounded-[16px] gg-glass-card">
           <div>
             <div className="text-xs text-zinc-500 dark:text-zinc-400">
               {isHi ? 'कुल अष्टकूट गुण' : 'Total Ashtakoota Score'}
             </div>
-            <div className="font-mono tabular-nums text-3xl font-bold text-zinc-950 dark:text-white mt-1">
+            <div className="font-mono tabular-nums text-2xl sm:text-3xl font-bold text-zinc-950 dark:text-white mt-1">
               {matchResult.totalScore} / 36
             </div>
             <div className="text-xs font-mono text-zinc-600 dark:text-zinc-400">
@@ -467,10 +467,10 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
 
   if (section === 'panchang' && panchang) {
     return (
-      <div className="gg-glass-panel rounded-[22px] p-5 sm:p-6 space-y-6">
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-zinc-900/10 dark:border-white/10 pb-4">
+      <div className="gg-glass-panel rounded-[16px] sm:rounded-[22px] p-3.5 sm:p-5 lg:p-6 space-y-4 sm:space-y-6">
+        <div className="flex flex-wrap items-end justify-between gap-3 sm:gap-4 border-b border-zinc-900/10 dark:border-white/10 pb-3.5 sm:pb-4">
           <div>
-            <h1 className="font-serif text-3xl font-semibold text-zinc-950 dark:text-zinc-50">
+            <h1 className="font-serif text-xl sm:text-2xl lg:text-3xl font-semibold text-zinc-950 dark:text-zinc-50">
               {isHi ? 'दैनिक वैदिक पंचांग, मुहूर्त एवं गोचर' : 'Daily Vedic Panchang, Muhurat & Transits'}
             </h1>
             <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
@@ -503,42 +503,42 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
         </div>
 
         {/* Five Limbs (Panch-Anga) */}
-        <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 text-xs">
-          <div className="p-4 rounded-[16px] gg-glass-card">
+        <dl className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-4 text-xs">
+          <div className="p-3 sm:p-4 rounded-[14px] sm:rounded-[16px] gg-glass-card">
             <dt className="text-zinc-500 dark:text-zinc-400">{isHi ? 'वार' : 'Vara (Weekday)'}</dt>
-            <dd className="font-serif text-xl font-semibold mt-1 text-zinc-950 dark:text-zinc-50">{isHi ? panchang.vara.hindiName : panchang.vara.name}</dd>
+            <dd className="font-serif text-base sm:text-xl font-semibold mt-1 text-zinc-950 dark:text-zinc-50">{isHi ? panchang.vara.hindiName : panchang.vara.name}</dd>
             <div className="text-zinc-500 dark:text-zinc-400 mt-0.5">
               {isHi ? `स्वामी: ${trPlanet(panchang.vara.lord, language)}` : `${panchang.vara.hindiName} · Lord ${panchang.vara.lord}`}
             </div>
           </div>
-          <div className="p-4 rounded-[16px] gg-glass-card">
+          <div className="p-3 sm:p-4 rounded-[14px] sm:rounded-[16px] gg-glass-card">
             <dt className="text-zinc-500 dark:text-zinc-400">
               {isHi ? `तिथि (${trPaksha(panchang.tithi.paksha, language)})` : `Tithi (${panchang.tithi.paksha})`}
             </dt>
-            <dd className="font-serif text-xl font-semibold mt-1 text-zinc-950 dark:text-zinc-50">{trTithi(panchang.tithi.name, language)}</dd>
+            <dd className="font-serif text-base sm:text-xl font-semibold mt-1 text-zinc-950 dark:text-zinc-50">{trTithi(panchang.tithi.name, language)}</dd>
             <div className="font-mono tabular-nums text-zinc-500 dark:text-zinc-400 mt-0.5">
               {isHi ? 'समाप्ति:' : 'Ends:'} {panchang.tithi.endTimeLocal ?? (isHi ? 'अगला दिन' : 'Next day')} ({panchang.tithi.percentElapsed}%)
             </div>
           </div>
-          <div className="p-4 rounded-[16px] gg-glass-card">
+          <div className="p-3 sm:p-4 rounded-[14px] sm:rounded-[16px] gg-glass-card">
             <dt className="text-zinc-500 dark:text-zinc-400">{isHi ? 'नक्षत्र' : 'Nakshatra'}</dt>
-            <dd className="font-serif text-xl font-semibold mt-1 text-zinc-950 dark:text-zinc-50">
+            <dd className="font-serif text-base sm:text-xl font-semibold mt-1 text-zinc-950 dark:text-zinc-50">
               {trNakshatra(panchang.nakshatra.name, language)} {isHi ? `पद ${panchang.nakshatra.pada}` : `P${panchang.nakshatra.pada}`}
             </dd>
             <div className="font-mono tabular-nums text-zinc-500 dark:text-zinc-400 mt-0.5">
               {isHi ? 'समाप्ति:' : 'Ends:'} {panchang.nakshatra.endTimeLocal ?? (isHi ? 'अगला दिन' : 'Next day')} · {trPlanet(panchang.nakshatra.lord, language)}
             </div>
           </div>
-          <div className="p-4 rounded-[16px] gg-glass-card">
+          <div className="p-3 sm:p-4 rounded-[14px] sm:rounded-[16px] gg-glass-card">
             <dt className="text-zinc-500 dark:text-zinc-400">{isHi ? 'नित्य योग' : 'Nitya Yoga'}</dt>
-            <dd className="font-serif text-xl font-semibold mt-1 text-zinc-950 dark:text-zinc-50">{trNityaYoga(panchang.yoga.name, language)}</dd>
+            <dd className="font-serif text-base sm:text-xl font-semibold mt-1 text-zinc-950 dark:text-zinc-50">{trNityaYoga(panchang.yoga.name, language)}</dd>
             <div className="font-mono tabular-nums text-zinc-500 dark:text-zinc-400 mt-0.5">
               {isHi ? 'समाप्ति:' : 'Ends:'} {panchang.yoga.endTimeLocal ?? (isHi ? 'अगला दिन' : 'Next day')}
             </div>
           </div>
-          <div className="p-4 rounded-[16px] gg-glass-card">
+          <div className="col-span-2 sm:col-span-1 p-3 sm:p-4 rounded-[14px] sm:rounded-[16px] gg-glass-card">
             <dt className="text-zinc-500 dark:text-zinc-400">{isHi ? 'करण एवं राशि' : 'Karana & Rashi'}</dt>
-            <dd className="font-serif text-xl font-semibold mt-1 text-zinc-950 dark:text-zinc-50">{trKarana(panchang.karana.name, language)}</dd>
+            <dd className="font-serif text-base sm:text-xl font-semibold mt-1 text-zinc-950 dark:text-zinc-50">{trKarana(panchang.karana.name, language)}</dd>
             <div className="text-zinc-500 dark:text-zinc-400 mt-0.5">
               {isHi
                 ? `चंद्र: ${trRashi(panchang.moonRashi, language)} · सूर्य: ${trRashi(panchang.sunRashi, language)}`
@@ -646,9 +646,9 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
     });
 
     return (
-      <div className="gg-glass-panel rounded-[22px] p-5 sm:p-6 space-y-6">
-        <div className="border-b border-zinc-900/10 dark:border-white/10 pb-4">
-          <h1 className="font-serif text-3xl font-semibold text-zinc-950 dark:text-zinc-50">
+      <div className="gg-glass-panel rounded-[16px] sm:rounded-[22px] p-3.5 sm:p-5 lg:p-6 space-y-4 sm:space-y-6">
+        <div className="border-b border-zinc-900/10 dark:border-white/10 pb-3.5 sm:pb-4">
+          <h1 className="font-serif text-xl sm:text-2xl lg:text-3xl font-semibold text-zinc-950 dark:text-zinc-50">
             {isHi ? 'शास्त्रीय ज्योतिष ज्ञानकोश एवं गणितीय सूत्र' : 'Classical Astrology Knowledge Base & Algorithm Register'}
           </h1>
           <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
@@ -719,10 +719,10 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
 
   // Validation, Parity Matrix & API Documentation Workbench
   return (
-    <div className="gg-glass-panel rounded-[22px] p-5 sm:p-6 space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-900/10 dark:border-white/10 pb-4">
+    <div className="gg-glass-panel rounded-[16px] sm:rounded-[22px] p-3.5 sm:p-5 lg:p-6 space-y-4 sm:space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 border-b border-zinc-900/10 dark:border-white/10 pb-3.5 sm:pb-4">
         <div>
-          <h1 className="font-serif text-3xl font-semibold text-zinc-950 dark:text-zinc-50">
+          <h1 className="font-serif text-xl sm:text-2xl lg:text-3xl font-semibold text-zinc-950 dark:text-zinc-50">
             {isHi ? 'गणितीय शुद्धता सत्यापन एवं तकनीकी विवरण' : 'Reference Accuracy Validation & Architecture Register'}
           </h1>
           <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
@@ -779,24 +779,24 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
 
           {valReport && (
             <div className="space-y-6">
-              <dl className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
-                <div className="p-4 rounded-[16px] gg-glass-card">
+              <dl className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4 text-xs">
+                <div className="p-3 sm:p-4 rounded-[14px] sm:rounded-[16px] gg-glass-card">
                   <dt className="text-zinc-500 dark:text-zinc-400">{isHi ? 'कुल परीक्षण' : 'Total Cases Executed'}</dt>
-                  <dd className="font-mono tabular-nums text-2xl font-bold mt-1 text-zinc-950 dark:text-zinc-50">{valReport.totalCases}</dd>
+                  <dd className="font-mono tabular-nums text-xl sm:text-2xl font-bold mt-1 text-zinc-950 dark:text-zinc-50">{valReport.totalCases}</dd>
                 </div>
-                <div className="p-4 rounded-[16px] gg-glass-card">
+                <div className="p-3 sm:p-4 rounded-[14px] sm:rounded-[16px] gg-glass-card">
                   <dt className="text-zinc-500 dark:text-zinc-400">{isHi ? 'उत्तीर्ण / असफल' : 'Passed / Failed'}</dt>
-                  <dd className="font-mono tabular-nums text-2xl font-bold mt-1 text-emerald-700 dark:text-emerald-400">
+                  <dd className="font-mono tabular-nums text-xl sm:text-2xl font-bold mt-1 text-emerald-700 dark:text-emerald-400">
                     {valReport.passedCases} / {valReport.failedCases}
                   </dd>
                 </div>
-                <div className="p-4 rounded-[16px] gg-glass-card">
+                <div className="p-3 sm:p-4 rounded-[14px] sm:rounded-[16px] gg-glass-card">
                   <dt className="text-zinc-500 dark:text-zinc-400">{isHi ? 'शुद्धता दर' : 'Verified Pass Rate'}</dt>
-                  <dd className="font-mono tabular-nums text-2xl font-bold mt-1 text-zinc-950 dark:text-zinc-50">{valReport.passRatePct}%</dd>
+                  <dd className="font-mono tabular-nums text-xl sm:text-2xl font-bold mt-1 text-zinc-950 dark:text-zinc-50">{valReport.passRatePct}%</dd>
                 </div>
-                <div className="p-4 rounded-[16px] gg-glass-card">
+                <div className="p-3 sm:p-4 rounded-[14px] sm:rounded-[16px] gg-glass-card">
                   <dt className="text-zinc-500 dark:text-zinc-400">{isHi ? 'गणना समय' : 'Execution Time'}</dt>
-                  <dd className="font-mono tabular-nums text-2xl font-bold mt-1 text-zinc-950 dark:text-zinc-50">{valReport.durationMs} ms</dd>
+                  <dd className="font-mono tabular-nums text-xl sm:text-2xl font-bold mt-1 text-zinc-950 dark:text-zinc-50">{valReport.durationMs} ms</dd>
                 </div>
               </dl>
 
@@ -901,9 +901,9 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
 
       {valTab === 'api' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 text-xs">
-          <div className="p-5 rounded-[16px] gg-glass-card space-y-3">
-            <h3 className="font-serif text-xl font-semibold text-zinc-950 dark:text-zinc-50">{isHi ? 'REST API एंडपॉइंट्स' : 'REST API Endpoints'}</h3>
-            <ul className="space-y-2 font-mono text-zinc-700 dark:text-zinc-300">
+          <div className="p-3.5 sm:p-5 rounded-[14px] sm:rounded-[16px] gg-glass-card space-y-3">
+            <h3 className="font-serif text-lg sm:text-xl font-semibold text-zinc-950 dark:text-zinc-50">{isHi ? 'REST API एंडपॉइंट्स' : 'REST API Endpoints'}</h3>
+            <ul className="space-y-2 font-mono text-zinc-700 dark:text-zinc-300 break-words">
               <li><strong className="text-zinc-950 dark:text-white">POST /api/calc/kundali</strong> — Full natal ephemeris, 16 Vargas, Shadbala, Ashtakavarga, Dashas, KP, Lal Kitab, Jaimini & Rules</li>
               <li><strong className="text-zinc-950 dark:text-white">POST /api/calc/varshaphal</strong> — Exact Solar Return & Tajika annual horoscope</li>
               <li><strong className="text-zinc-950 dark:text-white">POST /api/calc/horary</strong> — KP Horary (1–249) Placidus cusp & verdict solver</li>
@@ -915,8 +915,8 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
               <li><strong className="text-zinc-950 dark:text-white">POST /api/predictions/explain</strong> — Optional server-side rule summarizer</li>
             </ul>
           </div>
-          <div className="p-5 rounded-[16px] gg-glass-card space-y-3 leading-relaxed text-zinc-600 dark:text-zinc-400">
-            <h3 className="font-serif text-xl font-semibold text-zinc-950 dark:text-zinc-50">
+          <div className="p-3.5 sm:p-5 rounded-[14px] sm:rounded-[16px] gg-glass-card space-y-3 leading-relaxed text-zinc-600 dark:text-zinc-400">
+            <h3 className="font-serif text-lg sm:text-xl font-semibold text-zinc-950 dark:text-zinc-50">
               {isHi ? 'उपयोगकर्ता मार्गदर्शिका' : 'User & Administrator Notes'}
             </h3>
             <p><strong className="text-zinc-900 dark:text-zinc-100">1. {isHi ? 'जन्म स्थान व लाइव GPS:' : 'Live Birthplace & GPS Lookup:'}</strong> {isHi ? 'नई कुंडली या मिलान/पंचांग में किसी भी शहर/गाँव को खोजें या लाइव GPS से अक्षांश, देशांतर व समय-क्षेत्र स्वतः भरें।' : 'Click New Chart (or open Matchmaking / Panchang) to search any city, town, or village via Google Maps Places API (New) or detect your current location via Live GPS with automatic coordinates and IANA timezone resolution.'}</p>

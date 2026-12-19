@@ -165,9 +165,9 @@ export const BirthProfileDrawer: React.FC<BirthProfileDrawerProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/28 dark:bg-black/48 backdrop-blur-md no-print">
       <div className="w-full max-w-xl h-full pt-safe pb-safe gg-glass-overlay sm:rounded-l-[28px] flex flex-col overflow-hidden text-zinc-900 dark:text-zinc-100">
-        <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-zinc-900/10 dark:border-white/10">
+        <div className="flex items-center justify-between px-3.5 sm:px-6 py-3 sm:py-4 border-b border-zinc-900/10 dark:border-white/10">
           <div className="min-w-0 pr-2">
-            <h2 className="font-serif text-xl sm:text-2xl font-semibold text-zinc-950 dark:text-zinc-50 truncate">
+            <h2 className="font-serif text-lg sm:text-2xl font-semibold text-zinc-950 dark:text-zinc-50 truncate">
               {isHi ? 'जन्म विवरण एवं क्लाउड कुंडली' : 'Birth Details & Cloud Library'}
             </h2>
             <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5 truncate">
@@ -193,7 +193,7 @@ export const BirthProfileDrawer: React.FC<BirthProfileDrawerProps> = ({
         </div>
 
         {/* Segmented Tab Bar */}
-        <div className="px-4 sm:px-6 pt-3 sm:pt-4 pb-2 flex items-center justify-between gap-3 overflow-x-auto">
+        <div className="px-3.5 sm:px-6 pt-2.5 sm:pt-4 pb-2 flex items-center justify-between gap-2 sm:gap-3 overflow-x-auto">
           <div className="inline-flex items-center gap-1.5 p-1 rounded-lg bg-zinc-200/50 dark:bg-white/[0.05]">
             <LiquidButton
               type="button"
@@ -244,12 +244,12 @@ export const BirthProfileDrawer: React.FC<BirthProfileDrawerProps> = ({
         </div>
 
         {feedback && (
-          <div className="mx-6 mt-2 px-3 py-2 text-xs rounded-xl gg-glass-card text-zinc-900 dark:text-zinc-100">
+          <div className="mx-3.5 sm:mx-6 mt-2 px-3 py-2 text-xs rounded-xl gg-glass-card text-zinc-900 dark:text-zinc-100">
             {feedback}
           </div>
         )}
 
-        <div className="flex-1 overflow-y-auto px-6 py-4">
+        <div className="flex-1 overflow-y-auto px-3.5 sm:px-6 py-3 sm:py-4">
           {tab === 'form' ? (
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

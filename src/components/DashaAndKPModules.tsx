@@ -117,10 +117,10 @@ export const DashaAndKPModules: React.FC<DashaAndKPProps> = ({ bundle, language,
     const bal = bundle.dashas.vimshottariBalance;
 
     return (
-      <div className="gg-glass-panel rounded-[22px] p-5 sm:p-6 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="gg-glass-panel rounded-[16px] sm:rounded-[22px] p-3.5 sm:p-5 lg:p-6 space-y-4 sm:space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
           <div>
-            <h2 className="font-serif text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
+            <h2 className="font-serif text-lg sm:text-xl lg:text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
               {isHi ? 'दशा प्रणाली (5-स्तरीय विश्लेषण)' : 'Dasha Systems — Interactive Multi-Level Explorer'}
             </h2>
             <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1 font-mono tabular-nums">
@@ -177,7 +177,7 @@ export const DashaAndKPModules: React.FC<DashaAndKPProps> = ({ bundle, language,
               </LiquidButton>
             </React.Fragment>
           ))}
-          <span className="ml-auto text-zinc-500 dark:text-zinc-400">
+          <span className="w-full sm:w-auto sm:ml-auto text-zinc-500 dark:text-zinc-400">
             {isHi
               ? `स्तर ${currentLevel} (${trDashaLevelNum(currentLevel, language)})`
               : `Showing Level ${currentLevel} (${trDashaLevelNum(currentLevel, language)})`}
@@ -285,10 +285,10 @@ export const DashaAndKPModules: React.FC<DashaAndKPProps> = ({ bundle, language,
   }));
 
   return (
-    <div className="gg-glass-panel rounded-[22px] p-5 sm:p-6 space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="gg-glass-panel rounded-[16px] sm:rounded-[22px] p-3.5 sm:p-5 lg:p-6 space-y-4 sm:space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
         <div>
-          <h2 className="font-serif text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
+          <h2 className="font-serif text-lg sm:text-xl lg:text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
             {isHi ? 'कृष्णमूर्ति पद्धति (KP) एवं 1–249 प्रश्न कुंडली' : 'Krishnamurti Paddhati (KP) System & 1–249 Horary'}
           </h2>
           <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
@@ -444,7 +444,7 @@ export const DashaAndKPModules: React.FC<DashaAndKPProps> = ({ bundle, language,
       )}
 
       {kpTab === 'ruling' && (
-        <div className="p-5 rounded-[16px] gg-glass-card space-y-4">
+        <div className="p-3.5 sm:p-5 rounded-[14px] sm:rounded-[16px] gg-glass-card space-y-3.5 sm:space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 className="font-serif text-xl font-semibold text-zinc-950 dark:text-zinc-50">

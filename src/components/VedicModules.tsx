@@ -87,12 +87,12 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
       : [];
 
     return (
-      <div className="space-y-6">
+      <div className="space-y-4 sm:space-y-6">
         {/* Birth & Ephemeris Summary Strip */}
-        <section className="gg-glass-panel rounded-[22px] p-5 sm:p-6">
-          <div className="flex flex-wrap items-baseline justify-between gap-4 mb-4">
+        <section className="gg-glass-panel rounded-[16px] sm:rounded-[22px] p-3.5 sm:p-5 lg:p-6">
+          <div className="flex flex-wrap items-baseline justify-between gap-3 sm:gap-4 mb-3 sm:mb-4">
             <div>
-              <h1 className="font-serif text-3xl font-semibold text-zinc-950 dark:text-zinc-50">
+              <h1 className="font-serif text-xl sm:text-2xl lg:text-3xl font-semibold text-zinc-950 dark:text-zinc-50">
                 {input.name}
               </h1>
               <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-1 font-mono tabular-nums">
@@ -148,8 +148,8 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
         </section>
 
         {/* Primary Quad Chart Grid */}
-        <section className="gg-glass-panel rounded-[22px] p-5 sm:p-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+        <section className="gg-glass-panel rounded-[16px] sm:rounded-[22px] p-3.5 sm:p-5 lg:p-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-6">
             <KundaliChartSVG
               title={isHi ? 'लग्न कुंडली (D1)' : 'Lagna Chart (D1)'}
               subtitle={trRashi(ascSign, language)}
@@ -219,7 +219,7 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
         </section>
 
         {/* Surya Kundali + Birth Time Rectification Helper */}
-        <section className="gg-glass-panel rounded-[22px] p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <section className="gg-glass-panel rounded-[16px] sm:rounded-[22px] p-3.5 sm:p-5 lg:p-6 grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
           <div>
             <KundaliChartSVG
               title={isHi ? 'सूर्य कुंडली' : 'Surya Kundali'}
@@ -230,9 +230,9 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
               language={language}
             />
           </div>
-          <div className="lg:col-span-2 flex flex-col justify-between p-5 rounded-[16px] gg-glass-card">
+          <div className="lg:col-span-2 flex flex-col justify-between p-3.5 sm:p-5 rounded-[14px] sm:rounded-[16px] gg-glass-card">
             <div>
-              <h3 className="font-serif text-xl font-semibold text-zinc-950 dark:text-zinc-50">
+              <h3 className="font-serif text-lg sm:text-xl font-semibold text-zinc-950 dark:text-zinc-50">
                 {isHi ? 'जन्म समय शुद्धि बिंदु (बृहत् पाराशर अध्याय 3)' : 'Birth Time Rectification (BPHS Ch. 3 Verification Points)'}
               </h3>
               <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
@@ -280,9 +280,9 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
 
   if (view === 'planets') {
     return (
-      <div className="gg-glass-panel rounded-[22px] p-5 sm:p-6 space-y-6">
+      <div className="gg-glass-panel rounded-[16px] sm:rounded-[22px] p-3.5 sm:p-5 lg:p-6 space-y-4 sm:space-y-6">
         <div>
-          <h2 className="font-serif text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
+          <h2 className="font-serif text-lg sm:text-xl lg:text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
             {isHi ? 'ग्रह स्पष्ट, नक्षत्र, उपस्वामी एवं अवस्थाएँ' : 'Planetary Longitudes, Nakshatra, Sub-Lords & Avasthas'}
           </h2>
           <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
@@ -463,11 +463,11 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
     const activeChart = bundle.divisionals[selectedDiv];
 
     return (
-      <div className="space-y-6">
-        <div className="gg-glass-panel rounded-[22px] p-5 sm:p-6 space-y-6">
-          <div className="flex flex-wrap items-baseline justify-between gap-4">
+      <div className="space-y-4 sm:space-y-6">
+        <div className="gg-glass-panel rounded-[16px] sm:rounded-[22px] p-3.5 sm:p-5 lg:p-6 space-y-4 sm:space-y-6">
+          <div className="flex flex-wrap items-baseline justify-between gap-3 sm:gap-4">
             <div>
-              <h2 className="font-serif text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
+              <h2 className="font-serif text-lg sm:text-xl lg:text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
                 {isHi ? 'षोडशवर्ग — सभी 16 वर्ग कुंडलियाँ (D1–D60)' : 'Shodashvarga — All 16 Divisional Charts (D1–D60)'}
               </h2>
               <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
@@ -479,7 +479,7 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
           </div>
 
           {/* Focused Selected Divisional Inspector */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 pt-5 border-t border-zinc-900/10 dark:border-white/10">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 pt-4 sm:pt-5 border-t border-zinc-900/10 dark:border-white/10">
             <div>
               <KundaliChartSVG
                 title={`${activeChart.code} — ${isHi ? activeChart.hindiName : activeChart.name}`}
@@ -553,14 +553,14 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
         </div>
 
         {/* Full 16-Chart Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
           {codes.map((code) => {
             const c = bundle.divisionals[code];
             return (
               <div
                 key={code}
                 onClick={() => setSelectedDiv(code)}
-                className={`p-3.5 rounded-[18px] cursor-pointer transition-all print-break-inside-avoid ${
+                className={`p-3 sm:p-3.5 rounded-[14px] sm:rounded-[18px] cursor-pointer transition-all print-break-inside-avoid ${
                   selectedDiv === code
                     ? 'gg-glass-panel ring-1 ring-zinc-900/25 dark:ring-white/30'
                     : 'gg-glass-card hover:border-zinc-900/20 dark:hover:border-white/20'
@@ -589,10 +589,10 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
       : { shadbala: 'Shadbala', bhavabala: 'Bhavabala', ashtakavarga: 'Ashtakavarga' };
 
     return (
-      <div className="gg-glass-panel rounded-[22px] p-5 sm:p-6 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="gg-glass-panel rounded-[16px] sm:rounded-[22px] p-3.5 sm:p-5 lg:p-6 space-y-4 sm:space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
           <div>
-            <h2 className="font-serif text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
+            <h2 className="font-serif text-lg sm:text-xl lg:text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
               {isHi ? 'षड्बल, भावबल एवं अष्टकवर्ग' : 'Shadbala, Bhavabala & Ashtakavarga'}
             </h2>
             <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
@@ -785,10 +785,10 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
   });
 
   return (
-    <div className="gg-glass-panel rounded-[22px] p-5 sm:p-6 space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="gg-glass-panel rounded-[16px] sm:rounded-[22px] p-3.5 sm:p-5 lg:p-6 space-y-4 sm:space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-3 sm:gap-4">
         <div>
-          <h2 className="font-serif text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
+          <h2 className="font-serif text-lg sm:text-xl lg:text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
             {isHi ? 'शास्त्रीय योग, दोष भंग एवं स्थायी शांति उपाय' : 'Classical Yogas, Doshas & Shastric Remedies'}
           </h2>
           <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
@@ -798,16 +798,16 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
           {onChangeMangalSchool && (
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-medium text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
                 {isHi ? 'मंगल परंपरा:' : 'Mangal Houses:'}
               </span>
               <div
                 role="group"
                 aria-label="Mangal Dosha house convention"
-                className="inline-flex items-center gap-1 p-1 rounded-xl bg-zinc-900/[0.06] dark:bg-white/[0.06] border border-zinc-900/10 dark:border-white/10"
+                className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-zinc-900/[0.06] dark:bg-white/[0.06] border border-zinc-900/10 dark:border-white/10"
               >
                 {([
                   ['north', isHi ? 'उत्तर · 1,4,7,8,12' : 'North · 1,4,7,8,12'],
@@ -863,7 +863,7 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
           const cancelsChecked = isHi && y.cancellationsCheckedHi ? y.cancellationsCheckedHi : y.cancellationsChecked;
 
           return (
-            <div key={y.id} className="p-4 sm:p-5 rounded-[16px] gg-glass-card">
+            <div key={y.id} className="p-3.5 sm:p-5 rounded-[14px] sm:rounded-[16px] gg-glass-card">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                   <h3 className="font-serif text-lg font-semibold text-zinc-950 dark:text-zinc-50">{titleText}</h3>

@@ -219,10 +219,10 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
     });
 
     return (
-      <div className="gg-glass-panel rounded-[22px] p-5 sm:p-6 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="gg-glass-panel rounded-[16px] sm:rounded-[22px] p-3.5 sm:p-5 lg:p-6 space-y-4 sm:space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
           <div>
-            <h2 className="font-serif text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
+            <h2 className="font-serif text-lg sm:text-xl lg:text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
               {isHi ? 'लाल किताब कुंडली, वर्षफल एवं कर्म ऋण' : 'Lal Kitab Kundali, Varshphal & Karmic Rinas'}
             </h2>
             <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
@@ -250,7 +250,7 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
           <KundaliChartSVG
             title={isHi ? 'लाल किताब जन्म कुंडली' : 'Lal Kitab Natal Kundali'}
             subtitle={isHi ? 'कालपुरुष (भाव 1 = मेष)' : 'Kalapurusha (H1=Ar)'}
@@ -275,9 +275,9 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
           <h3 className="font-serif text-xl font-semibold mb-3 text-zinc-950 dark:text-zinc-50">
             {isHi ? 'लाल किताब ऋण (कर्म ऋण परीक्षण)' : 'Karmic Debts (Lal Kitab Rinas)'}
           </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
             {lkData.debts.map((d) => (
-              <div key={d.name} className="p-4 rounded-[16px] gg-glass-card">
+              <div key={d.name} className="p-3 sm:p-4 rounded-[14px] sm:rounded-[16px] gg-glass-card">
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="font-semibold text-sm text-zinc-950 dark:text-zinc-50">{d.name}</span>
                   <span className={`text-xs font-mono ${d.present ? 'text-red-700 dark:text-red-400 font-semibold' : 'text-emerald-700 dark:text-emerald-400'}`}>
@@ -329,9 +329,9 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
   if (mode === 'jaimini') {
     const j = bundle.jaimini;
     return (
-      <div className="gg-glass-panel rounded-[22px] p-5 sm:p-6 space-y-6">
+      <div className="gg-glass-panel rounded-[16px] sm:rounded-[22px] p-3.5 sm:p-5 lg:p-6 space-y-4 sm:space-y-6">
         <div>
-          <h2 className="font-serif text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
+          <h2 className="font-serif text-lg sm:text-xl lg:text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
             {isHi ? 'जैमिनी सूत्र — चर कारक, कारकांश एवं आरूढ़ पद' : 'Jaimini Sutras — Chara Karakas, Karakamsha & Arudhas'}
           </h2>
           <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
@@ -341,22 +341,22 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
           </p>
         </div>
 
-        <dl className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
-          <div className="p-4 rounded-[16px] gg-glass-card">
+        <dl className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4 text-xs">
+          <div className="p-3 sm:p-4 rounded-[14px] sm:rounded-[16px] gg-glass-card">
             <dt className="text-zinc-500 dark:text-zinc-400">{isHi ? 'आत्मकारक (AK)' : 'Atmakaraka (AK)'}</dt>
-            <dd className="font-serif text-xl font-semibold mt-1 text-zinc-950 dark:text-white">{trPlanet(j.atmakaraka, language)}</dd>
+            <dd className="font-serif text-lg sm:text-xl font-semibold mt-1 text-zinc-950 dark:text-white">{trPlanet(j.atmakaraka, language)}</dd>
           </div>
-          <div className="p-4 rounded-[16px] gg-glass-card">
+          <div className="p-3 sm:p-4 rounded-[14px] sm:rounded-[16px] gg-glass-card">
             <dt className="text-zinc-500 dark:text-zinc-400">{isHi ? 'कारकांश / स्वांश' : 'Karakamsha / Swamsha'}</dt>
-            <dd className="font-serif text-xl font-semibold mt-1 text-zinc-950 dark:text-zinc-50">{trRashi(j.karakamshaSign, language)}</dd>
+            <dd className="font-serif text-lg sm:text-xl font-semibold mt-1 text-zinc-950 dark:text-zinc-50">{trRashi(j.karakamshaSign, language)}</dd>
           </div>
-          <div className="p-4 rounded-[16px] gg-glass-card">
+          <div className="p-3 sm:p-4 rounded-[14px] sm:rounded-[16px] gg-glass-card">
             <dt className="text-zinc-500 dark:text-zinc-400">{isHi ? 'आरूढ़ लग्न (AL)' : 'Arudha Lagna (AL)'}</dt>
-            <dd className="font-serif text-xl font-semibold mt-1 text-zinc-950 dark:text-zinc-50">{trRashi(j.arudhaLagna, language)}</dd>
+            <dd className="font-serif text-lg sm:text-xl font-semibold mt-1 text-zinc-950 dark:text-zinc-50">{trRashi(j.arudhaLagna, language)}</dd>
           </div>
-          <div className="p-4 rounded-[16px] gg-glass-card">
+          <div className="p-3 sm:p-4 rounded-[14px] sm:rounded-[16px] gg-glass-card">
             <dt className="text-zinc-500 dark:text-zinc-400">{isHi ? 'उपपद लग्न (UL)' : 'Upapada Lagna (UL)'}</dt>
-            <dd className="font-serif text-xl font-semibold mt-1 text-zinc-950 dark:text-zinc-50">{trRashi(j.upapadaLagna, language)}</dd>
+            <dd className="font-serif text-lg sm:text-xl font-semibold mt-1 text-zinc-950 dark:text-zinc-50">{trRashi(j.upapadaLagna, language)}</dd>
           </div>
         </dl>
 
@@ -429,10 +429,10 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
     }));
 
     return (
-      <div className="gg-glass-panel rounded-[22px] p-5 sm:p-6 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="gg-glass-panel rounded-[16px] sm:rounded-[22px] p-3.5 sm:p-5 lg:p-6 space-y-4 sm:space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
           <div>
-            <h2 className="font-serif text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
+            <h2 className="font-serif text-lg sm:text-xl lg:text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
               {isHi ? 'वर्षफल एवं ताजिक वार्षिक कुंडली' : 'Varshaphal & Tajika Annual Horoscope'}
             </h2>
             <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1 font-mono tabular-nums">
@@ -590,10 +590,10 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
         : bundle.predictions.filter((p) => p.category === predCategory);
 
     return (
-      <div className="gg-glass-panel rounded-[22px] p-5 sm:p-6 space-y-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="gg-glass-panel rounded-[16px] sm:rounded-[22px] p-3.5 sm:p-5 lg:p-6 space-y-4 sm:space-y-6">
+        <div className="flex flex-wrap items-start justify-between gap-3 sm:gap-4">
           <div>
-            <h2 className="font-serif text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
+            <h2 className="font-serif text-lg sm:text-xl lg:text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
               {isHi ? 'नियम-आधारित शास्त्रीय जीवन फलादेश' : 'Deterministic Rule-Based Life Predictions'}
             </h2>
             <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1 max-w-2xl">
@@ -662,7 +662,7 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
 
         <div className="space-y-3">
           {visibleRules.map((rule) => (
-            <article key={rule.ruleId} className="p-5 rounded-[16px] gg-glass-card space-y-2.5">
+            <article key={rule.ruleId} className="p-3.5 sm:p-5 rounded-[14px] sm:rounded-[16px] gg-glass-card space-y-2.5">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <div>
                   <span className="text-xs text-zinc-700 dark:text-zinc-300 font-medium">{trPredCategory(rule.category, language)}</span>
@@ -729,10 +729,10 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
     }));
 
     return (
-      <div className="gg-glass-panel rounded-[22px] p-5 sm:p-6 space-y-6">
-        <div className="flex flex-wrap items-end justify-between gap-4 pb-4 border-b border-zinc-900/10 dark:border-white/10">
+      <div className="gg-glass-panel rounded-[16px] sm:rounded-[22px] p-3.5 sm:p-5 lg:p-6 space-y-4 sm:space-y-6">
+        <div className="flex flex-wrap items-end justify-between gap-3 sm:gap-4 pb-3.5 sm:pb-4 border-b border-zinc-900/10 dark:border-white/10">
           <div>
-            <h2 className="font-serif text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
+            <h2 className="font-serif text-lg sm:text-xl lg:text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
               {isHi ? 'कस्टम ज्योतिष वर्कशीट' : 'Customizable Astrologer Worksheet'}
             </h2>
             <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
@@ -793,12 +793,12 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {widgets.includes('D1') && (
-            <div className="p-4 rounded-[18px] gg-glass-card">
+            <div className="p-3 sm:p-4 rounded-[14px] sm:rounded-[18px] gg-glass-card">
               <KundaliChartSVG title={t.lagnaChart} style={bundle.settings.chartStyle} ascendantSign={ascSign} planets={lagnaTokens} language={language} />
             </div>
           )}
           {widgets.includes('D9') && (
-            <div className="p-4 rounded-[18px] gg-glass-card">
+            <div className="p-3 sm:p-4 rounded-[14px] sm:rounded-[18px] gg-glass-card">
               <KundaliChartSVG
                 title={t.navamshaChart}
                 style={bundle.settings.chartStyle}
@@ -820,7 +820,7 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
             </div>
           )}
           {widgets.includes('D10') && (
-            <div className="p-4 rounded-[18px] gg-glass-card">
+            <div className="p-3 sm:p-4 rounded-[14px] sm:rounded-[18px] gg-glass-card">
               <KundaliChartSVG
                 title={isHi ? 'दशमांश (D10)' : 'Dashamsha (D10)'}
                 style={bundle.settings.chartStyle}
@@ -842,7 +842,7 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
             </div>
           )}
           {widgets.includes('CHANDRA') && (
-            <div className="p-4 rounded-[18px] gg-glass-card">
+            <div className="p-3 sm:p-4 rounded-[14px] sm:rounded-[18px] gg-glass-card">
               <KundaliChartSVG
                 title={t.chandraChart}
                 style={bundle.settings.chartStyle}
@@ -853,12 +853,12 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
             </div>
           )}
           {widgets.includes('BHAVA') && (
-            <div className="p-4 rounded-[18px] gg-glass-card">
+            <div className="p-3 sm:p-4 rounded-[14px] sm:rounded-[18px] gg-glass-card">
               <KundaliChartSVG title={t.bhavaChalit} style={bundle.settings.chartStyle} ascendantSign={ascSign} planets={lagnaTokens} language={language} useHouseOverride />
             </div>
           )}
           {widgets.includes('PLANETS') && (
-            <div className="p-4 rounded-[18px] gg-glass-card">
+            <div className="p-3 sm:p-4 rounded-[14px] sm:rounded-[18px] gg-glass-card">
               <h3 className="font-serif text-lg font-semibold mb-2 text-zinc-950 dark:text-zinc-50">{isHi ? 'ग्रह स्थिति (अंश)' : 'Planetary Longitudes'}</h3>
               <div className="gg-data-well rounded-[14px] overflow-x-auto p-2">
                 <table className="w-full text-xs font-mono tabular-nums">
@@ -879,7 +879,7 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
             </div>
           )}
           {widgets.includes('DASHAS') && (
-            <div className="p-4 rounded-[18px] gg-glass-card">
+            <div className="p-3 sm:p-4 rounded-[14px] sm:rounded-[18px] gg-glass-card">
               <h3 className="font-serif text-lg font-semibold mb-2 text-zinc-950 dark:text-zinc-50">{isHi ? 'विंशोत्तरी महादशा' : 'Vimshottari Mahadashas'}</h3>
               <div className="gg-data-well rounded-[14px] overflow-x-auto p-2">
                 <table className="w-full text-xs font-mono tabular-nums">
@@ -897,7 +897,7 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
             </div>
           )}
           {widgets.includes('KP_CUSPS') && (
-            <div className="p-4 rounded-[18px] gg-glass-card">
+            <div className="p-3 sm:p-4 rounded-[14px] sm:rounded-[18px] gg-glass-card">
               <h3 className="font-serif text-lg font-semibold mb-2 text-zinc-950 dark:text-zinc-50">{isHi ? 'केपी भाव उपस्वामी' : 'KP Cusp Sub Lords'}</h3>
               <div className="grid grid-cols-3 gap-2 text-xs font-mono">
                 {bundle.kp.cusps.map((c) => (
@@ -910,7 +910,7 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
             </div>
           )}
           {widgets.includes('SAV') && (
-            <div className="p-4 rounded-[18px] gg-glass-card">
+            <div className="p-3 sm:p-4 rounded-[14px] sm:rounded-[18px] gg-glass-card">
               <h3 className="font-serif text-lg font-semibold mb-2 text-zinc-950 dark:text-zinc-50">
                 {isHi ? `सर्वाष्टकवर्ग (${bundle.ashtakavarga.savTotal} बिंदु)` : `Sarvashtakavarga (${bundle.ashtakavarga.savTotal} Bindus)`}
               </h3>
@@ -932,10 +932,10 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
   if (mode === 'compare' && compareBundle) {
     const cAsc = Math.floor(compareBundle.astro.ascendantSidereal / 30) % 12;
     return (
-      <div className="gg-glass-panel rounded-[22px] p-5 sm:p-6 space-y-6">
-        <div className="flex flex-wrap items-end justify-between gap-4 pb-4 border-b border-zinc-900/10 dark:border-white/10">
+      <div className="gg-glass-panel rounded-[16px] sm:rounded-[22px] p-3.5 sm:p-5 lg:p-6 space-y-4 sm:space-y-6">
+        <div className="flex flex-wrap items-end justify-between gap-3 sm:gap-4 pb-3.5 sm:pb-4 border-b border-zinc-900/10 dark:border-white/10">
           <div>
-            <h2 className="font-serif text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
+            <h2 className="font-serif text-lg sm:text-xl lg:text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
               {isHi ? 'द्वि-कुंडली तुलनात्मक अध्ययन' : 'Side-by-Side Chart Comparison'}
             </h2>
             <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
@@ -975,7 +975,7 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
           <KundaliChartSVG
             title={isHi ? `कुंडली अ: ${bundle.input.name}` : `Chart A: ${bundle.input.name}`}
             subtitle={`${bundle.input.birthDate} · ${trRashi(ascSign, language)}`}
@@ -1060,9 +1060,9 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
 
   return (
     <div className="space-y-6">
-      <div className="gg-glass-panel rounded-[22px] p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4 no-print">
+      <div className="gg-glass-panel rounded-[16px] sm:rounded-[22px] p-3.5 sm:p-5 lg:p-6 flex flex-wrap items-center justify-between gap-3 sm:gap-4 no-print">
         <div>
-          <h2 className="font-serif text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
+          <h2 className="font-serif text-lg sm:text-xl lg:text-2xl font-semibold text-zinc-950 dark:text-zinc-50">
             {isHi ? 'संपूर्ण जन्म पत्रिका एवं पीडीएफ रिपोर्ट' : 'Complete Janma Patrika & PDF Dossier'}
           </h2>
           <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">

@@ -23,6 +23,7 @@ import {
   Menu,
   Moon,
   Orbit,
+  Plus,
   Printer,
   ScrollText,
   Settings2,
@@ -874,11 +875,11 @@ function GrahaGanitaWorkspace() {
         }}
       />
       <div className="relative z-10 flex-1 flex flex-col min-w-0 w-full">
-      <div className="sticky top-0 z-40 w-full pt-safe px-2 sm:px-3 pt-2 no-print">
+      <div className="sticky top-0 z-40 w-full pt-safe px-0 lg:px-3 lg:pt-2 no-print">
         <div ref={headerShellRef} className="relative max-w-[1440px] mx-auto">
-        <div className="gg-glass-shell rounded-[24px] border overflow-hidden">
+        <div className="gg-glass-shell rounded-none lg:rounded-[24px] border-x-0 border-t-0 lg:border overflow-hidden">
           {mapsQuotaExceeded && (
-            <div className="bg-amber-50/90 dark:bg-amber-950/60 border-b border-amber-200/80 dark:border-amber-800/60 text-amber-900 dark:text-amber-200 px-responsive-safe py-2 text-xs md:text-sm text-center">
+            <div className="bg-amber-50/90 dark:bg-amber-950/60 border-b border-amber-200/80 dark:border-amber-800/60 text-amber-900 dark:text-amber-200 px-3 py-1.5 text-[11px] sm:text-xs text-center">
               <span>
                 Google Maps Platform quota reached. If you are the app owner, visit{' '}
                 <a
@@ -893,8 +894,98 @@ function GrahaGanitaWorkspace() {
               </span>
             </div>
           )}
-          {/* Top Glass Bar: Compact GlassWorkspace Frame */}
-          <header className="min-h-[52px] px-3 sm:px-5 py-1.5 border-b border-zinc-900/8 dark:border-white/10 flex items-center justify-between gap-2 sm:gap-4 lg:gap-6">
+
+          {/* Compact Single-Row Native Mobile App Bar (<lg) */}
+          <header className="flex lg:hidden h-[54px] px-2 sm:px-4 items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0 flex-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileNavOpen((prev) => !prev);
+                  setGlassOpen(false);
+                  setAlertsOpen(false);
+                }}
+                aria-label="Open navigation menu"
+                aria-controls="workspace-nav-drawer"
+                className="h-9 w-9 rounded-full grid place-items-center text-zinc-800 dark:text-zinc-100 hover:bg-zinc-900/8 dark:hover:bg-white/10 active:scale-95 transition shrink-0 cursor-pointer"
+              >
+                <Menu className="w-[19px] h-[19px]" />
+              </button>
+              <ErikHubSeal size={26} />
+              <button
+                type="button"
+                onClick={() => {
+                  setTopSection('kundali');
+                  setKundaliModule('overview');
+                  setGlassOpen(false);
+                  setAlertsOpen(false);
+                }}
+                className="font-serif text-[16px] font-bold tracking-tight text-zinc-950 dark:text-zinc-50 whitespace-nowrap truncate cursor-pointer min-w-0"
+              >
+                {activeTitle}
+              </button>
+            </div>
+
+            <div className="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                aria-label={language === 'hi' ? 'ग्लास स्वरूप' : 'Adjust glass appearance'}
+                aria-expanded={glassOpen}
+                aria-controls="gw-glass-settings"
+                onClick={() => {
+                  setGlassOpen((v) => !v);
+                  setAlertsOpen(false);
+                }}
+                className={`h-9 w-9 rounded-full grid place-items-center transition cursor-pointer shrink-0 ${
+                  glassOpen
+                    ? 'bg-zinc-900/12 dark:bg-white/18 text-zinc-950 dark:text-white'
+                    : 'text-zinc-700 dark:text-zinc-200 hover:bg-zinc-900/8 dark:hover:bg-white/10'
+                }`}
+              >
+                <Settings2 className="w-[17px] h-[17px]" aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                aria-label={language === 'hi' ? 'सूचनाएँ' : 'Notifications'}
+                aria-expanded={alertsOpen}
+                onClick={() => {
+                  setAlertsOpen((v) => !v);
+                  setGlassOpen(false);
+                }}
+                className={`relative h-9 w-9 rounded-full grid place-items-center transition cursor-pointer shrink-0 ${
+                  alertsOpen
+                    ? 'bg-zinc-900/12 dark:bg-white/18 text-zinc-950 dark:text-white'
+                    : 'text-zinc-700 dark:text-zinc-200 hover:bg-zinc-900/8 dark:hover:bg-white/10'
+                }`}
+              >
+                <Bell className="w-[17px] h-[17px]" aria-hidden="true" />
+                {hasAlerts && (
+                  <span
+                    aria-hidden="true"
+                    className="w-2 h-2 rounded-full bg-amber-500 absolute top-1.5 right-1.5"
+                  />
+                )}
+              </button>
+
+              <button
+                type="button"
+                aria-label={t.newChart}
+                onClick={() => {
+                  setDrawerTab('form');
+                  setDrawerOpen(true);
+                  setGlassOpen(false);
+                  setAlertsOpen(false);
+                }}
+                className="h-9 w-9 rounded-full bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 grid place-items-center shadow-xs active:scale-95 transition cursor-pointer shrink-0"
+              >
+                <Plus className="w-[18px] h-[18px]" aria-hidden="true" />
+              </button>
+            </div>
+          </header>
+
+          {/* Top Glass Bar: Full macOS GlassWorkspace Frame (lg+) */}
+          <header className="hidden lg:flex min-h-[52px] px-5 py-1.5 border-b border-zinc-900/8 dark:border-white/10 items-center justify-between gap-6">
             {/* Zone 1: Brand Wordmark + ERIK HUB Developers Seal */}
             <div className="flex items-center gap-2.5 min-w-0">
               <ErikHubSeal size={34} />
@@ -906,7 +997,7 @@ function GrahaGanitaWorkspace() {
                   setGlassOpen(false);
                   setAlertsOpen(false);
                 }}
-                className="font-serif text-lg sm:text-xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50 whitespace-nowrap truncate min-h-[38px] flex items-center cursor-pointer"
+                className="font-serif text-xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50 whitespace-nowrap truncate min-h-[38px] flex items-center cursor-pointer"
               >
                 {t.brand}
               </button>
@@ -918,7 +1009,7 @@ function GrahaGanitaWorkspace() {
 
             {/* Zone 2: 5 Concise Single-Line Section Links */}
             <MenuBar
-              className="hidden lg:block shrink-0"
+              className="shrink-0"
               items={topMenuItems}
               activeItem={topSection}
               theme={theme}
@@ -932,273 +1023,229 @@ function GrahaGanitaWorkspace() {
               }}
             />
 
-        {/* Zone 3: Quick Actions (Adjust Glass, Alerts, Install, Sign-In, New Chart) */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <button
-            ref={glassTriggerRef}
-            type="button"
-            aria-expanded={glassOpen}
-            aria-controls="gw-glass-settings"
-            onClick={() => {
-              setGlassOpen((v) => !v);
-              setAlertsOpen(false);
-            }}
-            className={`inline-flex items-center gap-1.5 h-[34px] px-2.5 sm:px-3 rounded-full border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-              glassOpen
-                ? 'border-zinc-900/30 dark:border-white/30 bg-zinc-900/10 dark:bg-white/14 text-zinc-950 dark:text-white'
-                : 'border-zinc-900/12 dark:border-white/14 bg-white/50 dark:bg-white/[0.06] hover:bg-white/75 dark:hover:bg-white/[0.12] text-zinc-800 dark:text-zinc-200'
-            }`}
-            title={language === 'hi' ? 'ग्लास स्वरूप समायोजित करें' : 'Adjust glass appearance'}
-          >
-            <Settings2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span className="hidden xl:inline">
-              {language === 'hi' ? 'ग्लास' : 'Adjust glass'}
-            </span>
-          </button>
+            {/* Zone 3: Quick Actions (Adjust Glass, Alerts, Install, Sign-In, New Chart) */}
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                ref={glassTriggerRef}
+                type="button"
+                aria-expanded={glassOpen}
+                aria-controls="gw-glass-settings"
+                onClick={() => {
+                  setGlassOpen((v) => !v);
+                  setAlertsOpen(false);
+                }}
+                className={`inline-flex items-center gap-1.5 h-[34px] px-3 rounded-full border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  glassOpen
+                    ? 'border-zinc-900/30 dark:border-white/30 bg-zinc-900/10 dark:bg-white/14 text-zinc-950 dark:text-white'
+                    : 'border-zinc-900/12 dark:border-white/14 bg-white/50 dark:bg-white/[0.06] hover:bg-white/75 dark:hover:bg-white/[0.12] text-zinc-800 dark:text-zinc-200'
+                }`}
+                title={language === 'hi' ? 'ग्लास स्वरूप समायोजित करें' : 'Adjust glass appearance'}
+              >
+                <Settings2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span className="hidden xl:inline">
+                  {language === 'hi' ? 'ग्लास' : 'Adjust glass'}
+                </span>
+              </button>
 
-          <button
-            type="button"
-            aria-label={language === 'hi' ? 'सूचनाएँ' : 'Notifications'}
-            aria-expanded={alertsOpen}
-            onClick={() => {
-              setAlertsOpen((v) => !v);
-              setGlassOpen(false);
-            }}
-            className={`relative h-[34px] w-[34px] rounded-full border grid place-items-center transition-colors cursor-pointer shrink-0 ${
-              alertsOpen
-                ? 'border-zinc-900/30 dark:border-white/30 bg-zinc-900/10 dark:bg-white/14 text-zinc-950 dark:text-white'
-                : 'border-zinc-900/12 dark:border-white/14 bg-white/50 dark:bg-white/[0.06] hover:bg-white/75 dark:hover:bg-white/[0.12] text-zinc-800 dark:text-zinc-200'
-            }`}
-          >
-            <Bell className="w-3.5 h-3.5" aria-hidden="true" />
-            {hasAlerts && (
-              <span
-                aria-hidden="true"
-                className="w-2 h-2 rounded-full bg-amber-500 absolute top-1.5 right-1.5"
+              <button
+                type="button"
+                aria-label={language === 'hi' ? 'सूचनाएँ' : 'Notifications'}
+                aria-expanded={alertsOpen}
+                onClick={() => {
+                  setAlertsOpen((v) => !v);
+                  setGlassOpen(false);
+                }}
+                className={`relative h-[34px] w-[34px] rounded-full border grid place-items-center transition-colors cursor-pointer shrink-0 ${
+                  alertsOpen
+                    ? 'border-zinc-900/30 dark:border-white/30 bg-zinc-900/10 dark:bg-white/14 text-zinc-950 dark:text-white'
+                    : 'border-zinc-900/12 dark:border-white/14 bg-white/50 dark:bg-white/[0.06] hover:bg-white/75 dark:hover:bg-white/[0.12] text-zinc-800 dark:text-zinc-200'
+                }`}
+              >
+                <Bell className="w-3.5 h-3.5" aria-hidden="true" />
+                {hasAlerts && (
+                  <span
+                    aria-hidden="true"
+                    className="w-2 h-2 rounded-full bg-amber-500 absolute top-1.5 right-1.5"
+                  />
+                )}
+              </button>
+
+              <PWAInstallButton language={language} />
+              <GoogleAuthControl
+                user={user}
+                authReady={authReady}
+                signingIn={signingIn}
+                savedProfilesCount={savedProfiles.length}
+                savedMatchesCount={savedMatches.length}
+                language={language}
+                onSignIn={() => { void handleSignIn(); }}
+                onSignOut={handleSignOut}
+                onOpenSavedCharts={() => {
+                  setDrawerTab('cloud');
+                  setDrawerOpen(true);
+                }}
+                onOpenMatches={() => {
+                  setTopSection('matchmaking');
+                  setMobileNavOpen(false);
+                }}
+                onOpenWorksheet={() => {
+                  setTopSection('kundali');
+                  setKundaliModule('worksheet');
+                  setMobileNavOpen(false);
+                }}
               />
-            )}
-          </button>
+              <LiquidButton
+                type="button"
+                variant="primary"
+                size="sm"
+                onClick={() => {
+                  setDrawerTab('form');
+                  setDrawerOpen(true);
+                  setGlassOpen(false);
+                  setAlertsOpen(false);
+                }}
+                className="min-h-[34px] px-3.5 text-xs font-semibold shrink-0"
+              >
+                {t.newChart}
+              </LiquidButton>
+            </div>
+          </header>
 
-          <PWAInstallButton language={language} />
-          <GoogleAuthControl
-            user={user}
-            authReady={authReady}
-            signingIn={signingIn}
-            savedProfilesCount={savedProfiles.length}
-            savedMatchesCount={savedMatches.length}
-            language={language}
-            onSignIn={() => { void handleSignIn(); }}
-            onSignOut={handleSignOut}
-            onOpenSavedCharts={() => {
-              setDrawerTab('cloud');
-              setDrawerOpen(true);
-            }}
-            onOpenMatches={() => {
-              setTopSection('matchmaking');
-              setMobileNavOpen(false);
-            }}
-            onOpenWorksheet={() => {
-              setTopSection('kundali');
-              setKundaliModule('worksheet');
-              setMobileNavOpen(false);
-            }}
-          />
-          <LiquidButton
-            type="button"
-            variant="primary"
-            size="sm"
-            onClick={() => {
-              setDrawerTab('form');
-              setDrawerOpen(true);
-              setGlassOpen(false);
-              setAlertsOpen(false);
-            }}
-            className="min-h-[34px] px-3 sm:px-3.5 text-xs font-semibold shrink-0"
-          >
-            {t.newChart}
-          </LiquidButton>
-        </div>
-      </header>
-
-      {/* Workspace Utility Strip (Secondary Calculation & Display Controls) */}
-      <div className="px-3 sm:px-5 lg:px-6 py-2 bg-white/35 dark:bg-white/[0.03] flex flex-col md:flex-row md:items-center md:justify-between gap-2 md:gap-3 text-xs">
-        <div className="flex items-center gap-2.5 min-w-0 w-full md:w-auto md:flex-1">
-          <LiquidButton
-            type="button"
-            variant="default"
-            size="icon"
-            onClick={() => {
-              if (topSection === 'kundali' && typeof window !== 'undefined' && window.innerWidth >= 1024) {
-                setDesktopSidebarOpen((prev) => !prev);
-              } else {
-                setMobileNavOpen((prev) => !prev);
-              }
-            }}
-            aria-label="Toggle module navigation"
-            aria-controls="workspace-nav-drawer"
-            title={language === 'hi' ? 'मॉड्यूल मेनू बदलें' : 'Toggle modules menu'}
-            className="h-[38px] w-[38px] shrink-0"
-          >
-            <Menu className="w-4 h-4" />
-          </LiquidButton>
-          <div className="flex lg:hidden items-center overflow-x-auto min-w-0 flex-1 py-0.5 px-0.5">
-            <MenuBar
-              compact
-              items={topMenuItems}
-              activeItem={topSection}
-              theme={theme}
-              aria-label={language === 'hi' ? 'मुख्य नेविगेशन' : 'Primary navigation'}
-              className="shrink-0 max-w-none"
-              onItemClick={(_label, item) => {
-                if (!item.id) return;
-                setTopSection(item.id as TopSection);
-                setMobileNavOpen(false);
-                setGlassOpen(false);
-                setAlertsOpen(false);
-              }}
-            />
-          </div>
-          <div className="hidden lg:flex items-center gap-2 text-zinc-600 dark:text-zinc-400 min-w-0 overflow-hidden">
-            <span className="font-semibold text-zinc-900 dark:text-zinc-100 truncate max-w-[140px] lg:max-w-[190px]">{birthInput.name}</span>
-            <span aria-hidden="true" className="hidden lg:inline">·</span>
-            <span className="hidden lg:inline font-mono tabular-nums whitespace-nowrap">{birthInput.birthDate} {birthInput.birthTime}</span>
-            <span aria-hidden="true" className="hidden xl:inline">·</span>
-            <span className="hidden xl:inline truncate max-w-[150px]">{birthInput.placeName}</span>
-            <span aria-hidden="true">·</span>
-            <LiquidButton
-              type="button"
-              variant="default"
-              size="sm"
-              disabled={quickSaveStatus === 'saving'}
-              onClick={() => { void handleQuickSaveActiveChart(); }}
-              className="min-h-[30px] px-2.5 py-1 text-xs font-medium shrink-0"
-            >
-              {quickSaveStatus === 'saved' ? (
-                <>
-                  <BookmarkCheck className="w-3.5 h-3.5" />
-                  <span>{language === 'hi' ? 'सहेजा गया' : 'Saved'}</span>
-                </>
-              ) : (
-                <>
-                  <BookmarkPlus className="w-3.5 h-3.5" />
-                  <span>
-                    {quickSaveStatus === 'saving'
-                      ? (language === 'hi' ? 'सहेज रहे हैं...' : 'Saving...')
-                      : birthInput.id
-                        ? (language === 'hi' ? 'कुंडली अपडेट करें' : 'Update Kundali')
-                        : (language === 'hi' ? 'कुंडली सहेजें' : 'Save Kundali')}
-                  </span>
-                </>
-              )}
-            </LiquidButton>
-            {user && (
-              <>
+          {/* Desktop Workspace Utility Strip (lg+) */}
+          <div className="hidden lg:flex px-6 py-2 bg-white/35 dark:bg-white/[0.03] items-center justify-between gap-3 text-xs">
+            <div className="flex items-center gap-2.5 min-w-0 flex-1">
+              <LiquidButton
+                type="button"
+                variant="default"
+                size="icon"
+                onClick={() => {
+                  if (topSection === 'kundali') {
+                    setDesktopSidebarOpen((prev) => !prev);
+                  } else {
+                    setMobileNavOpen((prev) => !prev);
+                  }
+                }}
+                aria-label="Toggle module navigation"
+                aria-controls="workspace-nav-drawer"
+                title={language === 'hi' ? 'मॉड्यूल मेनू बदलें' : 'Toggle modules menu'}
+                className="h-[36px] w-[36px] shrink-0"
+              >
+                <Menu className="w-4 h-4" />
+              </LiquidButton>
+              <div className="flex items-center gap-2 text-zinc-600 dark:text-zinc-400 min-w-0 overflow-hidden">
+                <span className="font-semibold text-zinc-900 dark:text-zinc-100 truncate max-w-[190px]">{birthInput.name}</span>
+                <span aria-hidden="true">·</span>
+                <span className="font-mono tabular-nums whitespace-nowrap">{birthInput.birthDate} {birthInput.birthTime}</span>
+                <span aria-hidden="true" className="hidden xl:inline">·</span>
+                <span className="hidden xl:inline truncate max-w-[150px]">{birthInput.placeName}</span>
                 <span aria-hidden="true">·</span>
                 <LiquidButton
                   type="button"
-                  variant="ghost"
+                  variant="default"
                   size="sm"
-                  onClick={() => {
-                    setDrawerTab('cloud');
-                    setDrawerOpen(true);
-                  }}
-                  className="min-h-[30px] px-2 py-1 text-xs shrink-0"
+                  disabled={quickSaveStatus === 'saving'}
+                  onClick={() => { void handleQuickSaveActiveChart(); }}
+                  className="min-h-[30px] px-2.5 py-1 text-xs font-medium shrink-0"
                 >
-                  {language === 'hi' ? `सहेजी गई (${savedProfiles.length})` : `Saved (${savedProfiles.length})`}
+                  {quickSaveStatus === 'saved' ? (
+                    <>
+                      <BookmarkCheck className="w-3.5 h-3.5" />
+                      <span>{language === 'hi' ? 'सहेजा गया' : 'Saved'}</span>
+                    </>
+                  ) : (
+                    <>
+                      <BookmarkPlus className="w-3.5 h-3.5" />
+                      <span>
+                        {quickSaveStatus === 'saving'
+                          ? (language === 'hi' ? 'सहेज रहे हैं...' : 'Saving...')
+                          : birthInput.id
+                            ? (language === 'hi' ? 'कुंडली अपडेट करें' : 'Update Kundali')
+                            : (language === 'hi' ? 'कुंडली सहेजें' : 'Save Kundali')}
+                      </span>
+                    </>
+                  )}
                 </LiquidButton>
-              </>
-            )}
+                {user && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <LiquidButton
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setDrawerTab('cloud');
+                        setDrawerOpen(true);
+                      }}
+                      className="min-h-[30px] px-2 py-1 text-xs shrink-0"
+                    >
+                      {language === 'hi' ? `सहेजी गई (${savedProfiles.length})` : `Saved (${savedProfiles.length})`}
+                    </LiquidButton>
+                  </>
+                )}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <select
+                aria-label="Chart layout style"
+                value={settings.chartStyle}
+                onChange={(e) => {
+                  const next = { ...settings, chartStyle: e.target.value as ChartStyle };
+                  setSettings(next);
+                  persistPreferencePatch(next, language, theme);
+                }}
+                className="gg-glass-input min-h-[34px] px-2.5 py-1 text-xs font-medium"
+              >
+                <option value="north">{t.northIndian}</option>
+                <option value="south">{t.southIndian}</option>
+                <option value="east">{t.eastIndian}</option>
+              </select>
+
+              <select
+                aria-label="Ayanamsa system"
+                value={settings.ayanamsa}
+                onChange={(e) => {
+                  const next = { ...settings, ayanamsa: e.target.value as AyanamsaId };
+                  setSettings(next);
+                  persistPreferencePatch(next, language, theme);
+                }}
+                className="gg-glass-input min-h-[34px] px-2.5 py-1 text-xs font-medium truncate"
+              >
+                {AYANAMSA_OPTIONS.map((a) => (
+                  <option key={a.id} value={a.id}>{trAyanamsaName(a.label, language)}</option>
+                ))}
+              </select>
+
+              <LiquidButton
+                type="button"
+                variant="default"
+                size="sm"
+                onClick={() => {
+                  const nextLang: LanguageCode = language === 'en' ? 'hi' : 'en';
+                  setLanguage(nextLang);
+                  persistPreferencePatch(settings, nextLang, theme);
+                }}
+                className="min-h-[34px] px-2.5 py-1 font-medium shrink-0"
+              >
+                {language === 'en' ? 'हिन्दी' : 'English'}
+              </LiquidButton>
+
+              <LiquidButton
+                type="button"
+                variant="default"
+                size="icon"
+                aria-label="Toggle light and dark theme"
+                onClick={() => {
+                  const nextTheme = theme === 'light' ? 'dark' : 'light';
+                  setTheme(nextTheme);
+                  persistPreferencePatch(settings, language, nextTheme);
+                }}
+                className="h-[34px] w-[34px] shrink-0"
+              >
+                {theme === 'light' ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
+              </LiquidButton>
+            </div>
           </div>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between md:justify-end gap-2 w-full md:w-auto shrink-0">
-          <div className="flex md:hidden items-center gap-1.5 min-w-0 flex-1 text-zinc-600 dark:text-zinc-400">
-            <span className="font-semibold text-zinc-900 dark:text-zinc-100 truncate">{birthInput.name}</span>
-            <span aria-hidden="true">·</span>
-            <LiquidButton
-              type="button"
-              variant="default"
-              size="sm"
-              disabled={quickSaveStatus === 'saving'}
-              onClick={() => { void handleQuickSaveActiveChart(); }}
-              className="min-h-[32px] px-2.5 py-1 text-xs font-medium shrink-0"
-            >
-              {quickSaveStatus === 'saved' ? (
-                <BookmarkCheck className="w-3.5 h-3.5" />
-              ) : (
-                <BookmarkPlus className="w-3.5 h-3.5" />
-              )}
-              <span>
-                {quickSaveStatus === 'saved'
-                  ? (language === 'hi' ? 'सहेजा गया' : 'Saved')
-                  : quickSaveStatus === 'saving'
-                    ? '...'
-                    : (language === 'hi' ? 'सहेजें' : 'Save')}
-              </span>
-            </LiquidButton>
-          </div>
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <select
-              aria-label="Chart layout style"
-              value={settings.chartStyle}
-              onChange={(e) => {
-                const next = { ...settings, chartStyle: e.target.value as ChartStyle };
-                setSettings(next);
-                persistPreferencePatch(next, language, theme);
-              }}
-              className="gg-glass-input min-h-[34px] px-2.5 py-1 text-xs font-medium"
-            >
-              <option value="north">{t.northIndian}</option>
-              <option value="south">{t.southIndian}</option>
-              <option value="east">{t.eastIndian}</option>
-            </select>
-
-            <select
-              aria-label="Ayanamsa system"
-              value={settings.ayanamsa}
-              onChange={(e) => {
-                const next = { ...settings, ayanamsa: e.target.value as AyanamsaId };
-                setSettings(next);
-                persistPreferencePatch(next, language, theme);
-              }}
-              className="gg-glass-input min-h-[34px] max-w-[140px] sm:max-w-none px-2.5 py-1 text-xs font-medium truncate"
-            >
-              {AYANAMSA_OPTIONS.map((a) => (
-                <option key={a.id} value={a.id}>{trAyanamsaName(a.label, language)}</option>
-              ))}
-            </select>
-
-            <LiquidButton
-              type="button"
-              variant="default"
-              size="sm"
-              onClick={() => {
-                const nextLang: LanguageCode = language === 'en' ? 'hi' : 'en';
-                setLanguage(nextLang);
-                persistPreferencePatch(settings, nextLang, theme);
-              }}
-              className="min-h-[34px] px-2.5 py-1 font-medium shrink-0"
-            >
-              {language === 'en' ? 'हिन्दी' : 'English'}
-            </LiquidButton>
-
-            <LiquidButton
-              type="button"
-              variant="default"
-              size="icon"
-              aria-label="Toggle light and dark theme"
-              onClick={() => {
-                const nextTheme = theme === 'light' ? 'dark' : 'light';
-                setTheme(nextTheme);
-                persistPreferencePatch(settings, language, nextTheme);
-              }}
-              className="h-[34px] w-[34px] shrink-0"
-            >
-              {theme === 'light' ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
-            </LiquidButton>
-          </div>
-        </div>
-        </div>
         </div>
         <GlassAppearancePopover
           id="gw-glass-settings"
@@ -1269,7 +1316,7 @@ function GrahaGanitaWorkspace() {
       )}
 
       {/* Main Content Shell */}
-      <div className="flex-1 flex max-w-[1440px] w-full mx-auto px-2 sm:px-3 pt-3 pb-footer-safe gap-2.5 lg:gap-3.5">
+      <div className="flex-1 flex max-w-[1440px] w-full mx-auto px-2 sm:px-3 pt-2.5 sm:pt-3 pb-mobile-nav-safe gap-2.5 lg:gap-3.5">
         {mobileNavOpen && (
           <>
             <div
@@ -1341,9 +1388,9 @@ function GrahaGanitaWorkspace() {
         )}
 
         <main className="flex-1 min-w-0 w-full">
-          <div className="gw-glass-main min-h-[calc(100dvh-160px)] p-4 sm:p-6 lg:p-7 pt-3 sm:pt-4 flex flex-col overflow-x-clip">
-            {/* macOS Window Chrome Strip */}
-            <div className="flex items-center justify-between gap-3 mb-4 pb-3 border-b border-zinc-900/8 dark:border-white/10 no-print">
+          <div className="gw-glass-main min-h-[calc(100dvh-130px)] lg:min-h-[calc(100dvh-160px)] p-3 sm:p-5 lg:p-7 flex flex-col overflow-x-clip">
+            {/* macOS Window Chrome Strip (Desktop only) */}
+            <div className="hidden lg:flex items-center justify-between gap-3 mb-4 pb-3 border-b border-zinc-900/8 dark:border-white/10 no-print">
               <div className="flex items-center gap-2 shrink-0 group">
                 <button
                   type="button"
@@ -1357,13 +1404,7 @@ function GrahaGanitaWorkspace() {
                 />
                 <button
                   type="button"
-                  onClick={() => {
-                    if (typeof window !== 'undefined' && window.innerWidth >= 1024) {
-                      setDesktopSidebarOpen((prev) => !prev);
-                    } else {
-                      setMobileNavOpen((prev) => !prev);
-                    }
-                  }}
+                  onClick={() => setDesktopSidebarOpen((prev) => !prev)}
                   aria-label={language === 'hi' ? 'साइडबार टॉगल करें' : 'Toggle sidebar'}
                   title={language === 'hi' ? 'साइडबार बदलें' : 'Toggle sidebar'}
                   className="w-3 h-3 rounded-full bg-[#febc2e]/90 ring-1 ring-black/10 dark:ring-white/10 hover:brightness-95 transition cursor-pointer"
@@ -1383,13 +1424,153 @@ function GrahaGanitaWorkspace() {
               <span className="text-xs font-medium text-zinc-600 dark:text-zinc-300 truncate">
                 {t.brand} — {activeTitle}
               </span>
-              <span className="hidden sm:inline font-mono tabular-nums text-[11px] text-zinc-500 dark:text-zinc-400 shrink-0">
+              <span className="font-mono tabular-nums text-[11px] text-zinc-500 dark:text-zinc-400 shrink-0">
                 {birthInput.birthDate}
               </span>
             </div>
 
-            {/* Editorial GlassWorkspace View Heading Row */}
-            <div className="flex flex-wrap items-end justify-between gap-3 mb-5 pb-4 border-b border-zinc-900/8 dark:border-white/10 no-print">
+            {/* Native Mobile Profile & Quick Controls Strip (Scrolls cleanly, <lg) */}
+            <div className="flex lg:hidden flex-col gap-2 mb-3.5 pb-3 border-b border-zinc-900/8 dark:border-white/10 no-print">
+              <div className="flex items-center justify-between gap-2 min-w-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDrawerTab('form');
+                    setDrawerOpen(true);
+                  }}
+                  className="min-w-0 flex-1 text-left cursor-pointer"
+                >
+                  <div className="text-[14px] font-semibold text-zinc-950 dark:text-zinc-50 truncate leading-tight">
+                    {birthInput.name}
+                  </div>
+                  <div className="text-[11px] font-mono tabular-nums text-zinc-500 dark:text-zinc-400 truncate mt-0.5">
+                    {birthInput.birthDate} · {birthInput.birthTime} · {birthInput.placeName}
+                  </div>
+                </button>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    disabled={quickSaveStatus === 'saving'}
+                    onClick={() => { void handleQuickSaveActiveChart(); }}
+                    aria-label={language === 'hi' ? 'कुंडली सहेजें' : 'Save Kundali'}
+                    className="h-9 px-2.5 rounded-xl border border-zinc-900/12 dark:border-white/14 bg-white/60 dark:bg-white/[0.08] text-[12px] font-medium inline-flex items-center gap-1 text-zinc-900 dark:text-zinc-100 active:scale-95 transition cursor-pointer shrink-0"
+                  >
+                    {quickSaveStatus === 'saved' ? (
+                      <BookmarkCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                    ) : (
+                      <BookmarkPlus className="w-3.5 h-3.5" />
+                    )}
+                    <span>
+                      {quickSaveStatus === 'saved'
+                        ? (language === 'hi' ? 'सहेजा' : 'Saved')
+                        : (language === 'hi' ? 'सहेजें' : 'Save')}
+                    </span>
+                  </button>
+                  <GoogleAuthControl
+                    user={user}
+                    authReady={authReady}
+                    signingIn={signingIn}
+                    savedProfilesCount={savedProfiles.length}
+                    savedMatchesCount={savedMatches.length}
+                    language={language}
+                    onSignIn={() => { void handleSignIn(); }}
+                    onSignOut={handleSignOut}
+                    onOpenSavedCharts={() => {
+                      setDrawerTab('cloud');
+                      setDrawerOpen(true);
+                    }}
+                    onOpenMatches={() => {
+                      setTopSection('matchmaking');
+                      setMobileNavOpen(false);
+                    }}
+                    onOpenWorksheet={() => {
+                      setTopSection('kundali');
+                      setKundaliModule('worksheet');
+                      setMobileNavOpen(false);
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* 1-Tap Chart Style Switcher + Language + Theme + Ayanamsa */}
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div
+                  role="group"
+                  aria-label="Chart layout style"
+                  className="inline-flex items-center p-0.5 rounded-xl bg-zinc-900/[0.07] dark:bg-white/[0.08] border border-zinc-900/8 dark:border-white/10"
+                >
+                  {([
+                    ['north', language === 'hi' ? 'उत्तर' : 'North'],
+                    ['south', language === 'hi' ? 'दक्षिण' : 'South'],
+                    ['east', language === 'hi' ? 'पूर्व' : 'East'],
+                  ] as const).map(([styleKey, label]) => {
+                    const active = settings.chartStyle === styleKey;
+                    return (
+                      <button
+                        key={styleKey}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => {
+                          const next = { ...settings, chartStyle: styleKey };
+                          setSettings(next);
+                          persistPreferencePatch(next, language, theme);
+                        }}
+                        className={`px-2.5 h-[30px] rounded-[9px] text-[12px] font-medium transition cursor-pointer whitespace-nowrap ${
+                          active
+                            ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 font-semibold shadow-xs'
+                            : 'text-zinc-600 dark:text-zinc-400'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <select
+                    aria-label="Ayanamsa system"
+                    value={settings.ayanamsa}
+                    onChange={(e) => {
+                      const next = { ...settings, ayanamsa: e.target.value as AyanamsaId };
+                      setSettings(next);
+                      persistPreferencePatch(next, language, theme);
+                    }}
+                    className="gg-glass-input h-[32px] max-w-[112px] px-2 text-[11.5px] font-medium truncate"
+                  >
+                    {AYANAMSA_OPTIONS.map((a) => (
+                      <option key={a.id} value={a.id}>{trAyanamsaName(a.label, language)}</option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const nextLang: LanguageCode = language === 'en' ? 'hi' : 'en';
+                      setLanguage(nextLang);
+                      persistPreferencePatch(settings, nextLang, theme);
+                    }}
+                    className="h-[32px] px-2.5 rounded-[10px] border border-zinc-900/12 dark:border-white/14 bg-white/55 dark:bg-white/[0.08] text-[11.5px] font-semibold text-zinc-900 dark:text-zinc-100 cursor-pointer shrink-0"
+                  >
+                    {language === 'en' ? 'हिन्दी' : 'EN'}
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Toggle light and dark theme"
+                    onClick={() => {
+                      const nextTheme = theme === 'light' ? 'dark' : 'light';
+                      setTheme(nextTheme);
+                      persistPreferencePatch(settings, language, nextTheme);
+                    }}
+                    className="h-[32px] w-[32px] rounded-[10px] border border-zinc-900/12 dark:border-white/14 bg-white/55 dark:bg-white/[0.08] grid place-items-center text-zinc-800 dark:text-zinc-200 cursor-pointer shrink-0"
+                  >
+                    {theme === 'light' ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Editorial GlassWorkspace View Heading Row (Desktop lg+) */}
+            <div className="hidden lg:flex flex-wrap items-end justify-between gap-3 mb-5 pb-4 border-b border-zinc-900/8 dark:border-white/10 no-print">
               <div className="min-w-0">
                 <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
                   {topSection === 'kundali' && kundaliModule === 'overview'
@@ -1400,7 +1581,7 @@ function GrahaGanitaWorkspace() {
                       : `${birthInput.name} · ${birthInput.placeName}`
                     : `${birthInput.name} · ${birthInput.birthDate} · ${birthInput.placeName}`}
                 </p>
-                <h1 className="font-serif text-2xl sm:text-[32px] font-semibold tracking-tight leading-tight text-zinc-950 dark:text-zinc-50 mt-0.5">
+                <h1 className="font-serif text-[30px] font-semibold tracking-tight leading-tight text-zinc-950 dark:text-zinc-50 mt-0.5">
                   {activeTitle}
                 </h1>
               </div>
@@ -1408,8 +1589,8 @@ function GrahaGanitaWorkspace() {
                 <span className="font-mono tabular-nums">
                   {birthInput.birthDate} · {birthInput.birthTime}
                 </span>
-                <span aria-hidden="true" className="hidden sm:inline">·</span>
-                <span className="hidden sm:inline">{activeAyanamsaLabel}</span>
+                <span aria-hidden="true">·</span>
+                <span>{activeAyanamsaLabel}</span>
                 {topSection === 'kundali' && kundaliModule === 'overview' && (
                   <LiquidButton
                     type="button"
@@ -1489,34 +1670,126 @@ function GrahaGanitaWorkspace() {
             </div>
 
             {/* Quiet Editorial Footer Inside Glass Frame */}
-            <footer className="mt-8 pt-4 border-t border-zinc-900/8 dark:border-white/10 text-xs text-zinc-500 dark:text-zinc-400 flex flex-wrap items-center justify-between gap-3 no-print">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <ErikHubSeal size={36} />
+            <footer className="mt-6 lg:mt-8 pt-3.5 border-t border-zinc-900/8 dark:border-white/10 text-[11px] sm:text-xs text-zinc-500 dark:text-zinc-400 flex flex-wrap items-center justify-between gap-2.5 no-print">
+              <div className="flex items-center gap-2 min-w-0">
+                <ErikHubSeal size={30} />
                 <div className="min-w-0">
                   <div className="font-medium text-zinc-700 dark:text-zinc-200 truncate">
                     {language === 'hi'
-                      ? 'ग्रहगणित · VSOP87 / IAU2000B खगोलीय एवं शास्त्रीय वैदिक ज्योतिष प्रणाली'
-                      : 'GrahaGanita · Deterministic VSOP87 / IAU2000B Astronomical & Classical Jyotish Workstation'}
+                      ? 'ग्रहगणित · शास्त्रीय वैदिक ज्योतिष'
+                      : 'GrahaGanita · Classical Jyotish'}
                   </div>
-                  <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                  <div className="text-[10.5px] text-zinc-500 dark:text-zinc-400">
                     ERIK HUB Developers
                   </div>
                 </div>
               </div>
-              <span className="text-right">{t.disclaimerNote}</span>
+              <span className="sm:text-right leading-snug">{t.disclaimerNote}</span>
             </footer>
           </div>
         </main>
       </div>
 
+      {/* Fixed Native Android Bottom Navigation Bar (<lg) */}
+      <nav
+        aria-label={language === 'hi' ? 'मोबाइल नेविगेशन' : 'Bottom navigation'}
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 android-bottom-nav pb-safe no-print"
+      >
+        <div className="grid grid-cols-5 h-[58px] px-1">
+          {([
+            {
+              key: 'overview',
+              label: language === 'hi' ? 'होम' : 'Home',
+              icon: Home,
+              active: topSection === 'kundali' && kundaliModule === 'overview',
+              onClick: () => {
+                setTopSection('kundali');
+                setKundaliModule('overview');
+                setMobileNavOpen(false);
+              },
+            },
+            {
+              key: 'charts',
+              label: language === 'hi' ? 'कुंडली' : 'Charts',
+              icon: Compass,
+              active: topSection === 'kundali' && kundaliModule !== 'overview',
+              onClick: () => {
+                setTopSection('kundali');
+                if (kundaliModule === 'overview') setKundaliModule('basic');
+                setMobileNavOpen(false);
+              },
+            },
+            {
+              key: 'matchmaking',
+              label: language === 'hi' ? 'मिलान' : 'Match',
+              icon: HeartHandshake,
+              active: topSection === 'matchmaking',
+              onClick: () => {
+                setTopSection('matchmaking');
+                setMobileNavOpen(false);
+              },
+            },
+            {
+              key: 'panchang',
+              label: language === 'hi' ? 'पंचांग' : 'Panchang',
+              icon: CalendarDays,
+              active: topSection === 'panchang',
+              onClick: () => {
+                setTopSection('panchang');
+                setMobileNavOpen(false);
+              },
+            },
+            {
+              key: 'more',
+              label: language === 'hi' ? 'अधिक' : 'More',
+              icon: LayoutGrid,
+              active: mobileNavOpen || topSection === 'knowledge' || topSection === 'validation',
+              onClick: () => {
+                setMobileNavOpen(true);
+              },
+            },
+          ] as const).map((tab) => {
+            const Icon = tab.icon;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                aria-current={tab.active ? 'page' : undefined}
+                onClick={tab.onClick}
+                className="flex flex-col items-center justify-center gap-0.5 min-w-0 cursor-pointer active:scale-95 transition-transform"
+              >
+                <span
+                  className={`h-7 w-12 rounded-full grid place-items-center transition-colors ${
+                    tab.active
+                      ? 'bg-zinc-900/10 dark:bg-white/16 text-zinc-950 dark:text-white'
+                      : 'text-zinc-500 dark:text-zinc-400'
+                  }`}
+                >
+                  <Icon className="w-[18px] h-[18px]" strokeWidth={tab.active ? 2.2 : 1.75} aria-hidden="true" />
+                </span>
+                <span
+                  className={`text-[10.5px] leading-none tracking-tight whitespace-nowrap ${
+                    tab.active
+                      ? 'font-semibold text-zinc-950 dark:text-white'
+                      : 'font-medium text-zinc-500 dark:text-zinc-400'
+                  }`}
+                >
+                  {tab.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
       {toastNotice && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed left-1/2 bottom-6 -translate-x-1/2 z-[60] flex items-center gap-2 rounded-full gg-glass-overlay px-4 py-2 text-xs font-medium text-zinc-900 dark:text-zinc-100 no-print"
+          className="fixed left-1/2 bottom-[74px] lg:bottom-6 -translate-x-1/2 z-[60] flex items-center gap-2 rounded-full gg-glass-overlay px-4 py-2 text-xs font-medium text-zinc-900 dark:text-zinc-100 no-print whitespace-nowrap max-w-[calc(100vw-24px)]"
         >
-          <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-          <span>{toastNotice}</span>
+          <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+          <span className="truncate">{toastNotice}</span>
         </div>
       )}
 

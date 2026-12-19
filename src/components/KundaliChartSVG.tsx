@@ -121,35 +121,6 @@ const EAST_CELLS: Array<{ sign: number; polygon: string; cx: number; cy: number 
   { sign: 11, polygon: '195,10 290,10 195,105', cx: 228, cy: 42 },          // Pisces top-right upper
 ];
 
-const CELL_STAGGER = [
-  'kundali-d0',
-  'kundali-d1',
-  'kundali-d2',
-  'kundali-d3',
-  'kundali-d4',
-  'kundali-d5',
-  'kundali-d6',
-  'kundali-d7',
-  'kundali-d8',
-  'kundali-d9',
-  'kundali-d10',
-  'kundali-d11',
-] as const;
-
-const TOKEN_STAGGER = [
-  'kundali-t0',
-  'kundali-t1',
-  'kundali-t2',
-  'kundali-t3',
-  'kundali-t4',
-  'kundali-t5',
-  'kundali-t6',
-  'kundali-t7',
-  'kundali-t8',
-  'kundali-t9',
-  'kundali-t10',
-  'kundali-t11',
-] as const;
 
 function formatToken(t: ChartPlanetToken, lang: LanguageCode): string {
   const meta = PLANET_META[t.id];
@@ -269,7 +240,7 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
   forceLight = false,
 }) => {
   const isHi = language === 'hi';
-  const maxWidthClass = size <= 260 ? 'max-w-[290px]' : 'max-w-[390px]';
+  const maxWidthClass = size <= 260 ? 'max-w-[340px] sm:max-w-[290px]' : 'max-w-[390px]';
   const containerRef = useRef<HTMLDivElement>(null);
   const [tooltip, setTooltip] = useState<TooltipState | null>(null);
 
@@ -396,7 +367,6 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
     }
     const lineH = fontSize + 3.4;
     const startY = cy - ((rows.length - 1) * lineH) / 2;
-    const tokenStaggerClass = !forceLight ? `kundali-anim-token ${TOKEN_STAGGER[cellOrderIdx % 12]}` : '';
     const colSpread = customColSpread ?? fontSize * 1.85;
 
     return rows.map((rowItems, rIdx) => {
@@ -439,7 +409,7 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
             role="button"
             tabIndex={0}
             aria-label={`${planetName} — ${trRashi(token.rashiIndex, language)}`}
-            className={`cursor-pointer touch-manipulation focus:outline-none ${tokenStaggerClass}`}
+            className="cursor-pointer touch-manipulation focus:outline-none"
             onPointerEnter={(e) => {
               if (e.pointerType !== 'touch') {
                 handleHoverPlanet(token, houseNum, signIdx, tx, ty);
@@ -529,7 +499,7 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
           role="dialog"
           aria-label={trPlanet(p.id, language)}
           onClick={(e) => e.stopPropagation()}
-          className={`kundali-anim-tooltip no-print absolute z-30 w-[268px] max-w-[calc(100%-12px)] gg-glass-overlay rounded-2xl p-3.5 text-left ${posClass} ${
+          className={`kundali-anim-tooltip no-print absolute z-30 w-[min(252px,calc(100%-12px))] gg-glass-overlay rounded-2xl p-3 text-left ${posClass} ${
             tooltip.pinned ? 'pointer-events-auto' : 'pointer-events-none'
           }`}
         >
@@ -618,7 +588,7 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
         role="dialog"
         aria-label={isHi ? `भाव ${tooltip.house}` : `House ${tooltip.house}`}
         onClick={(e) => e.stopPropagation()}
-        className={`kundali-anim-tooltip no-print absolute z-30 w-[268px] max-w-[calc(100%-12px)] gg-glass-overlay rounded-2xl p-3.5 text-left ${posClass} ${
+        className={`kundali-anim-tooltip no-print absolute z-30 w-[min(252px,calc(100%-12px))] gg-glass-overlay rounded-2xl p-3 text-left ${posClass} ${
           tooltip.pinned ? 'pointer-events-auto' : 'pointer-events-none'
         }`}
       >
@@ -684,40 +654,45 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
     );
   };
 
-  const animGroupKey = forceLight ? 'static' : `${style}-${title}`;
+  const animGroupKey = forceLight ? `static-${style}` : `${style}-${ascendantSign}-${title}`;
   const frameClass = forceLight ? '' : 'kundali-anim-frame';
 
   return (
-    <div ref={containerRef} className="relative flex flex-col items-center w-full">
-      <div className={`w-full ${maxWidthClass} mx-auto flex items-baseline justify-between gap-2 mb-2 px-0.5`}>
+    <div ref={containerRef} className="relative flex flex-col items-center w-full min-w-0">
+      <div className={`w-full ${maxWidthClass} mx-auto flex items-baseline justify-between gap-2 mb-1.5 px-0.5`}>
         <h3
           className={`font-serif ${
-            size <= 260 ? 'text-lg' : 'text-xl'
+            size <= 260 ? 'text-[15px] sm:text-lg' : 'text-[17px] sm:text-xl'
           } font-semibold truncate ${forceLight ? 'text-[#18181B]' : 'text-zinc-900 dark:text-zinc-100'}`}
         >
           {title}
         </h3>
         {subtitle && (
-          <span className={`text-xs font-mono font-medium tabular-nums whitespace-nowrap shrink-0 ${forceLight ? 'text-[#52525B]' : 'text-zinc-500 dark:text-zinc-400'}`}>
+          <span className={`text-[11px] sm:text-xs font-mono font-medium tabular-nums whitespace-nowrap shrink-0 ${forceLight ? 'text-[#52525B]' : 'text-zinc-500 dark:text-zinc-400'}`}>
             {subtitle}
           </span>
         )}
       </div>
 
-      <div className={`relative w-full ${maxWidthClass} mx-auto ${frameClass}`}>
-        <svg
-          viewBox="0 0 300 300"
-          className={`w-full aspect-square h-auto rounded-xl border ${
-            forceLight
-              ? 'border-[#D4D4D8] bg-[#FFFFFF]'
-              : 'border-zinc-900/12 dark:border-white/12 bg-white dark:bg-[#14161A] shadow-[0_1px_2px_rgba(0,0,0,0.04)]'
-          }`}
-          role="img"
-          aria-label={`${title} ${style} Indian Kundali chart`}
-          onPointerLeave={() => {
-            handleClearHover();
-          }}
-        >
+      <div key={animGroupKey} className={`relative w-full ${maxWidthClass} mx-auto ${frameClass}`}>
+        <div className="relative w-full aspect-square">
+          <svg
+            key={animGroupKey}
+            viewBox="0 0 300 300"
+            width="100%"
+            height="100%"
+            preserveAspectRatio="xMidYMid meet"
+            className={`absolute inset-0 block w-full h-full rounded-xl border ${
+              forceLight
+                ? 'border-[#D4D4D8] bg-[#FFFFFF]'
+                : 'border-zinc-900/12 dark:border-white/12 bg-white dark:bg-[#14161A] shadow-[0_1px_2px_rgba(0,0,0,0.04)]'
+            }`}
+            role="img"
+            aria-label={`${title} ${style} Indian Kundali chart`}
+            onPointerLeave={() => {
+              handleClearHover();
+            }}
+          >
           {style === 'north' && (
             <g key={animGroupKey}>
               {NORTH_HOUSES.map((h, idx) => {
@@ -726,9 +701,7 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
                 const isHovered =
                   tooltip?.kind === 'house' && tooltip.house === h.house;
                 const items = planetsByHouse(h.house);
-                const cellAnimClass = forceLight
-                  ? ''
-                  : `kundali-anim-cell ${CELL_STAGGER[idx]}`;
+                const cellAnimClass = '';
 
                 return (
                   <g
@@ -844,9 +817,7 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
                   tooltip?.kind === 'house' && tooltip.house === houseNum;
                 const isAsc = cell.sign === ascendantSign;
                 const items = planetsBySign(cell.sign);
-                const cellAnimClass = forceLight
-                  ? ''
-                  : `kundali-anim-cell ${CELL_STAGGER[idx]}`;
+                const cellAnimClass = '';
 
                 return (
                   <g
@@ -901,24 +872,24 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
                       </>
                     )}
                     <text
-                      x={x + 5}
-                      y={y + 63}
-                      fontSize={10}
+                      x={x + 4}
+                      y={y + 64}
+                      fontSize={9.2}
                       fontWeight={600}
                       className={`${mutedFill} font-mono select-none pointer-events-none`}
                     >
-                      {isHi ? `${RASHIS[cell.sign].hi}·भा${houseNum}` : `${RASHIS[cell.sign].short}·H${houseNum}`}
+                      {isHi ? `${RASHIS[cell.sign].hi.slice(0, 3)}·${houseNum}` : `${RASHIS[cell.sign].short}·H${houseNum}`}
                     </text>
                     {renderInteractivePlanets(
                       items,
                       cx,
-                      cy,
+                      cy - 2,
                       houseNum,
                       cell.sign,
                       idx,
                       items.length > 2 ? 2 : 1,
-                      items.length > 4 ? 9.6 : items.length > 2 ? 10.4 : 11.8,
-                      17.5,
+                      items.length > 4 ? 9.0 : items.length > 2 ? 9.8 : 11.2,
+                      17,
                     )}
                   </g>
                 );
@@ -935,17 +906,17 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
                 x={150}
                 y={142}
                 textAnchor="middle"
-                fontSize={title.length > 16 ? 13.5 : 15}
+                fontSize={title.length > 18 ? 11.5 : title.length > 14 ? 13 : 14.5}
                 fontWeight={700}
                 className={`${inkFill} font-serif select-none pointer-events-none`}
               >
-                {title}
+                {title.length > 22 ? `${title.slice(0, 21)}…` : title}
               </text>
               <text
                 x={150}
-                y={163}
+                y={162}
                 textAnchor="middle"
-                fontSize={11.8}
+                fontSize={11}
                 fontWeight={600}
                 className={`${mutedFill} font-sans select-none pointer-events-none`}
               >
@@ -971,9 +942,7 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
                   tooltip?.kind === 'house' && tooltip.house === houseNum;
                 const isAsc = cell.sign === ascendantSign;
                 const items = planetsBySign(cell.sign);
-                const cellAnimClass = forceLight
-                  ? ''
-                  : `kundali-anim-cell ${CELL_STAGGER[idx]}`;
+                const cellAnimClass = '';
                 const isSquareBox =
                   cell.sign === 0 || cell.sign === 3 || cell.sign === 6 || cell.sign === 9;
 
@@ -1078,7 +1047,8 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
               />
             </g>
           )}
-        </svg>
+          </svg>
+        </div>
 
         {renderTooltipCard()}
       </div>

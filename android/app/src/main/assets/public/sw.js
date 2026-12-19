@@ -134,6 +134,9 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "url": "assets/html2canvas-CgAVfXJh.js",
     "revision": null
   }, {
+    "url": "assets/aistudio/Grah_Ganit_4K_1d8965dc.png",
+    "revision": null
+  }, {
     "url": "apple-touch-icon.png",
     "revision": "c3076233105a689f47c65e39836b54d5"
   }, {

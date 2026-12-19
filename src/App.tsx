@@ -101,6 +101,7 @@ import { TopLevelTools } from './components/TopLevelTools.tsx';
 import { VedicModules } from './components/VedicModules.tsx';
 import macGlassLight from './assets/images/macos_glass_light_1797690641018.jpg';
 import macGlassDark from './assets/images/macos_glass_dark_1797690643553.jpg';
+import { ErikHubSeal } from './components/ErikHubSeal.tsx';
 import { LiquidButton } from './components/ui/button.tsx';
 import { MenuBar, type MenuItem } from './components/ui/glow-menu.tsx';
 import {
@@ -894,8 +895,9 @@ function GrahaGanitaWorkspace() {
           )}
           {/* Top Glass Bar: Compact GlassWorkspace Frame */}
           <header className="min-h-[52px] px-3 sm:px-5 py-1.5 border-b border-zinc-900/8 dark:border-white/10 flex items-center justify-between gap-2 sm:gap-4 lg:gap-6">
-            {/* Zone 1: Brand Wordmark + Quiet Workspace Divider */}
-            <div className="flex items-center gap-3 min-w-0">
+            {/* Zone 1: Brand Wordmark + ERIK HUB Developers Seal */}
+            <div className="flex items-center gap-2.5 min-w-0">
+              <ErikHubSeal size={34} />
               <button
                 type="button"
                 onClick={() => {
@@ -1487,13 +1489,21 @@ function GrahaGanitaWorkspace() {
             </div>
 
             {/* Quiet Editorial Footer Inside Glass Frame */}
-            <footer className="mt-8 pt-4 border-t border-zinc-900/8 dark:border-white/10 text-xs text-zinc-500 dark:text-zinc-400 flex flex-wrap items-center justify-between gap-2 no-print">
-              <span>
-                {language === 'hi'
-                  ? 'ग्रहगणित · VSOP87 / IAU2000B खगोलीय एवं शास्त्रीय वैदिक ज्योतिष प्रणाली'
-                  : 'GrahaGanita · Deterministic VSOP87 / IAU2000B Astronomical & Classical Jyotish Workstation'}
-              </span>
-              <span>{t.disclaimerNote}</span>
+            <footer className="mt-8 pt-4 border-t border-zinc-900/8 dark:border-white/10 text-xs text-zinc-500 dark:text-zinc-400 flex flex-wrap items-center justify-between gap-3 no-print">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <ErikHubSeal size={36} />
+                <div className="min-w-0">
+                  <div className="font-medium text-zinc-700 dark:text-zinc-200 truncate">
+                    {language === 'hi'
+                      ? 'ग्रहगणित · VSOP87 / IAU2000B खगोलीय एवं शास्त्रीय वैदिक ज्योतिष प्रणाली'
+                      : 'GrahaGanita · Deterministic VSOP87 / IAU2000B Astronomical & Classical Jyotish Workstation'}
+                  </div>
+                  <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                    ERIK HUB Developers
+                  </div>
+                </div>
+              </div>
+              <span className="text-right">{t.disclaimerNote}</span>
             </footer>
           </div>
         </main>

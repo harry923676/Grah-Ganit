@@ -965,14 +965,12 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
               value={compareInput.birthDate}
               onChange={(nextIso) => setCompareInput({ ...compareInput, birthDate: nextIso })}
               language={language}
-              className="w-36"
             />
             <ModernTimePicker
               compact
               value={compareInput.birthTime}
               onChange={(nextTime) => setCompareInput({ ...compareInput, birthTime: nextTime })}
               language={language}
-              className="w-36"
             />
           </div>
         </div>

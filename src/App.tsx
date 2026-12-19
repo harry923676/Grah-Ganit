@@ -1,18 +1,23 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { APIProvider } from '@vis.gl/react-google-maps';
 import { onAuthStateChanged, type User } from 'firebase/auth';
+import { gsap } from 'gsap';
+import { useGSAP } from '@gsap/react';
 import {
+  Bell,
   BookmarkCheck,
   BookmarkPlus,
   BookMarked,
   BookOpen,
   CalendarDays,
+  Check,
   Clock3,
   Columns2,
   Compass,
   Crosshair,
   Gauge,
   HeartHandshake,
+  Home,
   LayoutGrid,
   LayoutTemplate,
   Menu,
@@ -20,6 +25,7 @@ import {
   Orbit,
   Printer,
   ScrollText,
+  Settings2,
   ShieldCheck,
   Sparkles,
   Star,
@@ -47,9 +53,11 @@ import {
 } from './lib/firestoreStore.ts';
 import { UI_STRINGS, trAyanamsaName } from './lib/i18n.ts';
 import {
+  DEFAULT_GLASS_SETTINGS,
   loadBirthInput,
   loadCalcSettings,
   loadDesktopSidebarOpen,
+  loadGlassSettings,
   loadKundaliModule,
   loadLanguage,
   loadTheme,
@@ -57,10 +65,12 @@ import {
   saveBirthInput,
   saveCalcSettings,
   saveDesktopSidebarOpen,
+  saveGlassSettings,
   saveKundaliModule,
   saveLanguage,
   saveTheme,
   saveTopSection,
+  type GlassSettings,
   type KundaliModuleId,
   type TopSectionId,
 } from './lib/workspaceStorage.ts';
@@ -75,8 +85,11 @@ import {
   syncSystemThemeChrome,
   type AuthBridgePreflightReason,
 } from './lib/platform.ts';
+import { useOnlineStatus } from './hooks/useOnlineStatus.ts';
+import { AstrologyOverview } from './components/AstrologyOverview.tsx';
 import { BirthProfileDrawer } from './components/BirthProfileDrawer.tsx';
 import { DashaAndKPModules } from './components/DashaAndKPModules.tsx';
+import { GlassAppearancePopover, WorkspaceAlertsPopover } from './components/GlassAppearancePopover.tsx';
 import { GoogleAuthControl } from './components/GoogleAuthControl.tsx';
 import { MapsProviderContext } from './components/LiveLocationInput.tsx';
 import { MobileAuthBridge } from './components/MobileAuthBridge.tsx';
@@ -86,12 +99,17 @@ import { PWAInstallButton } from './components/PWAInstallButton.tsx';
 import { SpecializedModules } from './components/SpecializedModules.tsx';
 import { TopLevelTools } from './components/TopLevelTools.tsx';
 import { VedicModules } from './components/VedicModules.tsx';
+import macGlassLight from './assets/images/macos_glass_light_1797690641018.jpg';
+import macGlassDark from './assets/images/macos_glass_dark_1797690643553.jpg';
 import { LiquidButton } from './components/ui/button.tsx';
+import { MenuBar, type MenuItem } from './components/ui/glow-menu.tsx';
 import {
   LiquidGlassExpandableSidebar,
   type GlassNavGroup,
   type GlassNavItem,
 } from './components/ui/liquid-glass-expandable-sidebar.tsx';
+
+gsap.registerPlugin(useGSAP);
 
 const MAPS_API_KEY = (import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined) || '';
 
@@ -121,6 +139,11 @@ function GrahaGanitaWorkspace() {
   const [drawerTab, setDrawerTab] = useState<'form' | 'cloud'>('form');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(() => loadDesktopSidebarOpen());
+  const [glassSettings, setGlassSettings] = useState<GlassSettings>(() => loadGlassSettings());
+  const [glassOpen, setGlassOpen] = useState(false);
+  const [alertsOpen, setAlertsOpen] = useState(false);
+  const [toastNotice, setToastNotice] = useState('');
+  const isOnline = useOnlineStatus();
 
   // Firebase Auth + Firestore real-time synced state
   const [authReady, setAuthReady] = useState(false);
@@ -139,6 +162,9 @@ function GrahaGanitaWorkspace() {
     checkedUrl: string;
   }>({ open: false, reason: null, checkedUrl: '' });
 
+  const headerShellRef = useRef<HTMLDivElement>(null);
+  const mainContentRef = useRef<HTMLDivElement>(null);
+  const glassTriggerRef = useRef<HTMLButtonElement>(null);
   const prefTimerRef = useRef<number | null>(null);
   const completingDeepLinkRef = useRef(false);
   const defaultsRef = useRef({ settings, language, theme });
@@ -159,9 +185,81 @@ function GrahaGanitaWorkspace() {
     void syncSystemThemeChrome(theme);
   }, [theme]);
 
-  // Handle Android hardware Back button cleanly for drawers & mobile sidebar
+  // Persist live Adjust Glass preferences locally
+  useEffect(() => {
+    saveGlassSettings(glassSettings);
+  }, [glassSettings]);
+
+  // Auto-dismiss transient toast notice
+  useEffect(() => {
+    if (!toastNotice) return;
+    const timer = window.setTimeout(() => setToastNotice(''), 3000);
+    return () => window.clearTimeout(timer);
+  }, [toastNotice]);
+
+  // Close popovers on Escape (returning focus to Adjust Glass trigger) or outside pointerdown
+  useEffect(() => {
+    if (!glassOpen && !alertsOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        const restoreGlassFocus = glassOpen;
+        setGlassOpen(false);
+        setAlertsOpen(false);
+        if (restoreGlassFocus) {
+          glassTriggerRef.current?.focus();
+        }
+      }
+    };
+    const onPointerDown = (event: MouseEvent) => {
+      if (!headerShellRef.current?.contains(event.target as Node)) {
+        setGlassOpen(false);
+        setAlertsOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    document.addEventListener('mousedown', onPointerDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('mousedown', onPointerDown);
+    };
+  }, [glassOpen, alertsOpen]);
+
+  // Gentle GSAP reveal for active Overview panels respecting reduced motion
+  useGSAP(
+    () => {
+      const panels = mainContentRef.current?.querySelectorAll('.gw-reveal');
+      if (!panels || panels.length === 0) return;
+      const mm = gsap.matchMedia();
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.fromTo(
+          panels,
+          { y: 12, opacity: 0.55, filter: 'blur(3px)' },
+          {
+            y: 0,
+            opacity: 1,
+            filter: 'blur(0px)',
+            duration: 0.46,
+            stagger: 0.045,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity,filter',
+          },
+        );
+      });
+    },
+    { scope: mainContentRef, dependencies: [topSection, kundaliModule], revertOnUpdate: true },
+  );
+
+  // Handle Android hardware Back button cleanly for popovers, drawers & mobile sidebar
   useEffect(() => {
     return registerAndroidBackHandler(() => {
+      if (glassOpen) {
+        setGlassOpen(false);
+        return true;
+      }
+      if (alertsOpen) {
+        setAlertsOpen(false);
+        return true;
+      }
       if (drawerOpen) {
         setDrawerOpen(false);
         return true;
@@ -172,7 +270,7 @@ function GrahaGanitaWorkspace() {
       }
       return false;
     });
-  }, [drawerOpen, mobileNavOpen]);
+  }, [glassOpen, alertsOpen, drawerOpen, mobileNavOpen]);
 
   // Keep HTML lang attribute synchronized for Hindi Devanagari typography & PDF rendering
   useEffect(() => {
@@ -531,6 +629,12 @@ function GrahaGanitaWorkspace() {
       {
         label: language === 'hi' ? 'वैदिक ज्योतिष' : 'Vedic Parashari',
         items: [
+          {
+            id: 'overview',
+            href: '#overview',
+            label: language === 'hi' ? 'अवलोकन' : 'Overview',
+            icon: <Home />,
+          },
           { id: 'basic', href: '#basic', label: t.basicDetails, icon: <Sparkles /> },
           { id: 'planets', href: '#planets', label: t.planetaryPos, icon: <Orbit /> },
           { id: 'divisionals', href: '#divisionals', label: t.divisionals, icon: <LayoutGrid /> },
@@ -622,6 +726,8 @@ function GrahaGanitaWorkspace() {
     event.preventDefault();
     if (item.id === '__account__') {
       setMobileNavOpen(false);
+      setGlassOpen(false);
+      setAlertsOpen(false);
       if (user) {
         setDrawerTab('cloud');
         setDrawerOpen(true);
@@ -630,6 +736,8 @@ function GrahaGanitaWorkspace() {
       }
       return;
     }
+    setGlassOpen(false);
+    setAlertsOpen(false);
     if (item.id.startsWith('sec:')) {
       const nextSection = item.id.slice(4) as TopSection;
       setTopSection(nextSection);
@@ -641,10 +749,133 @@ function GrahaGanitaWorkspace() {
     setMobileNavOpen(false);
   };
 
+  const hasAlerts = !isOnline || mapsQuotaExceeded;
+
+  const moduleTitleMap: Record<KundaliModule, string> = {
+    overview: language === 'hi' ? 'ज्योतिष अवलोकन' : 'Overview',
+    basic: t.basicDetails,
+    planets: t.planetaryPos,
+    divisionals: t.divisionals,
+    strengths: t.strengths,
+    yogas: t.yogas,
+    dasha: t.dashas,
+    kp: t.kpSystem,
+    lalkitab: t.lalKitab,
+    jaimini: t.jaimini,
+    varshaphal: t.varshaphal,
+    predictions: t.predictions,
+    worksheet: t.worksheet,
+    compare: t.compare,
+    print: t.printDossier,
+  };
+
+  const sectionTitleMap: Record<TopSection, string> = {
+    kundali: moduleTitleMap[kundaliModule],
+    matchmaking: t.navMatch,
+    panchang: t.navPanchang,
+    knowledge: t.navKnowledge,
+    validation: t.navValidation,
+  };
+
+  const activeTitle = sectionTitleMap[topSection];
+  const activeAyanamsaLabel =
+    trAyanamsaName(
+      AYANAMSA_OPTIONS.find((a) => a.id === settings.ayanamsa)?.label || settings.ayanamsa,
+      language,
+    );
+
+  const sidebarGlassProps = {
+    blur: Math.max(18, Math.round(glassSettings.blur * 0.72)),
+    opacity: Math.min(0.46, Number((glassSettings.opacity * 0.72).toFixed(2))),
+    saturation: Math.max(1.5, glassSettings.saturation),
+    tint: glassSettings.tint.toLowerCase() !== '#ffffff' ? glassSettings.tint : undefined,
+    edge: Math.max(0.82, glassSettings.edge),
+    distortion: 20,
+  };
+
+  const workspaceGlassStyle = {
+    '--gw-blur': `${glassSettings.blur}px`,
+    '--gw-opacity': String(glassSettings.opacity),
+    '--gw-saturation': String(glassSettings.saturation),
+    '--gw-tint': `color-mix(in srgb, var(--gg-card) 80%, ${glassSettings.tint})`,
+    '--gw-edge': String(glassSettings.edge),
+  } as React.CSSProperties;
+
+  const topMenuItems: MenuItem[] = useMemo(
+    () => [
+      {
+        id: 'kundali',
+        icon: Compass,
+        label: t.navKundali,
+        href: '#kundali',
+        gradient:
+          'radial-gradient(circle, rgba(59,130,246,0.18) 0%, rgba(37,99,235,0.06) 50%, rgba(29,78,216,0) 100%)',
+        iconColor: 'text-blue-600 dark:text-blue-400',
+        hoverIconColor: 'group-hover:text-blue-600 dark:group-hover:text-blue-400',
+      },
+      {
+        id: 'matchmaking',
+        icon: HeartHandshake,
+        label: t.navMatch,
+        href: '#matchmaking',
+        gradient:
+          'radial-gradient(circle, rgba(249,115,22,0.18) 0%, rgba(234,88,12,0.06) 50%, rgba(194,65,12,0) 100%)',
+        iconColor: 'text-orange-600 dark:text-orange-400',
+        hoverIconColor: 'group-hover:text-orange-600 dark:group-hover:text-orange-400',
+      },
+      {
+        id: 'panchang',
+        icon: CalendarDays,
+        label: t.navPanchang,
+        href: '#panchang',
+        gradient:
+          'radial-gradient(circle, rgba(34,197,94,0.18) 0%, rgba(22,163,74,0.06) 50%, rgba(21,128,61,0) 100%)',
+        iconColor: 'text-emerald-600 dark:text-emerald-400',
+        hoverIconColor: 'group-hover:text-emerald-600 dark:group-hover:text-emerald-400',
+      },
+      {
+        id: 'knowledge',
+        icon: BookOpen,
+        label: t.navKnowledge,
+        href: '#knowledge',
+        gradient:
+          'radial-gradient(circle, rgba(168,85,247,0.18) 0%, rgba(147,51,234,0.06) 50%, rgba(126,34,206,0) 100%)',
+        iconColor: 'text-purple-600 dark:text-purple-400',
+        hoverIconColor: 'group-hover:text-purple-600 dark:group-hover:text-purple-400',
+      },
+      {
+        id: 'validation',
+        icon: ShieldCheck,
+        label: t.navValidation,
+        href: '#validation',
+        gradient:
+          'radial-gradient(circle, rgba(239,68,68,0.18) 0%, rgba(220,38,38,0.06) 50%, rgba(185,28,28,0) 100%)',
+        iconColor: 'text-red-600 dark:text-red-400',
+        hoverIconColor: 'group-hover:text-red-600 dark:group-hover:text-red-400',
+      },
+    ],
+    [t],
+  );
+
+  const firstName = user?.displayName?.split(/\s+/)[0] || null;
+
   const appShell = (
-    <div className="min-h-dvh w-full max-w-full flex flex-col overflow-x-clip gg-ambient-bg text-zinc-900 dark:text-zinc-100">
+    <div
+      style={workspaceGlassStyle}
+      className="relative min-h-dvh w-full max-w-full flex flex-col overflow-x-clip gg-ambient-bg text-zinc-900 dark:text-zinc-100"
+    >
+      {/* Fixed macOS Liquid Glass Wallpaper Backdrop */}
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 z-0 pointer-events-none bg-cover bg-center bg-no-repeat transition-opacity duration-300 no-print"
+        style={{
+          backgroundImage: `url(${theme === 'dark' ? macGlassDark : macGlassLight})`,
+        }}
+      />
+      <div className="relative z-10 flex-1 flex flex-col min-w-0 w-full">
       <div className="sticky top-0 z-40 w-full pt-safe px-2 sm:px-3 pt-2 no-print">
-        <div className="max-w-[1440px] mx-auto gg-glass-shell rounded-[22px] border border-zinc-900/10 dark:border-white/12 overflow-hidden">
+        <div ref={headerShellRef} className="relative max-w-[1440px] mx-auto">
+        <div className="gg-glass-shell rounded-[24px] border overflow-hidden">
           {mapsQuotaExceeded && (
             <div className="bg-amber-50/90 dark:bg-amber-950/60 border-b border-amber-200/80 dark:border-amber-800/60 text-amber-900 dark:text-amber-200 px-responsive-safe py-2 text-xs md:text-sm text-center">
               <span>
@@ -661,49 +892,91 @@ function GrahaGanitaWorkspace() {
               </span>
             </div>
           )}
-          {/* Top Bar: Strict 3-Zone Contract */}
-          <header className="min-h-[52px] px-3 sm:px-5 lg:px-6 py-1.5 border-b border-zinc-900/8 dark:border-white/10 flex items-center justify-between gap-2 sm:gap-4 lg:gap-8">
-            {/* Zone 1: Single-line Brand Wordmark */}
-            <button
-              type="button"
-              onClick={() => {
-                setTopSection('kundali');
-                setKundaliModule('basic');
+          {/* Top Glass Bar: Compact GlassWorkspace Frame */}
+          <header className="min-h-[52px] px-3 sm:px-5 py-1.5 border-b border-zinc-900/8 dark:border-white/10 flex items-center justify-between gap-2 sm:gap-4 lg:gap-6">
+            {/* Zone 1: Brand Wordmark + Quiet Workspace Divider */}
+            <div className="flex items-center gap-3 min-w-0">
+              <button
+                type="button"
+                onClick={() => {
+                  setTopSection('kundali');
+                  setKundaliModule('overview');
+                  setGlassOpen(false);
+                  setAlertsOpen(false);
+                }}
+                className="font-serif text-lg sm:text-xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50 whitespace-nowrap truncate min-h-[38px] flex items-center cursor-pointer"
+              >
+                {t.brand}
+              </button>
+              <span aria-hidden="true" className="hidden xl:inline-block h-4 w-px bg-zinc-900/15 dark:bg-white/15 shrink-0" />
+              <span className="hidden xl:inline text-xs text-zinc-500 dark:text-zinc-400 whitespace-nowrap truncate">
+                {language === 'hi' ? 'ज्योतिष कार्यस्थल' : 'Jyotish Workspace'}
+              </span>
+            </div>
+
+            {/* Zone 2: 5 Concise Single-Line Section Links */}
+            <MenuBar
+              className="hidden lg:block shrink-0"
+              items={topMenuItems}
+              activeItem={topSection}
+              theme={theme}
+              aria-label={language === 'hi' ? 'मुख्य नेविगेशन' : 'Primary navigation'}
+              onItemClick={(_label, item) => {
+                if (!item.id) return;
+                setTopSection(item.id as TopSection);
+                setMobileNavOpen(false);
+                setGlassOpen(false);
+                setAlertsOpen(false);
               }}
-              className="font-serif text-lg sm:text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100 whitespace-nowrap truncate min-h-[40px] flex items-center cursor-pointer"
-            >
-              {t.brand}
-            </button>
+            />
 
-            {/* Zone 2: 5 Concise Single-Line Navigation Links */}
-            <nav className="hidden md:flex items-center gap-3.5 lg:gap-6 text-sm font-medium">
-              {([
-                ['kundali', t.navKundali],
-                ['matchmaking', t.navMatch],
-                ['panchang', t.navPanchang],
-                ['knowledge', t.navKnowledge],
-                ['validation', t.navValidation],
-              ] as const).map(([key, label]) => (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => {
-                    setTopSection(key);
-                    setMobileNavOpen(false);
-                  }}
-                  className={`py-3.5 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    topSection === key
-                      ? 'border-zinc-900 dark:border-zinc-100 text-zinc-950 dark:text-white font-semibold'
-                      : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </nav>
-
-        {/* Zone 3: Install Prompt, Google Account & Primary Action */}
+        {/* Zone 3: Quick Actions (Adjust Glass, Alerts, Install, Sign-In, New Chart) */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button
+            ref={glassTriggerRef}
+            type="button"
+            aria-expanded={glassOpen}
+            aria-controls="gw-glass-settings"
+            onClick={() => {
+              setGlassOpen((v) => !v);
+              setAlertsOpen(false);
+            }}
+            className={`inline-flex items-center gap-1.5 h-[34px] px-2.5 sm:px-3 rounded-full border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              glassOpen
+                ? 'border-zinc-900/30 dark:border-white/30 bg-zinc-900/10 dark:bg-white/14 text-zinc-950 dark:text-white'
+                : 'border-zinc-900/12 dark:border-white/14 bg-white/50 dark:bg-white/[0.06] hover:bg-white/75 dark:hover:bg-white/[0.12] text-zinc-800 dark:text-zinc-200'
+            }`}
+            title={language === 'hi' ? 'ग्लास स्वरूप समायोजित करें' : 'Adjust glass appearance'}
+          >
+            <Settings2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span className="hidden xl:inline">
+              {language === 'hi' ? 'ग्लास' : 'Adjust glass'}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            aria-label={language === 'hi' ? 'सूचनाएँ' : 'Notifications'}
+            aria-expanded={alertsOpen}
+            onClick={() => {
+              setAlertsOpen((v) => !v);
+              setGlassOpen(false);
+            }}
+            className={`relative h-[34px] w-[34px] rounded-full border grid place-items-center transition-colors cursor-pointer shrink-0 ${
+              alertsOpen
+                ? 'border-zinc-900/30 dark:border-white/30 bg-zinc-900/10 dark:bg-white/14 text-zinc-950 dark:text-white'
+                : 'border-zinc-900/12 dark:border-white/14 bg-white/50 dark:bg-white/[0.06] hover:bg-white/75 dark:hover:bg-white/[0.12] text-zinc-800 dark:text-zinc-200'
+            }`}
+          >
+            <Bell className="w-3.5 h-3.5" aria-hidden="true" />
+            {hasAlerts && (
+              <span
+                aria-hidden="true"
+                className="w-2 h-2 rounded-full bg-amber-500 absolute top-1.5 right-1.5"
+              />
+            )}
+          </button>
+
           <PWAInstallButton language={language} />
           <GoogleAuthControl
             user={user}
@@ -735,8 +1008,10 @@ function GrahaGanitaWorkspace() {
             onClick={() => {
               setDrawerTab('form');
               setDrawerOpen(true);
+              setGlassOpen(false);
+              setAlertsOpen(false);
             }}
-            className="min-h-[38px] sm:min-h-[34px] px-3 sm:px-3.5 text-xs font-semibold shrink-0"
+            className="min-h-[34px] px-3 sm:px-3.5 text-xs font-semibold shrink-0"
           >
             {t.newChart}
           </LiquidButton>
@@ -764,32 +1039,24 @@ function GrahaGanitaWorkspace() {
           >
             <Menu className="w-4 h-4" />
           </LiquidButton>
-          <div className="flex md:hidden items-center gap-1.5 overflow-x-auto min-w-0 flex-1 py-0.5 px-0.5">
-            {([
-              ['kundali', t.navKundali],
-              ['matchmaking', t.navMatch],
-              ['panchang', t.navPanchang],
-              ['knowledge', t.navKnowledge],
-              ['validation', t.navValidation],
-            ] as const).map(([k, label]) => (
-              <LiquidButton
-                key={k}
-                type="button"
-                size="sm"
-                active={topSection === k}
-                variant={topSection === k ? 'primary' : 'default'}
-                aria-pressed={topSection === k}
-                onClick={() => {
-                  setTopSection(k);
-                  setMobileNavOpen(false);
-                }}
-                className="min-h-[34px] px-2.5 py-1 shrink-0"
-              >
-                {label}
-              </LiquidButton>
-            ))}
+          <div className="flex lg:hidden items-center overflow-x-auto min-w-0 flex-1 py-0.5 px-0.5">
+            <MenuBar
+              compact
+              items={topMenuItems}
+              activeItem={topSection}
+              theme={theme}
+              aria-label={language === 'hi' ? 'मुख्य नेविगेशन' : 'Primary navigation'}
+              className="shrink-0 max-w-none"
+              onItemClick={(_label, item) => {
+                if (!item.id) return;
+                setTopSection(item.id as TopSection);
+                setMobileNavOpen(false);
+                setGlassOpen(false);
+                setAlertsOpen(false);
+              }}
+            />
           </div>
-          <div className="hidden md:flex items-center gap-2 text-zinc-600 dark:text-zinc-400 min-w-0 overflow-hidden">
+          <div className="hidden lg:flex items-center gap-2 text-zinc-600 dark:text-zinc-400 min-w-0 overflow-hidden">
             <span className="font-semibold text-zinc-900 dark:text-zinc-100 truncate max-w-[140px] lg:max-w-[190px]">{birthInput.name}</span>
             <span aria-hidden="true" className="hidden lg:inline">·</span>
             <span className="hidden lg:inline font-mono tabular-nums whitespace-nowrap">{birthInput.birthDate} {birthInput.birthTime}</span>
@@ -930,6 +1197,42 @@ function GrahaGanitaWorkspace() {
           </div>
         </div>
         </div>
+        </div>
+        <GlassAppearancePopover
+          id="gw-glass-settings"
+          open={glassOpen}
+          settings={glassSettings}
+          language={language}
+          onChange={setGlassSettings}
+          onReset={() => {
+            setGlassSettings(DEFAULT_GLASS_SETTINGS);
+            setToastNotice(
+              language === 'hi' ? 'ग्लास स्वरूप रीसेट किया गया।' : 'Glass appearance reset.',
+            );
+          }}
+          onClose={() => {
+            setGlassOpen(false);
+            glassTriggerRef.current?.focus();
+          }}
+        />
+        <WorkspaceAlertsPopover
+          open={alertsOpen}
+          language={language}
+          isOffline={!isOnline}
+          mapsQuotaExceeded={mapsQuotaExceeded}
+          signedIn={Boolean(user)}
+          savedProfilesCount={savedProfiles.length}
+          savedMatchesCount={savedMatches.length}
+          onOpenSavedCharts={() => {
+            setDrawerTab('cloud');
+            setDrawerOpen(true);
+          }}
+          onOpenMatches={() => {
+            setTopSection('matchmaking');
+            setMobileNavOpen(false);
+          }}
+          onClose={() => setAlertsOpen(false)}
+        />
       </div>
       </div>
 
@@ -964,7 +1267,7 @@ function GrahaGanitaWorkspace() {
       )}
 
       {/* Main Content Shell */}
-      <div className="flex-1 flex max-w-[1440px] w-full mx-auto">
+      <div className="flex-1 flex max-w-[1440px] w-full mx-auto px-2 sm:px-3 pt-3 pb-footer-safe gap-2.5 lg:gap-3.5">
         {mobileNavOpen && (
           <>
             <div
@@ -982,6 +1285,7 @@ function GrahaGanitaWorkspace() {
               <LiquidGlassExpandableSidebar
                 navId="workspace-nav-drawer"
                 variant="drawer"
+                theme={theme}
                 groups={drawerNavGroups}
                 activeId={topSection === 'kundali' ? kundaliModule : `sec:${topSection}`}
                 brand={t.brand}
@@ -998,18 +1302,19 @@ function GrahaGanitaWorkspace() {
                 account={sidebarAccount}
                 onNavigate={handleSidebarNavigate}
                 selectionLight={0.85}
-                glass={{ blur: 10, edge: 0.85, distortion: 20 }}
+                glass={sidebarGlassProps}
               />
             </div>
           </>
         )}
         {topSection === 'kundali' && (
           <aside
-            className="hidden lg:flex lg:flex-col lg:sticky lg:top-[128px] lg:self-start lg:py-4 lg:pl-4 lg:pr-2 lg:z-30 shrink-0 no-print"
+            className="hidden lg:flex lg:flex-col lg:sticky lg:top-[126px] lg:self-start lg:z-30 shrink-0 no-print"
             style={{ '--gn-sidebar-inset': '152px' } as React.CSSProperties}
           >
             <LiquidGlassExpandableSidebar
               navId={!mobileNavOpen ? 'workspace-nav-drawer' : undefined}
+              theme={theme}
               groups={moduleNavGroups}
               activeId={kundaliModule}
               brand={t.brand}
@@ -1028,73 +1333,182 @@ function GrahaGanitaWorkspace() {
               onExpandedChange={setDesktopSidebarOpen}
               onNavigate={handleSidebarNavigate}
               selectionLight={0.85}
-              glass={{ blur: 10, edge: 0.85, distortion: 20 }}
+              glass={sidebarGlassProps}
             />
           </aside>
         )}
 
-        <main className="flex-1 min-w-0 w-full px-3.5 sm:px-6 lg:px-10 py-5 sm:py-8 overflow-x-clip">
-          {topSection === 'kundali' ? (
-            <>
-              {(['basic', 'planets', 'divisionals', 'strengths', 'yogas'] as const).includes(kundaliModule as 'basic') && (
-                <VedicModules
-                  bundle={bundle}
+        <main className="flex-1 min-w-0 w-full">
+          <div className="gw-glass-main min-h-[calc(100dvh-160px)] p-4 sm:p-6 lg:p-7 pt-3 sm:pt-4 flex flex-col overflow-x-clip">
+            {/* macOS Window Chrome Strip */}
+            <div className="flex items-center justify-between gap-3 mb-4 pb-3 border-b border-zinc-900/8 dark:border-white/10 no-print">
+              <div className="flex items-center gap-2 shrink-0 group">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTopSection('kundali');
+                    setKundaliModule('overview');
+                  }}
+                  aria-label={language === 'hi' ? 'अवलोकन पर जाएँ' : 'Return to Overview'}
+                  title={language === 'hi' ? 'अवलोकन' : 'Overview'}
+                  className="w-3 h-3 rounded-full bg-[#ff5f57]/90 ring-1 ring-black/10 dark:ring-white/10 hover:brightness-95 transition cursor-pointer"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (typeof window !== 'undefined' && window.innerWidth >= 1024) {
+                      setDesktopSidebarOpen((prev) => !prev);
+                    } else {
+                      setMobileNavOpen((prev) => !prev);
+                    }
+                  }}
+                  aria-label={language === 'hi' ? 'साइडबार टॉगल करें' : 'Toggle sidebar'}
+                  title={language === 'hi' ? 'साइडबार बदलें' : 'Toggle sidebar'}
+                  className="w-3 h-3 rounded-full bg-[#febc2e]/90 ring-1 ring-black/10 dark:ring-white/10 hover:brightness-95 transition cursor-pointer"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const nextTheme = theme === 'light' ? 'dark' : 'light';
+                    setTheme(nextTheme);
+                    persistPreferencePatch(settings, language, nextTheme);
+                  }}
+                  aria-label={language === 'hi' ? 'थीम बदलें' : 'Toggle light and dark theme'}
+                  title={theme === 'light' ? (language === 'hi' ? 'डार्क मोड' : 'Dark appearance') : (language === 'hi' ? 'लाइट मोड' : 'Light appearance')}
+                  className="w-3 h-3 rounded-full bg-[#28c840]/90 ring-1 ring-black/10 dark:ring-white/10 hover:brightness-95 transition cursor-pointer"
+                />
+              </div>
+              <span className="text-xs font-medium text-zinc-600 dark:text-zinc-300 truncate">
+                {t.brand} — {activeTitle}
+              </span>
+              <span className="hidden sm:inline font-mono tabular-nums text-[11px] text-zinc-500 dark:text-zinc-400 shrink-0">
+                {birthInput.birthDate}
+              </span>
+            </div>
+
+            {/* Editorial GlassWorkspace View Heading Row */}
+            <div className="flex flex-wrap items-end justify-between gap-3 mb-5 pb-4 border-b border-zinc-900/8 dark:border-white/10 no-print">
+              <div className="min-w-0">
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
+                  {topSection === 'kundali' && kundaliModule === 'overview'
+                    ? firstName
+                      ? language === 'hi'
+                        ? `पुनः स्वागत है, ${firstName}।`
+                        : `Welcome back, ${firstName}.`
+                      : `${birthInput.name} · ${birthInput.placeName}`
+                    : `${birthInput.name} · ${birthInput.birthDate} · ${birthInput.placeName}`}
+                </p>
+                <h1 className="font-serif text-2xl sm:text-[32px] font-semibold tracking-tight leading-tight text-zinc-950 dark:text-zinc-50 mt-0.5">
+                  {activeTitle}
+                </h1>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400 shrink-0">
+                <span className="font-mono tabular-nums">
+                  {birthInput.birthDate} · {birthInput.birthTime}
+                </span>
+                <span aria-hidden="true" className="hidden sm:inline">·</span>
+                <span className="hidden sm:inline">{activeAyanamsaLabel}</span>
+                {topSection === 'kundali' && kundaliModule === 'overview' && (
+                  <LiquidButton
+                    type="button"
+                    variant="default"
+                    size="sm"
+                    onClick={() => setKundaliModule('print')}
+                    className="min-h-[32px] px-2.5 ml-1"
+                  >
+                    <Printer className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{language === 'hi' ? 'प्रिंट' : 'Print'}</span>
+                  </LiquidButton>
+                )}
+              </div>
+            </div>
+
+            <div ref={mainContentRef} className="flex-1 min-w-0">
+              {topSection === 'kundali' ? (
+                <>
+                  {kundaliModule === 'overview' && (
+                    <AstrologyOverview
+                      bundle={bundle}
+                      language={language}
+                      chartStyle={settings.chartStyle}
+                      savedProfilesCount={savedProfiles.length}
+                      onNavigateModule={(mod) => setKundaliModule(mod)}
+                      onOpenBirthDrawer={() => {
+                        setDrawerTab('form');
+                        setDrawerOpen(true);
+                      }}
+                    />
+                  )}
+                  {(['basic', 'planets', 'divisionals', 'strengths', 'yogas'] as const).includes(kundaliModule as 'basic') && (
+                    <VedicModules
+                      bundle={bundle}
+                      language={language}
+                      view={kundaliModule as 'basic' | 'planets' | 'divisionals' | 'strengths' | 'yogas'}
+                      onChangeMangalSchool={(school: MangalDoshaSchool) =>
+                        setSettings((prev) => ({ ...prev, mangalDoshaSchool: school }))
+                      }
+                    />
+                  )}
+                  {(kundaliModule === 'dasha' || kundaliModule === 'kp') && (
+                    <DashaAndKPModules bundle={bundle} language={language} mode={kundaliModule} />
+                  )}
+                  {(['lalkitab', 'jaimini', 'varshaphal', 'predictions', 'worksheet', 'compare', 'print'] as const).includes(
+                    kundaliModule as 'lalkitab',
+                  ) && (
+                    <SpecializedModules
+                      bundle={bundle}
+                      language={language}
+                      mode={kundaliModule as 'lalkitab' | 'jaimini' | 'varshaphal' | 'predictions' | 'worksheet' | 'compare' | 'print'}
+                      savedProfiles={savedProfiles}
+                      userEmail={user?.email ?? null}
+                      worksheetWidgets={worksheetWidgets}
+                      onSignIn={handleSignIn}
+                      onSaveWorksheet={handleSaveWorksheet}
+                    />
+                  )}
+                </>
+              ) : (
+                <TopLevelTools
+                  section={topSection}
+                  activeBundle={bundle}
+                  settings={settings}
                   language={language}
-                  view={kundaliModule as 'basic' | 'planets' | 'divisionals' | 'strengths' | 'yogas'}
+                  savedProfiles={savedProfiles}
+                  savedMatches={savedMatches}
+                  userEmail={user?.email ?? null}
+                  onSignIn={handleSignIn}
+                  onSaveMatch={handleSaveMatch}
+                  onDeleteMatch={handleDeleteMatch}
                   onChangeMangalSchool={(school: MangalDoshaSchool) =>
                     setSettings((prev) => ({ ...prev, mangalDoshaSchool: school }))
                   }
                 />
               )}
-              {(kundaliModule === 'dasha' || kundaliModule === 'kp') && (
-                <DashaAndKPModules bundle={bundle} language={language} mode={kundaliModule} />
-              )}
-              {(['lalkitab', 'jaimini', 'varshaphal', 'predictions', 'worksheet', 'compare', 'print'] as const).includes(
-                kundaliModule as 'lalkitab',
-              ) && (
-                <SpecializedModules
-                  bundle={bundle}
-                  language={language}
-                  mode={kundaliModule as 'lalkitab' | 'jaimini' | 'varshaphal' | 'predictions' | 'worksheet' | 'compare' | 'print'}
-                  savedProfiles={savedProfiles}
-                  userEmail={user?.email ?? null}
-                  worksheetWidgets={worksheetWidgets}
-                  onSignIn={handleSignIn}
-                  onSaveWorksheet={handleSaveWorksheet}
-                />
-              )}
-            </>
-          ) : (
-            <TopLevelTools
-              section={topSection}
-              activeBundle={bundle}
-              settings={settings}
-              language={language}
-              savedProfiles={savedProfiles}
-              savedMatches={savedMatches}
-              userEmail={user?.email ?? null}
-              onSignIn={handleSignIn}
-              onSaveMatch={handleSaveMatch}
-              onDeleteMatch={handleDeleteMatch}
-              onChangeMangalSchool={(school: MangalDoshaSchool) =>
-                setSettings((prev) => ({ ...prev, mangalDoshaSchool: school }))
-              }
-            />
-          )}
+            </div>
+
+            {/* Quiet Editorial Footer Inside Glass Frame */}
+            <footer className="mt-8 pt-4 border-t border-zinc-900/8 dark:border-white/10 text-xs text-zinc-500 dark:text-zinc-400 flex flex-wrap items-center justify-between gap-2 no-print">
+              <span>
+                {language === 'hi'
+                  ? 'ग्रहगणित · VSOP87 / IAU2000B खगोलीय एवं शास्त्रीय वैदिक ज्योतिष प्रणाली'
+                  : 'GrahaGanita · Deterministic VSOP87 / IAU2000B Astronomical & Classical Jyotish Workstation'}
+              </span>
+              <span>{t.disclaimerNote}</span>
+            </footer>
+          </div>
         </main>
       </div>
 
-      {/* Quiet Editorial Footer */}
-      <footer className="px-2 sm:px-3 pb-footer-safe pt-2 no-print">
-        <div className="max-w-[1440px] mx-auto gg-glass-shell rounded-[20px] border border-zinc-900/10 dark:border-white/12 px-4 sm:px-6 py-3.5 text-xs text-zinc-600 dark:text-zinc-400 flex flex-wrap items-center justify-between gap-2">
-          <span>
-            {language === 'hi'
-              ? 'ग्रहगणित · VSOP87 / IAU2000B खगोलीय एवं शास्त्रीय वैदिक ज्योतिष प्रणाली'
-              : 'GrahaGanita · Deterministic VSOP87 / IAU2000B Astronomical & Classical Jyotish Workstation'}
-          </span>
-          <span>{t.disclaimerNote}</span>
+      {toastNotice && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed left-1/2 bottom-6 -translate-x-1/2 z-[60] flex items-center gap-2 rounded-full gg-glass-overlay px-4 py-2 text-xs font-medium text-zinc-900 dark:text-zinc-100 no-print"
+        >
+          <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+          <span>{toastNotice}</span>
         </div>
-      </footer>
+      )}
 
       <OfflineIndicator language={language} />
 
@@ -1132,6 +1546,7 @@ function GrahaGanitaWorkspace() {
           setSigningIn(true);
         }}
       />
+      </div>
     </div>
   );
 

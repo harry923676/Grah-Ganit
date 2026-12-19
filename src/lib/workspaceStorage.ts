@@ -14,6 +14,7 @@ import type { ResolvedLocation } from '../components/LiveLocationInput.tsx';
 export type TopSectionId = 'kundali' | 'matchmaking' | 'panchang' | 'knowledge' | 'validation';
 
 export type KundaliModuleId =
+  | 'overview'
   | 'basic'
   | 'planets'
   | 'divisionals'
@@ -29,6 +30,36 @@ export type KundaliModuleId =
   | 'compare'
   | 'print';
 
+export interface GlassSettings {
+  blur: number;
+  opacity: number;
+  saturation: number;
+  tint: string;
+  edge: number;
+}
+
+export const DEFAULT_GLASS_SETTINGS: GlassSettings = {
+  blur: 28,
+  opacity: 0.28,
+  saturation: 1.7,
+  tint: '#ffffff',
+  edge: 0.85,
+};
+
+function clampGlass(value: number, min: number, max: number, fallback: number): number {
+  return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
+}
+
+export function normalizeGlassSettings(v: Partial<GlassSettings>): GlassSettings {
+  return {
+    blur: clampGlass(v.blur ?? DEFAULT_GLASS_SETTINGS.blur, 0, 40, DEFAULT_GLASS_SETTINGS.blur),
+    opacity: clampGlass(v.opacity ?? DEFAULT_GLASS_SETTINGS.opacity, 0.08, 0.9, DEFAULT_GLASS_SETTINGS.opacity),
+    saturation: clampGlass(v.saturation ?? DEFAULT_GLASS_SETTINGS.saturation, 0.5, 2, DEFAULT_GLASS_SETTINGS.saturation),
+    edge: clampGlass(v.edge ?? DEFAULT_GLASS_SETTINGS.edge, 0, 1, DEFAULT_GLASS_SETTINGS.edge),
+    tint: /^#[0-9a-f]{6}$/i.test(v.tint ?? '') ? v.tint! : DEFAULT_GLASS_SETTINGS.tint,
+  };
+}
+
 const STORAGE_KEYS = {
   topSection: 'grahaganita.workspace.topSection.v1',
   kundaliModule: 'grahaganita.workspace.kundaliModule.v1',
@@ -37,6 +68,7 @@ const STORAGE_KEYS = {
   language: 'grahaganita.workspace.language.v1',
   theme: 'grahaganita.workspace.theme.v1',
   desktopSidebar: 'grahaganita.workspace.desktopSidebar.v1',
+  glass: 'grahaganita.workspace.glass.v2',
   panDate: 'grahaganita.workspace.panchangDate.v1',
   panLocation: 'grahaganita.workspace.panchangLocation.v1',
   matchmaking: 'grahaganita.workspace.matchmaking.v1',
@@ -52,6 +84,7 @@ const VALID_TOP_SECTIONS = new Set<TopSectionId>([
 ]);
 
 const VALID_KUNDALI_MODULES = new Set<KundaliModuleId>([
+  'overview',
   'basic',
   'planets',
   'divisionals',
@@ -239,7 +272,7 @@ export function loadKundaliModule(): KundaliModuleId {
   const val = readRawJson(STORAGE_KEYS.kundaliModule);
   return typeof val === 'string' && VALID_KUNDALI_MODULES.has(val as KundaliModuleId)
     ? (val as KundaliModuleId)
-    : 'basic';
+    : 'overview';
 }
 
 export function saveKundaliModule(mod: KundaliModuleId): void {
@@ -312,6 +345,16 @@ export function loadDesktopSidebarOpen(): boolean {
 
 export function saveDesktopSidebarOpen(open: boolean): void {
   writeRawJson(STORAGE_KEYS.desktopSidebar, open);
+}
+
+export function loadGlassSettings(): GlassSettings {
+  const raw = readRawJson(STORAGE_KEYS.glass);
+  if (!raw || typeof raw !== 'object') return DEFAULT_GLASS_SETTINGS;
+  return normalizeGlassSettings(raw as Partial<GlassSettings>);
+}
+
+export function saveGlassSettings(settings: GlassSettings): void {
+  writeRawJson(STORAGE_KEYS.glass, normalizeGlassSettings(settings));
 }
 
 export function loadPanchangDate(): string {

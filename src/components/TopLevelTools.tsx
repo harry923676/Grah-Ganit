@@ -237,12 +237,12 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
                   </select>
                 )}
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+              <div className="flex flex-wrap items-center gap-2.5 text-xs">
                 <input
                   type="text"
                   value={data.name}
                   onChange={(e) => setter({ ...data, name: e.target.value })}
-                  className="px-2.5 py-1.5 rounded-xl gg-glass-input"
+                  className="px-2.5 py-1.5 rounded-xl gg-glass-input flex-1 min-w-[140px]"
                   placeholder={isHi ? 'नाम' : 'Name'}
                 />
                 <ModernDatePicker
@@ -485,7 +485,7 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
               value={panDate}
               onChange={setPanDate}
               language={language}
-              className="w-full sm:w-40 shrink-0"
+              className="w-full sm:w-auto shrink-0"
             />
             <div className="w-full sm:w-auto sm:min-w-[300px] flex-1 min-w-0">
               <LiveLocationInput

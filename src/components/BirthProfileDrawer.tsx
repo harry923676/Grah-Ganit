@@ -13,7 +13,7 @@ import type { SavedCloudProfile } from '../lib/firestoreStore.ts';
 import { trAyanamsaName } from '../lib/i18n.ts';
 import { GoogleLogoSVG } from './GoogleAuthControl.tsx';
 import { LiveLocationInput } from './LiveLocationInput.tsx';
-import { ModernDatePicker, ModernTimePicker } from './ModernDateTimePickers.tsx';
+import { ModernDateTimePicker } from './ModernDateTimePickers.tsx';
 import { LiquidButton, liquidbuttonVariants } from './ui/button.tsx';
 import { cn } from '../lib/utils.ts';
 
@@ -163,8 +163,8 @@ export const BirthProfileDrawer: React.FC<BirthProfileDrawerProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-xs no-print">
-      <div className="w-full max-w-xl h-full pt-safe pb-safe gg-glass-overlay sm:rounded-l-[24px] flex flex-col overflow-hidden text-zinc-900 dark:text-zinc-100">
+    <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/28 dark:bg-black/48 backdrop-blur-md no-print">
+      <div className="w-full max-w-xl h-full pt-safe pb-safe gg-glass-overlay sm:rounded-l-[28px] flex flex-col overflow-hidden text-zinc-900 dark:text-zinc-100">
         <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-zinc-900/10 dark:border-white/10">
           <div className="min-w-0 pr-2">
             <h2 className="font-serif text-xl sm:text-2xl font-semibold text-zinc-950 dark:text-zinc-50 truncate">
@@ -282,17 +282,18 @@ export const BirthProfileDrawer: React.FC<BirthProfileDrawerProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <ModernDatePicker
-                  label={isHi ? 'जन्म तिथि' : 'Birth Date'}
-                  value={form.birthDate}
-                  onChange={(nextIso) => setForm({ ...form, birthDate: nextIso })}
-                  language={language}
-                />
-                <ModernTimePicker
-                  label={isHi ? 'जन्म समय (HH:MM:SS)' : 'Birth Time (HH:MM:SS)'}
-                  value={form.birthTime}
-                  onChange={(nextTime) => setForm({ ...form, birthTime: nextTime })}
+              <div>
+                <ModernDateTimePicker
+                  label={
+                    isHi
+                      ? 'जन्म तिथि एवं समय (MM / DD / YYYY | HH : MM : SS AM/PM)'
+                      : 'Birth Date & Time (MM / DD / YYYY | HH : MM : SS AM/PM)'
+                  }
+                  dateValue={form.birthDate}
+                  timeValue={form.birthTime}
+                  onChange={(nextIso, nextTime) =>
+                    setForm({ ...form, birthDate: nextIso, birthTime: nextTime })
+                  }
                   language={language}
                 />
               </div>

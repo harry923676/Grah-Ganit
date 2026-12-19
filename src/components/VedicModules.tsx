@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
 import { formatDMS, formatHoursHMS, formatUtcToLocalTime } from '../engine/astronomy.ts';
 import { DIVISIONAL_META, RASHIS, SEVEN_PLANETS } from '../engine/constants.ts';
 import type {
@@ -44,6 +45,9 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
   const [selectedDiv, setSelectedDiv] = useState<DivisionalCode>('D9');
   const [bavPlanet, setBavPlanet] = useState<SevenPlanetId>('Sun');
   const [strengthSubTab, setStrengthSubTab] = useState<'shadbala' | 'bhavabala' | 'ashtakavarga'>('shadbala');
+  const [shadbalaRankSort, setShadbalaRankSort] = useState<'none' | 'asc' | 'desc'>('none');
+  const [bhavabalaRankSort, setBhavabalaRankSort] = useState<'none' | 'asc' | 'desc'>('none');
+  const [ashtakavargaTotalSort, setAshtakavargaTotalSort] = useState<'none' | 'desc' | 'asc'>('none');
   const [yogaFilter, setYogaFilter] = useState<'all' | 'present' | 'dosha'>('present');
 
   const isHi = language === 'hi';
@@ -588,6 +592,46 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
       ? { shadbala: 'षड्बल', bhavabala: 'भावबल', ashtakavarga: 'अष्टकवर्ग' }
       : { shadbala: 'Shadbala', bhavabala: 'Bhavabala', ashtakavarga: 'Ashtakavarga' };
 
+    const toggleShadbalaSort = () =>
+      setShadbalaRankSort((prev) => (prev === 'none' ? 'asc' : prev === 'asc' ? 'desc' : 'none'));
+    const toggleBhavabalaSort = () =>
+      setBhavabalaRankSort((prev) => (prev === 'none' ? 'asc' : prev === 'asc' ? 'desc' : 'none'));
+    const toggleAshtakavargaSort = () =>
+      setAshtakavargaTotalSort((prev) => (prev === 'none' ? 'desc' : prev === 'desc' ? 'asc' : 'none'));
+
+    const sortedShadbala =
+      shadbalaRankSort === 'none'
+        ? bundle.shadbala
+        : [...bundle.shadbala].sort((a, b) =>
+            shadbalaRankSort === 'asc' ? a.rank - b.rank : b.rank - a.rank,
+          );
+
+    const sortedBhavabala =
+      bhavabalaRankSort === 'none'
+        ? bundle.bhavabala
+        : [...bundle.bhavabala].sort((a, b) =>
+            bhavabalaRankSort === 'asc' ? a.rank - b.rank : b.rank - a.rank,
+          );
+
+    const sortedBavPlanets = SEVEN_PLANETS.map((planet) => {
+      const row = bundle.ashtakavarga.bhinnashtakavarga[planet];
+      return { planet, row, total: row.reduce((a, b) => a + b, 0) };
+    });
+    if (ashtakavargaTotalSort !== 'none') {
+      sortedBavPlanets.sort((a, b) =>
+        ashtakavargaTotalSort === 'desc' ? b.total - a.total : a.total - b.total,
+      );
+    }
+
+    const renderSortIcon = (dir: 'none' | 'asc' | 'desc') => {
+      if (dir === 'asc') return <ArrowUp className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />;
+      if (dir === 'desc') return <ArrowDown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />;
+      return <ArrowUpDown className="w-3.5 h-3.5 opacity-60 shrink-0" aria-hidden="true" />;
+    };
+
+    const sortAriaValue = (dir: 'none' | 'asc' | 'desc'): 'none' | 'ascending' | 'descending' =>
+      dir === 'asc' ? 'ascending' : dir === 'desc' ? 'descending' : 'none';
+
     return (
       <div className="gg-glass-panel rounded-[16px] sm:rounded-[22px] p-3.5 sm:p-5 lg:p-6 space-y-4 sm:space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
@@ -633,11 +677,25 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
                     <th className="py-2.5 px-3">{isHi ? 'दृग्बल' : 'Drik'}</th>
                     <th className="py-2.5 px-3">{isHi ? 'कुल (षष्ट्यांश)' : 'Total (Virupa)'}</th>
                     <th className="py-2.5 px-3">{isHi ? 'रूप / आवश्यक' : 'Rupas / Req'}</th>
-                    <th className="py-2.5 px-3">{isHi ? 'अनुपात / क्रम' : 'Ratio / Rank'}</th>
+                    <th className="py-2.5 px-3" aria-sort={sortAriaValue(shadbalaRankSort)}>
+                      <button
+                        type="button"
+                        onClick={toggleShadbalaSort}
+                        className={`ml-auto inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 -my-0.5 -mr-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+                          shadbalaRankSort !== 'none'
+                            ? 'bg-zinc-900/10 dark:bg-white/15 text-zinc-950 dark:text-white font-semibold'
+                            : 'hover:bg-zinc-900/6 dark:hover:bg-white/10'
+                        }`}
+                        title={isHi ? 'क्रम से छाँटें' : 'Sort by Rank'}
+                      >
+                        <span>{isHi ? 'अनुपात / क्रम' : 'Ratio / Rank'}</span>
+                        {renderSortIcon(shadbalaRankSort)}
+                      </button>
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-200/75 dark:divide-white/[0.07]">
-                  {bundle.shadbala.map((s) => (
+                  {sortedShadbala.map((s) => (
                     <tr key={s.planet} className="hover:bg-zinc-100/70 dark:hover:bg-white/[0.03]">
                       <td className="py-2.5 px-3 text-left font-sans font-semibold">{trPlanet(s.planet, language)}</td>
                       <td className="py-2.5 px-3">{s.sthanaBala.toFixed(1)}</td>
@@ -672,11 +730,25 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
                     <th className="py-2.5 px-3">{isHi ? 'भाव दृष्टि' : 'Bhava Drishti'}</th>
                     <th className="py-2.5 px-3">{isHi ? 'कुल विरूप' : 'Total Virupas'}</th>
                     <th className="py-2.5 px-3">{isHi ? 'कुल रूप' : 'Total Rupas'}</th>
-                    <th className="py-2.5 px-3">{isHi ? 'क्रम' : 'Rank'}</th>
+                    <th className="py-2.5 px-3" aria-sort={sortAriaValue(bhavabalaRankSort)}>
+                      <button
+                        type="button"
+                        onClick={toggleBhavabalaSort}
+                        className={`ml-auto inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 -my-0.5 -mr-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+                          bhavabalaRankSort !== 'none'
+                            ? 'bg-zinc-900/10 dark:bg-white/15 text-zinc-950 dark:text-white font-semibold'
+                            : 'hover:bg-zinc-900/6 dark:hover:bg-white/10'
+                        }`}
+                        title={isHi ? 'क्रम से छाँटें' : 'Sort by Rank'}
+                      >
+                        <span>{isHi ? 'क्रम' : 'Rank'}</span>
+                        {renderSortIcon(bhavabalaRankSort)}
+                      </button>
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-200/75 dark:divide-white/[0.07]">
-                  {bundle.bhavabala.map((b) => (
+                  {sortedBhavabala.map((b) => (
                     <tr key={b.house} className="hover:bg-zinc-100/70 dark:hover:bg-white/[0.03]">
                       <td className="py-2 px-3 text-left font-sans font-semibold">
                         {isHi ? `भाव ${b.house}` : `House ${b.house}`}
@@ -707,24 +779,35 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
                     <tr>
                       <th className="py-2.5 px-3 text-left font-sans">{isHi ? 'ग्रह / भिन्नाष्टक' : 'Planet / BAV'}</th>
                       {RASHIS.map((r) => <th key={r.index} className="py-2.5 px-2">{isHi ? r.hi : r.short}</th>)}
-                      <th className="py-2.5 px-3">{isHi ? 'योग' : 'Total'}</th>
+                      <th className="py-2.5 px-3 font-sans" aria-sort={sortAriaValue(ashtakavargaTotalSort)}>
+                        <button
+                          type="button"
+                          onClick={toggleAshtakavargaSort}
+                          className={`mx-auto inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 -my-0.5 transition-colors cursor-pointer whitespace-nowrap ${
+                            ashtakavargaTotalSort !== 'none'
+                              ? 'bg-zinc-900/10 dark:bg-white/15 text-zinc-950 dark:text-white font-semibold'
+                              : 'hover:bg-zinc-900/6 dark:hover:bg-white/10'
+                          }`}
+                          title={isHi ? 'योग से छाँटें' : 'Sort by Total'}
+                        >
+                          <span>{isHi ? 'योग' : 'Total'}</span>
+                          {renderSortIcon(ashtakavargaTotalSort)}
+                        </button>
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-zinc-200/75 dark:divide-white/[0.07]">
-                    {SEVEN_PLANETS.map((p) => {
-                      const row = bundle.ashtakavarga.bhinnashtakavarga[p];
-                      return (
-                        <tr key={p} onClick={() => setBavPlanet(p)} className={`cursor-pointer transition-colors ${bavPlanet === p ? 'bg-zinc-900/[0.06] dark:bg-white/[0.08]' : 'hover:bg-zinc-100/70 dark:hover:bg-white/[0.03]'}`}>
-                          <td className="py-2 px-3 text-left font-sans font-medium">{trPlanet(p, language)}</td>
-                          {row.map((val, idx) => (
-                            <td key={idx} className={`py-2 px-2 ${val >= 5 ? 'text-emerald-700 dark:text-emerald-400 font-semibold' : val <= 2 ? 'text-red-700 dark:text-red-400' : ''}`}>
-                              {val}
-                            </td>
-                          ))}
-                          <td className="py-2 px-3 font-semibold">{row.reduce((a, b) => a + b, 0)}</td>
-                        </tr>
-                      );
-                    })}
+                    {sortedBavPlanets.map(({ planet: p, row, total }) => (
+                      <tr key={p} onClick={() => setBavPlanet(p)} className={`cursor-pointer transition-colors ${bavPlanet === p ? 'bg-zinc-900/[0.06] dark:bg-white/[0.08]' : 'hover:bg-zinc-100/70 dark:hover:bg-white/[0.03]'}`}>
+                        <td className="py-2 px-3 text-left font-sans font-medium">{trPlanet(p, language)}</td>
+                        {row.map((val, idx) => (
+                          <td key={idx} className={`py-2 px-2 ${val >= 5 ? 'text-emerald-700 dark:text-emerald-400 font-semibold' : val <= 2 ? 'text-red-700 dark:text-red-400' : ''}`}>
+                            {val}
+                          </td>
+                        ))}
+                        <td className="py-2 px-3 font-semibold">{total}</td>
+                      </tr>
+                    ))}
                     <tr className="bg-zinc-100/90 dark:bg-white/[0.05] font-semibold">
                       <td className="py-2.5 px-3 text-left font-sans text-zinc-950 dark:text-white">
                         {isHi ? 'सर्वाष्टकवर्ग (SAV)' : 'Sarvashtakavarga (SAV)'}

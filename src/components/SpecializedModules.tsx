@@ -360,30 +360,41 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
           </div>
         </dl>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
           <div>
-            <h3 className="font-serif text-xl font-semibold mb-2 text-zinc-950 dark:text-zinc-50">{isHi ? 'सप्त चर कारक' : 'Seven Chara Karakas'}</h3>
+            <h3 className="font-serif text-lg sm:text-xl font-semibold mb-2 text-zinc-950 dark:text-zinc-50">{isHi ? 'सप्त चर कारक' : 'Seven Chara Karakas'}</h3>
             <div className="gg-data-well rounded-[14px] overflow-hidden">
-              <table className="w-full text-xs text-left border-collapse">
-                <thead className="bg-zinc-100/90 dark:bg-white/[0.04] border-b border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-300">
-                  <tr>
-                    <th className="py-2 px-3">{isHi ? 'कारक' : 'Karaka'}</th>
-                    <th className="py-2 px-3">{isHi ? 'ग्रह' : 'Planet'}</th>
-                    <th className="py-2 px-3">{isHi ? 'राशि' : 'Sign'}</th>
-                    <th className="py-2 px-3 text-right font-mono">{isHi ? 'राशि अंश' : 'Degree in Sign'}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-zinc-200/75 dark:divide-white/[0.07]">
-                  {j.charaKarakas.map((ck) => (
-                    <tr key={ck.karaka}>
-                      <td className="py-2 px-3 font-medium">{ck.karaka} · {trCharaKaraka(ck.karaka, ck.fullName, language)}</td>
-                      <td className="py-2 px-3 font-semibold">{trPlanet(ck.planet, language)}</td>
-                      <td className="py-2 px-3">{trRashi(ck.rashi, language)}</td>
-                      <td className="py-2 px-3 text-right font-mono tabular-nums">{formatDMS(ck.degreeInRashi)}</td>
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs text-left border-collapse">
+                  <thead className="bg-zinc-100/90 dark:bg-white/[0.04] border-b border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-300">
+                    <tr>
+                      <th className="py-2 px-2 sm:px-3">{isHi ? 'कारक' : 'Karaka'}</th>
+                      <th className="py-2 px-2 sm:px-3">{isHi ? 'ग्रह' : 'Planet'}</th>
+                      <th className="py-2 px-2 sm:px-3">{isHi ? 'राशि' : 'Sign'}</th>
+                      <th className="py-2 px-2 sm:px-3 text-right font-mono whitespace-nowrap">
+                        <span className="sm:hidden">{isHi ? 'अंश' : 'Degree'}</span>
+                        <span className="hidden sm:inline">{isHi ? 'राशि अंश' : 'Degree in Sign'}</span>
+                      </th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-zinc-200/75 dark:divide-white/[0.07]">
+                    {j.charaKarakas.map((ck) => (
+                      <tr key={ck.karaka}>
+                        <td className="py-2 px-2 sm:px-3 font-medium">
+                          <span className="hidden sm:inline">{ck.karaka} · {trCharaKaraka(ck.karaka, ck.fullName, language)}</span>
+                          <span className="sm:hidden block leading-tight">
+                            <span className="font-mono font-semibold text-zinc-950 dark:text-zinc-50">{ck.karaka}</span>
+                            <span className="block text-[11px] text-zinc-500 dark:text-zinc-400">{trCharaKaraka(ck.karaka, ck.fullName, language)}</span>
+                          </span>
+                        </td>
+                        <td className="py-2 px-2 sm:px-3 font-semibold whitespace-nowrap">{trPlanet(ck.planet, language)}</td>
+                        <td className="py-2 px-2 sm:px-3 whitespace-nowrap">{trRashi(ck.rashi, language)}</td>
+                        <td className="py-2 px-2 sm:px-3 text-right font-mono tabular-nums whitespace-nowrap">{formatDMS(ck.degreeInRashi)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
 
@@ -532,26 +543,28 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
           <div>
             <h3 className="font-serif text-xl font-semibold mb-2 text-zinc-950 dark:text-zinc-50">{isHi ? 'ताजिक सहम (वार्षिक संवेदनशील बिंदु)' : 'Tajika Sahams (Annual Sensitive Points)'}</h3>
             <div className="gg-data-well rounded-[14px] overflow-hidden">
-              <table className="w-full text-xs text-left border-collapse">
-                <thead className="bg-zinc-100/90 dark:bg-white/[0.04] border-b border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-300">
-                  <tr>
-                    <th className="py-2 px-3">{isHi ? 'सहम' : 'Saham'}</th>
-                    <th className="py-2 px-3">{isHi ? 'राशि' : 'Sign'}</th>
-                    <th className="py-2 px-3 text-right font-mono">{isHi ? 'अंश' : 'Degree'}</th>
-                    <th className="py-2 px-3 text-center font-mono">{isHi ? 'भाव' : 'House'}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-zinc-200/75 dark:divide-white/[0.07]">
-                  {varshData.sahams.map((s) => (
-                    <tr key={s.sanskrit}>
-                      <td className="py-1.5 px-3 font-medium">{s.sanskrit} ({s.name})</td>
-                      <td className="py-1.5 px-3">{trRashi(s.rashi, language)}</td>
-                      <td className="py-1.5 px-3 text-right font-mono tabular-nums">{formatDMS(s.degree)}</td>
-                      <td className="py-1.5 px-3 text-center font-mono">{s.house}</td>
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs text-left border-collapse">
+                  <thead className="bg-zinc-100/90 dark:bg-white/[0.04] border-b border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-300">
+                    <tr>
+                      <th className="py-2 px-2 sm:px-3">{isHi ? 'सहम' : 'Saham'}</th>
+                      <th className="py-2 px-2 sm:px-3">{isHi ? 'राशि' : 'Sign'}</th>
+                      <th className="py-2 px-2 sm:px-3 text-right font-mono whitespace-nowrap">{isHi ? 'अंश' : 'Degree'}</th>
+                      <th className="py-2 px-2 sm:px-3 text-center font-mono whitespace-nowrap">{isHi ? 'भाव' : 'House'}</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-zinc-200/75 dark:divide-white/[0.07]">
+                    {varshData.sahams.map((s) => (
+                      <tr key={s.sanskrit}>
+                        <td className="py-1.5 px-2 sm:px-3 font-medium">{s.sanskrit} ({s.name})</td>
+                        <td className="py-1.5 px-2 sm:px-3 whitespace-nowrap">{trRashi(s.rashi, language)}</td>
+                        <td className="py-1.5 px-2 sm:px-3 text-right font-mono tabular-nums whitespace-nowrap">{formatDMS(s.degree)}</td>
+                        <td className="py-1.5 px-2 sm:px-3 text-center font-mono">{s.house}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
 

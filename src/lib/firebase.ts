@@ -18,6 +18,7 @@ export const auth = getAuth(app);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const googleAuthProvider = new GoogleAuthProvider();
 googleAuthProvider.setCustomParameters({ prompt: 'select_account' });
+export const googleOAuthClientId = firebaseConfig.oAuthClientId ?? '';
 
 export const signInWithGoogle = () => signInWithPopup(auth, googleAuthProvider);
 export const signInWithGoogleRedirect = () => signInWithRedirect(auth, googleAuthProvider);

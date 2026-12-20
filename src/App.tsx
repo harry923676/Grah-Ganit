@@ -37,7 +37,7 @@ import { formatDisplayDate } from './engine/astronomy.ts';
 import { AYANAMSA_OPTIONS } from './engine/constants.ts';
 import { computeKundali } from './engine/kundali.ts';
 import type { AyanamsaId, BirthInput, CalculationSettings, ChartStyle, LanguageCode, MangalDoshaSchool } from './engine/types.ts';
-import { auth, logOut, signInWithGoogle, signInWithGoogleCredential } from './lib/firebase.ts';
+import { auth, googleOAuthClientId, logOut, signInWithGoogle, signInWithGoogleCredential } from './lib/firebase.ts';
 import {
   deleteKundaliProfile,
   deleteMatchReport,
@@ -78,16 +78,22 @@ import {
 } from './lib/workspaceStorage.ts';
 import {
   AuthBridgePreflightError,
+  NativeGoogleAuthError,
   getHostedWebAppUrl,
+  isNativeAndroid,
   isNativePlatform,
   onSystemBrowserFinished,
   openMobileAuthInBrowser,
   registerAndroidBackHandler,
   registerAuthDeepLinkHandler,
+  signInWithNativeGooglePopup,
+  signOutNativeGoogle,
   syncSystemThemeChrome,
   type AuthBridgePreflightReason,
+  type NativeGoogleAuthErrorCode,
 } from './lib/platform.ts';
 import { useOnlineStatus } from './hooks/useOnlineStatus.ts';
+import { AndroidSignInModal } from './components/AndroidSignInModal.tsx';
 import { AstrologyOverview } from './components/AstrologyOverview.tsx';
 import { BirthProfileDrawer } from './components/BirthProfileDrawer.tsx';
 import { DashaAndKPModules } from './components/DashaAndKPModules.tsx';
@@ -165,6 +171,19 @@ function GrahaGanitaWorkspace() {
     reason: AuthBridgePreflightReason | null;
     checkedUrl: string;
   }>({ open: false, reason: null, checkedUrl: '' });
+  const [androidAuthModal, setAndroidAuthModal] = useState<{
+    open: boolean;
+    code: NativeGoogleAuthErrorCode | null;
+    message: string;
+    packageName: string;
+    sha1: string;
+  }>({
+    open: false,
+    code: null,
+    message: '',
+    packageName: 'com.grahaganita.app',
+    sha1: '',
+  });
 
   const headerShellRef = useRef<HTMLDivElement>(null);
   const mainContentRef = useRef<HTMLDivElement>(null);
@@ -256,6 +275,10 @@ function GrahaGanitaWorkspace() {
   // Handle Android hardware Back button cleanly for popovers, drawers & mobile sidebar
   useEffect(() => {
     return registerAndroidBackHandler(() => {
+      if (androidAuthModal.open) {
+        setAndroidAuthModal((prev) => ({ ...prev, open: false }));
+        return true;
+      }
       if (glassOpen) {
         setGlassOpen(false);
         return true;
@@ -274,7 +297,7 @@ function GrahaGanitaWorkspace() {
       }
       return false;
     });
-  }, [glassOpen, alertsOpen, drawerOpen, mobileNavOpen]);
+  }, [androidAuthModal.open, glassOpen, alertsOpen, drawerOpen, mobileNavOpen]);
 
   // Keep HTML lang attribute synchronized for Hindi Devanagari typography & PDF rendering
   useEffect(() => {
@@ -473,6 +496,51 @@ function GrahaGanitaWorkspace() {
   const t = UI_STRINGS[language];
 
   const handleSignIn = async (): Promise<boolean> => {
+    // Android: True native in-app Google Sign-In popup (Credential Manager) — never opens any external web page.
+    if (isNativeAndroid()) {
+      setBannerError(null);
+      setSigningIn(true);
+      try {
+        const nativeRes = await signInWithNativeGooglePopup(googleOAuthClientId);
+        const cred = await signInWithGoogleCredential(nativeRes.idToken);
+        const { settings: curSettings, language: curLang, theme: curTheme } = defaultsRef.current;
+        await ensureUserAccount(cred.user, {
+          defaultChartStyle: curSettings.chartStyle,
+          defaultAyanamsa: curSettings.ayanamsa,
+          defaultLanguage: curLang,
+          defaultTheme: curTheme,
+          nodeMode: curSettings.nodeMode,
+          dashaYearDays: curSettings.dashaYearDays,
+        });
+        setAndroidAuthModal((prev) => ({ ...prev, open: false }));
+        return true;
+      } catch (err) {
+        if (err instanceof NativeGoogleAuthError) {
+          if (err.code === 'CANCELLED') {
+            return false;
+          }
+          setAndroidAuthModal({
+            open: true,
+            code: err.code,
+            message: err.message,
+            packageName: err.packageName || 'com.grahaganita.app',
+            sha1: err.sha1 || '',
+          });
+          return false;
+        }
+        setAndroidAuthModal({
+          open: true,
+          code: 'CREDENTIAL_ERROR',
+          message: err instanceof Error ? err.message : 'Google in-app sign-in failed. Please try again.',
+          packageName: 'com.grahaganita.app',
+          sha1: '',
+        });
+        return false;
+      } finally {
+        setSigningIn(false);
+      }
+    }
+
     if (isNativePlatform()) {
       setBannerError(null);
       setSigningIn(true);
@@ -490,7 +558,7 @@ function GrahaGanitaWorkspace() {
           setBannerError(
             err instanceof Error
               ? err.message
-              : 'Unable to open secure Chrome sign-in tab. Check your network connection and try again.',
+              : 'Unable to open secure sign-in. Check your network connection and try again.',
           );
         }
       }
@@ -532,7 +600,7 @@ function GrahaGanitaWorkspace() {
   };
 
   const handleSignOut = async () => {
-    await logOut();
+    await Promise.allSettled([logOut(), signOutNativeGoogle()]);
     setBirthInput((prev) => ({ ...prev, id: undefined }));
   };
 
@@ -1823,6 +1891,20 @@ function GrahaGanitaWorkspace() {
         onDeleteProfile={handleDeleteProfile}
         onImportProfiles={handleImportProfiles}
         language={language}
+      />
+
+      <AndroidSignInModal
+        open={androidAuthModal.open}
+        language={language}
+        code={androidAuthModal.code}
+        message={androidAuthModal.message}
+        packageName={androidAuthModal.packageName}
+        sha1={androidAuthModal.sha1}
+        retrying={signingIn}
+        onRetry={() => {
+          void handleSignIn();
+        }}
+        onClose={() => setAndroidAuthModal((prev) => ({ ...prev, open: false }))}
       />
 
       <MobileWebsiteSetupModal

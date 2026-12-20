@@ -7,6 +7,94 @@ const ExternalAuthBrowser = registerPlugin<{
   openUrl(options: { url: string }): Promise<void>;
 }>('ExternalAuthBrowser');
 
+export type NativeGoogleAuthErrorCode =
+  | 'CANCELLED'
+  | 'NO_CREDENTIAL'
+  | 'CONFIG_ERROR'
+  | 'CREDENTIAL_ERROR'
+  | 'UNAVAILABLE';
+
+export interface NativeGoogleAuthSuccess {
+  ok: true;
+  idToken: string;
+  email?: string;
+  displayName?: string;
+  photoUrl?: string;
+}
+
+interface NativeGoogleAuthFailure {
+  ok: false;
+  code: NativeGoogleAuthErrorCode;
+  message: string;
+  packageName?: string;
+  sha1?: string;
+}
+
+type NativeGoogleAuthResponse = NativeGoogleAuthSuccess | NativeGoogleAuthFailure;
+
+const NativeGoogleAuth = registerPlugin<{
+  signIn(options: { serverClientId: string }): Promise<NativeGoogleAuthResponse>;
+  signOut(): Promise<void>;
+  getAppIdentity(): Promise<{ packageName: string; sha1: string }>;
+}>('NativeGoogleAuth');
+
+export class NativeGoogleAuthError extends Error {
+  readonly code: NativeGoogleAuthErrorCode;
+  readonly packageName: string;
+  readonly sha1: string;
+
+  constructor(
+    code: NativeGoogleAuthErrorCode,
+    message: string,
+    packageName = 'com.grahaganita.app',
+    sha1 = '',
+  ) {
+    super(message);
+    this.name = 'NativeGoogleAuthError';
+    this.code = code;
+    this.packageName = packageName;
+    this.sha1 = sha1;
+  }
+}
+
+export async function signInWithNativeGooglePopup(
+  serverClientId: string,
+): Promise<NativeGoogleAuthSuccess> {
+  if (!isNativeAndroid()) {
+    throw new NativeGoogleAuthError('UNAVAILABLE', 'Native Android sign-in is only available on Android.');
+  }
+  const clientId = (serverClientId || '').trim();
+  if (!clientId) {
+    throw new NativeGoogleAuthError('CONFIG_ERROR', 'Missing Google OAuth Web Client ID.');
+  }
+  let res: NativeGoogleAuthResponse;
+  try {
+    res = await NativeGoogleAuth.signIn({ serverClientId: clientId });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : 'In-app Google sign-in plugin is unavailable.';
+    throw new NativeGoogleAuthError('UNAVAILABLE', msg);
+  }
+  if (!res || res.ok !== true || !res.idToken) {
+    const fail = res as NativeGoogleAuthFailure | undefined;
+    throw new NativeGoogleAuthError(
+      fail?.code ?? 'CREDENTIAL_ERROR',
+      fail?.message ?? 'Unable to complete in-app Google sign-in.',
+      fail?.packageName ?? 'com.grahaganita.app',
+      fail?.sha1 ?? '',
+    );
+  }
+  return res;
+}
+
+export async function signOutNativeGoogle(): Promise<void> {
+  if (!isNativeAndroid()) return;
+  try {
+    await NativeGoogleAuth.signOut();
+  } catch {
+    // Ignore Credential Manager clear errors on sign-out
+  }
+}
+
 const DEFAULT_HOSTED_APP_URL = 'https://grah-ganit-sigma.vercel.app';
 const LEGACY_UNPUBLISHED_PRE_URL = 'https://ais-pre-edm3wpsgdxc5bj43k57xml-16208643546.asia-southeast1.run.app';
 const STORAGE_WEB_APP_URL_KEY = 'grahaganita_web_app_url';

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, Play, Search, Trash2, XCircle } from 'lucide-react';
-import { formatDMS, formatUtcToLocalDateIso } from '../engine/astronomy.ts';
+import { formatDMS, getDeviceLocalDateIso } from '../engine/astronomy.ts';
 import { FEATURE_PARITY_MATRIX, KNOWLEDGE_BASE } from '../engine/knowledge.ts';
 import { computeKundali } from '../engine/kundali.ts';
 import { computeAshtakootaMatch } from '../engine/matchmaking.ts';
@@ -32,7 +32,6 @@ import {
   loadPanchangDate,
   loadPanchangLocation,
   saveMatchmakingState,
-  savePanchangDate,
   savePanchangLocation,
 } from '../lib/workspaceStorage.ts';
 import { DoshaRemedyCard } from './DoshaRemedyCard.tsx';
@@ -77,26 +76,27 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
   const [girl, setGirl] = useState<BirthInput>(() => loadMatchmakingState().girl);
   const [matchSavedMsg, setMatchSavedMsg] = useState<string | null>(null);
 
-  // Panchang state (supports live place search + GPS coordinates, persisted across refreshes)
-  const [panDate, setPanDate] = useState<string>(() => loadPanchangDate());
+  // Panchang state (always opens on device local today; location persists across refreshes)
+  const [selectedPanDate, setSelectedPanDate] = useState<string | null>(() => {
+    loadPanchangDate();
+    return null;
+  });
   const [panLocation, setPanLocation] = useState<ResolvedLocation>(() => loadPanchangLocation());
   const [nowTick, setNowTick] = useState<number>(() => Date.now());
 
-  const isPanchangToday = formatUtcToLocalDateIso(new Date(nowTick), panLocation.timezone) === panDate;
+  const deviceTodayIso = getDeviceLocalDateIso(new Date(nowTick));
+  const panDate = selectedPanDate ?? deviceTodayIso;
+  const isPanchangToday = panDate === deviceTodayIso;
 
   useEffect(() => {
     saveMatchmakingState(boy, girl);
   }, [boy, girl]);
 
   useEffect(() => {
-    savePanchangDate(panDate);
-  }, [panDate]);
-
-  useEffect(() => {
     savePanchangLocation(panLocation);
   }, [panLocation]);
 
-  // Auto-refresh today's Panchang every 30 seconds and on app resume so expired limbs roll over immediately
+  // Auto-refresh today's Panchang every 30 seconds and on app resume so expired limbs and midnight rollover sync immediately
   useEffect(() => {
     if (section !== 'panchang') return;
     const refreshNow = () => setNowTick(Date.now());
@@ -109,8 +109,10 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
         document.removeEventListener('visibilitychange', onVisibility);
       };
     }
+    const syncId = window.setTimeout(refreshNow, 0);
     const intervalId = window.setInterval(refreshNow, 30_000);
     return () => {
+      window.clearTimeout(syncId);
       window.clearInterval(intervalId);
       document.removeEventListener('visibilitychange', onVisibility);
     };
@@ -525,13 +527,32 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
             </p>
           </div>
           <div className="flex flex-wrap items-start gap-2.5 text-xs w-full lg:w-auto">
-            <ModernDatePicker
-              compact
-              value={panDate}
-              onChange={setPanDate}
-              language={language}
-              className="w-full sm:w-auto shrink-0"
-            />
+            <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
+              <ModernDatePicker
+                compact
+                value={panDate}
+                onChange={(nextIso) => {
+                  const todayNow = getDeviceLocalDateIso();
+                  setSelectedPanDate(nextIso === todayNow ? null : nextIso);
+                }}
+                language={language}
+                className="flex-1 sm:flex-none shrink-0"
+              />
+              {!isPanchangToday && (
+                <LiquidButton
+                  type="button"
+                  size="sm"
+                  variant="primary"
+                  onClick={() => {
+                    setNowTick(Date.now());
+                    setSelectedPanDate(null);
+                  }}
+                  className="min-h-[36px] px-3 font-semibold shrink-0"
+                >
+                  {isHi ? 'आज' : 'Today'}
+                </LiquidButton>
+              )}
+            </div>
             <div className="w-full sm:w-auto sm:min-w-[300px] flex-1 min-w-0">
               <LiveLocationInput
                 compact

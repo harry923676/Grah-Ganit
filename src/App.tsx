@@ -92,6 +92,7 @@ import { BirthProfileDrawer } from './components/BirthProfileDrawer.tsx';
 import { DashaAndKPModules } from './components/DashaAndKPModules.tsx';
 import { GlassAppearancePopover, WorkspaceAlertsPopover } from './components/GlassAppearancePopover.tsx';
 import { GoogleAuthControl } from './components/GoogleAuthControl.tsx';
+import { LiveHeaderClock } from './components/LiveHeaderClock.tsx';
 import { MapsProviderContext } from './components/LiveLocationInput.tsx';
 import { MobileAuthBridge } from './components/MobileAuthBridge.tsx';
 import { MobileWebsiteSetupModal } from './components/MobileWebsiteSetupModal.tsx';
@@ -920,9 +921,12 @@ function GrahaGanitaWorkspace() {
                   setGlassOpen(false);
                   setAlertsOpen(false);
                 }}
-                className="font-serif text-[16px] font-bold tracking-tight text-zinc-950 dark:text-zinc-50 whitespace-nowrap truncate cursor-pointer min-w-0"
+                className="flex flex-col items-start justify-center min-w-0 text-left leading-tight cursor-pointer"
               >
-                {activeTitle}
+                <span className="font-serif text-[15px] leading-[18px] font-bold tracking-tight text-zinc-950 dark:text-zinc-50 whitespace-nowrap truncate max-w-full">
+                  {activeTitle}
+                </span>
+                <LiveHeaderClock language={language} variant="mobile" />
               </button>
             </div>
 
@@ -1001,10 +1005,12 @@ function GrahaGanitaWorkspace() {
               >
                 {t.brand}
               </button>
-              <span aria-hidden="true" className="hidden xl:inline-block h-4 w-px bg-zinc-900/15 dark:bg-white/15 shrink-0" />
-              <span className="hidden xl:inline text-xs text-zinc-500 dark:text-zinc-400 whitespace-nowrap truncate">
+              <span aria-hidden="true" className="hidden 2xl:inline-block h-4 w-px bg-zinc-900/15 dark:bg-white/15 shrink-0" />
+              <span className="hidden 2xl:inline text-xs text-zinc-500 dark:text-zinc-400 whitespace-nowrap truncate">
                 {language === 'hi' ? 'ज्योतिष कार्यस्थल' : 'Jyotish Workspace'}
               </span>
+              <span aria-hidden="true" className="inline-block h-4 w-px bg-zinc-900/15 dark:bg-white/15 shrink-0" />
+              <LiveHeaderClock language={language} variant="desktop" />
             </div>
 
             {/* Zone 2: 5 Concise Single-Line Section Links */}

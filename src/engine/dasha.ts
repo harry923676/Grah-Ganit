@@ -1,3 +1,4 @@
+import { getDeviceLocalDateIso } from './astronomy.ts';
 import { ASHTOTTARI_ORDER, NAKSHATRAS, OWN_SIGNS, RASHIS, VIMSHOTTARI_ORDER, VIMSHOTTARI_YEARS, YOGINI_ORDER } from './constants.ts';
 import type { AstronomicalContext, DashaNode, DashaSummary, PlanetPosition, VedicPlanetId } from './types.ts';
 
@@ -15,7 +16,7 @@ function isDateBetween(targetIso: string, startIso: string, endIso: string): boo
  */
 export function expandVimshottariChildren(
   parent: DashaNode,
-  referenceDateIso = new Date().toISOString().slice(0, 10),
+  referenceDateIso = getDeviceLocalDateIso(),
 ): DashaNode[] {
   if (parent.system !== 'Vimshottari' || parent.level >= 5) return [];
   const startLord = parent.lord as VedicPlanetId;
@@ -54,7 +55,7 @@ export function expandVimshottariChildren(
  */
 export function expandYoginiChildren(
   parent: DashaNode,
-  referenceDateIso = new Date().toISOString().slice(0, 10),
+  referenceDateIso = getDeviceLocalDateIso(),
 ): DashaNode[] {
   if (parent.system !== 'Yogini' || parent.level >= 2) return [];
   const startIdx = YOGINI_ORDER.findIndex((y) => `${y.name} (${y.lord})` === parent.lord);
@@ -85,7 +86,7 @@ export function expandYoginiChildren(
  */
 export function expandAshtottariChildren(
   parent: DashaNode,
-  referenceDateIso = new Date().toISOString().slice(0, 10),
+  referenceDateIso = getDeviceLocalDateIso(),
 ): DashaNode[] {
   if (parent.system !== 'Ashtottari' || parent.level >= 2) return [];
   const startIdx = ASHTOTTARI_ORDER.findIndex((a) => a.lord === parent.lord);
@@ -116,7 +117,7 @@ export function expandAshtottariChildren(
  */
 export function expandCharChildren(
   parent: DashaNode,
-  referenceDateIso = new Date().toISOString().slice(0, 10),
+  referenceDateIso = getDeviceLocalDateIso(),
 ): DashaNode[] {
   if (parent.system !== 'Char' || parent.level >= 2) return [];
   const signIdx = RASHIS.findIndex((r) => r.en === parent.lord);
@@ -149,7 +150,7 @@ export function computeAllDashas(
   astro: AstronomicalContext,
   vedicPlanets: PlanetPosition[],
   dashaYearDays = 365.25,
-  referenceDateIso = new Date().toISOString().slice(0, 10),
+  referenceDateIso = getDeviceLocalDateIso(),
 ): DashaSummary {
   const moon = vedicPlanets.find((p) => p.id === 'Moon')!;
   const sun = vedicPlanets.find((p) => p.id === 'Sun')!;

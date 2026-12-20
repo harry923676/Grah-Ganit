@@ -1,4 +1,5 @@
 import { DEFAULT_BIRTH_INPUT, DEFAULT_SETTINGS } from '../engine/kundali.ts';
+import { getDeviceLocalDateIso } from '../engine/astronomy.ts';
 import type {
   AyanamsaId,
   BirthInput,
@@ -358,15 +359,18 @@ export function saveGlassSettings(settings: GlassSettings): void {
 }
 
 export function loadPanchangDate(): string {
-  const val = readRawJson(STORAGE_KEYS.panDate);
-  if (typeof val === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(val)) {
-    return val;
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.removeItem(STORAGE_KEYS.panDate);
+    }
+  } catch {
+    // Ignore storage removal errors
   }
-  return new Date().toISOString().slice(0, 10);
+  return getDeviceLocalDateIso();
 }
 
-export function savePanchangDate(dateIso: string): void {
-  writeRawJson(STORAGE_KEYS.panDate, dateIso);
+export function savePanchangDate(_dateIso: string): void {
+  // Intentionally no-op: Panchang always opens on the device's current local date.
 }
 
 export function loadPanchangLocation(): ResolvedLocation {

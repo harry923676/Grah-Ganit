@@ -161,6 +161,13 @@ export function formatUtcToLocalShortDate(utcDate: Date, timezone: string): stri
   }
 }
 
+export function getDeviceLocalDateIso(date: Date = new Date()): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 /**
  * Computes Ayanamsa in degrees at a given AstroTime for supported reference systems.
  * Uses IAU 1976 Lieske general precession polynomial & IAU 2000B nutation in longitude (dpsi).

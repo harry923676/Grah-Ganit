@@ -33,6 +33,7 @@ import {
   Sun,
   UserRound,
 } from 'lucide-react';
+import { formatDisplayDate } from './engine/astronomy.ts';
 import { AYANAMSA_OPTIONS } from './engine/constants.ts';
 import { computeKundali } from './engine/kundali.ts';
 import type { AyanamsaId, BirthInput, CalculationSettings, ChartStyle, LanguageCode, MangalDoshaSchool } from './engine/types.ts';
@@ -1141,7 +1142,7 @@ function GrahaGanitaWorkspace() {
               <div className="flex items-center gap-2 text-zinc-600 dark:text-zinc-400 min-w-0 overflow-hidden">
                 <span className="font-semibold text-zinc-900 dark:text-zinc-100 truncate max-w-[190px]">{birthInput.name}</span>
                 <span aria-hidden="true">·</span>
-                <span className="font-mono tabular-nums whitespace-nowrap">{birthInput.birthDate} {birthInput.birthTime}</span>
+                <span className="font-mono tabular-nums whitespace-nowrap">{formatDisplayDate(birthInput.birthDate)} {birthInput.birthTime}</span>
                 <span aria-hidden="true" className="hidden xl:inline">·</span>
                 <span className="hidden xl:inline truncate max-w-[150px]">{birthInput.placeName}</span>
                 <span aria-hidden="true">·</span>
@@ -1431,7 +1432,7 @@ function GrahaGanitaWorkspace() {
                 {t.brand} — {activeTitle}
               </span>
               <span className="font-mono tabular-nums text-[11px] text-zinc-500 dark:text-zinc-400 shrink-0">
-                {birthInput.birthDate}
+                {formatDisplayDate(birthInput.birthDate)}
               </span>
             </div>
 
@@ -1450,7 +1451,7 @@ function GrahaGanitaWorkspace() {
                     {birthInput.name}
                   </div>
                   <div className="text-[11px] font-mono tabular-nums text-zinc-500 dark:text-zinc-400 truncate mt-0.5">
-                    {birthInput.birthDate} · {birthInput.birthTime} · {birthInput.placeName}
+                    {formatDisplayDate(birthInput.birthDate)} · {birthInput.birthTime} · {birthInput.placeName}
                   </div>
                 </button>
                 <div className="flex items-center gap-1.5 shrink-0">
@@ -1585,7 +1586,7 @@ function GrahaGanitaWorkspace() {
                         ? `पुनः स्वागत है, ${firstName}।`
                         : `Welcome back, ${firstName}.`
                       : `${birthInput.name} · ${birthInput.placeName}`
-                    : `${birthInput.name} · ${birthInput.birthDate} · ${birthInput.placeName}`}
+                    : `${birthInput.name} · ${formatDisplayDate(birthInput.birthDate)} · ${birthInput.placeName}`}
                 </p>
                 <h1 className="font-serif text-[30px] font-semibold tracking-tight leading-tight text-zinc-950 dark:text-zinc-50 mt-0.5">
                   {activeTitle}
@@ -1593,7 +1594,7 @@ function GrahaGanitaWorkspace() {
               </div>
               <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400 shrink-0">
                 <span className="font-mono tabular-nums">
-                  {birthInput.birthDate} · {birthInput.birthTime}
+                  {formatDisplayDate(birthInput.birthDate)} · {birthInput.birthTime}
                 </span>
                 <span aria-hidden="true">·</span>
                 <span>{activeAyanamsaLabel}</span>

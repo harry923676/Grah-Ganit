@@ -14,7 +14,7 @@ import {
   Target,
   X,
 } from 'lucide-react';
-import { formatDMS } from '../engine/astronomy.ts';
+import { formatDisplayDate, formatDMS } from '../engine/astronomy.ts';
 import { RASHIS } from '../engine/constants.ts';
 import type { ChartStyle, KundaliBundle, LanguageCode } from '../engine/types.ts';
 import { trNakshatra, trPlanet, trPlanetShort, trRashi } from '../lib/i18n.ts';
@@ -300,7 +300,7 @@ export const AstrologyOverview: React.FC<AstrologyOverviewProps> = ({
                 {bundle.input.name}
               </div>
               <div className="text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400 truncate">
-                {bundle.input.birthDate} · {bundle.input.placeName}
+                {formatDisplayDate(bundle.input.birthDate)} · {bundle.input.placeName}
               </div>
             </div>
             <button
@@ -674,8 +674,8 @@ export const AstrologyOverview: React.FC<AstrologyOverviewProps> = ({
                   />
                 </div>
                 <div className="mt-1.5 flex items-center justify-between text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
-                  <span>{currentMaha.startDate}</span>
-                  <span>{currentMaha.endDate}</span>
+                  <span>{formatDisplayDate(currentMaha.startDate)}</span>
+                  <span>{formatDisplayDate(currentMaha.endDate)}</span>
                 </div>
               </div>
             )}

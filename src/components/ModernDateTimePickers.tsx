@@ -73,7 +73,8 @@ export const ModernDatePicker: React.FC<ModernDatePickerProps> = ({
       )}
       <DatetimePicker
         value={dateObj}
-        format={[['months', 'days', 'years'], []]}
+        format={[['days', 'months', 'years'], []]}
+        shortMonths
         ariaLabel={label || (isHi ? 'तिथि चुनें' : 'Select date')}
         dtOptions={{
           digits: '2-digit',
@@ -197,9 +198,10 @@ export const ModernDateTimePicker: React.FC<ModernDateTimePickerProps> = ({
       <DatetimePicker
         value={combinedDate}
         format={[
-          ['months', 'days', 'years'],
+          ['days', 'months', 'years'],
           ['hours', 'minutes', 'seconds', 'am/pm'],
         ]}
+        shortMonths
         ariaLabel={label || (isHi ? 'जन्म तिथि एवं समय चुनें' : 'Select date and time')}
         dtOptions={{
           hour12: true,

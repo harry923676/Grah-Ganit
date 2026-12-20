@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
-import { formatDMS, formatHoursHMS, formatUtcToLocalTime } from '../engine/astronomy.ts';
+import { formatDisplayDate, formatDMS, formatHoursHMS, formatUtcToLocalTime } from '../engine/astronomy.ts';
 import { DIVISIONAL_META, RASHIS, SEVEN_PLANETS } from '../engine/constants.ts';
 import type {
   DivisionalCode,
@@ -100,7 +100,7 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
                 {input.name}
               </h1>
               <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-1 font-mono tabular-nums">
-                {input.birthDate} · {input.birthTime} · {input.placeName} ({input.latitude.toFixed(4)}°, {input.longitude.toFixed(4)}°)
+                {formatDisplayDate(input.birthDate)} · {input.birthTime} · {input.placeName} ({input.latitude.toFixed(4)}°, {input.longitude.toFixed(4)}°)
               </p>
             </div>
             <div className="text-right text-xs text-zinc-600 dark:text-zinc-400 font-mono tabular-nums">

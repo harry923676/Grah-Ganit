@@ -4,6 +4,7 @@ import {
   computeAyanamsa,
   computeHouseCusps,
   findExactSolarReturn,
+  formatDateToDisplay,
   formatUtcToLocalTime,
   norm360,
 } from './astronomy.ts';
@@ -218,7 +219,7 @@ export function computeVarshaphal(
   });
 
   const localStr = formatUtcToLocalTime(solarReturnUtcDate, input.timezone, input.utcOffsetMinutes);
-  const localDateStr = `${solarReturnUtcDate.toISOString().slice(0, 10)} ${localStr ?? ''}`;
+  const localDateStr = `${formatDateToDisplay(solarReturnUtcDate, input.timezone)} ${localStr ?? ''}`.trim();
 
   return {
     targetYear,

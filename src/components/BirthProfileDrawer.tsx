@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Download, Search, Trash2, Upload, X } from 'lucide-react';
+import { formatDisplayDate } from '../engine/astronomy.ts';
 import { AYANAMSA_OPTIONS } from '../engine/constants.ts';
 import type {
   AyanamsaId,
@@ -286,8 +287,8 @@ export const BirthProfileDrawer: React.FC<BirthProfileDrawerProps> = ({
                 <ModernDateTimePicker
                   label={
                     isHi
-                      ? 'जन्म तिथि एवं समय (MM / DD / YYYY | HH : MM : SS AM/PM)'
-                      : 'Birth Date & Time (MM / DD / YYYY | HH : MM : SS AM/PM)'
+                      ? 'जन्म तिथि एवं समय (DD:MMM:YYYY | HH : MM : SS AM/PM)'
+                      : 'Birth Date & Time (DD:MMM:YYYY | HH : MM : SS AM/PM)'
                   }
                   dateValue={form.birthDate}
                   timeValue={form.birthTime}
@@ -645,7 +646,7 @@ export const BirthProfileDrawer: React.FC<BirthProfileDrawerProps> = ({
                           {p.name}
                         </div>
                         <div className="text-xs text-zinc-600 dark:text-zinc-400 font-mono tabular-nums mt-0.5 truncate">
-                          {p.birthDate} {p.birthTime} · {p.placeName}
+                          {formatDisplayDate(p.birthDate)} {p.birthTime} · {p.placeName}
                         </div>
                         {p.tags && (
                           <div className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 truncate">

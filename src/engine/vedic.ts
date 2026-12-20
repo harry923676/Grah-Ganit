@@ -5,6 +5,7 @@ import {
   computeBodyApparentEcliptic,
   computeBodySpeed,
   findBhavaHouse,
+  formatDateToDisplay,
   formatDMS,
   getKPSubChain,
   norm360,
@@ -1508,8 +1509,8 @@ export function computeYogasAndDoshas(
     subtypeHi: ssPresent ? `${ssPhaseHi} · ${payaNameHi}` : `गोचर शनि जन्म चंद्र से भाव ${satFromNatalMoon} में`,
     strength: ssStrength,
     sourceRef: 'Phaladeepika Ch. 26 (Gochara); Classical Shani Gochara',
-    metricsSummary: `Natal Moon: ${moon.rashiName} · Live Saturn (${transitDate.toISOString().slice(0, 10)}): ${RASHIS[saturnTransitSign].en} ${formatDMS(saturnTransitLon % 30)} (H${satFromNatalMoon} from Moon)`,
-    metricsSummaryHi: `जन्म चंद्र: ${rHi(moon.rashiIndex)} · गोचर शनि (${transitDate.toISOString().slice(0, 10)}): ${rHi(saturnTransitSign)} ${formatDMS(saturnTransitLon % 30)} (चंद्र से भाव ${satFromNatalMoon})`,
+    metricsSummary: `Natal Moon: ${moon.rashiName} · Live Saturn (${formatDateToDisplay(transitDate)}): ${RASHIS[saturnTransitSign].en} ${formatDMS(saturnTransitLon % 30)} (H${satFromNatalMoon} from Moon)`,
+    metricsSummaryHi: `जन्म चंद्र: ${rHi(moon.rashiIndex)} · गोचर शनि (${formatDateToDisplay(transitDate)}): ${rHi(saturnTransitSign)} ${formatDMS(saturnTransitLon % 30)} (चंद्र से भाव ${satFromNatalMoon})`,
     conditionsMet: ssPresent
       ? `Transiting Saturn in ${RASHIS[saturnTransitSign].en} occupies House ${satFromNatalMoon} from natal Moon (${moon.rashiName}), activating ${ssPhase}.`
       : `Transiting Saturn in ${RASHIS[saturnTransitSign].en} sits in House ${satFromNatalMoon} from natal Moon (${moon.rashiName}) — neither Sade Sati (12/1/2) nor Dhaiya (4/8) is active today.`,

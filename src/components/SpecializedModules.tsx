@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Download, Loader2, Printer, Sparkles } from 'lucide-react';
-import { formatDMS } from '../engine/astronomy.ts';
+import { formatDisplayDate, formatDMS } from '../engine/astronomy.ts';
 import { RASHIS } from '../engine/constants.ts';
 import { computeKundali } from '../engine/kundali.ts';
 import { computeLalKitab } from '../engine/lalkitab.ts';
@@ -448,8 +448,8 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
             </h2>
             <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1 font-mono tabular-nums">
               {isHi
-                ? `सूर्य प्रवेश (Solar Return): ${varshData.solarReturnLocal} (UTC ${varshData.solarReturnUtc.slice(0, 19)}) · पूर्ण आयु: ${varshData.age}`
-                : `Exact Solar Return: ${varshData.solarReturnLocal} (UTC ${varshData.solarReturnUtc.slice(0, 19)}) · Completed Age: ${varshData.age}`}
+                ? `सूर्य प्रवेश (Solar Return): ${varshData.solarReturnLocal} (UTC ${formatDisplayDate(varshData.solarReturnUtc)} ${varshData.solarReturnUtc.slice(11, 19)}) · पूर्ण आयु: ${varshData.age}`
+                : `Exact Solar Return: ${varshData.solarReturnLocal} (UTC ${formatDisplayDate(varshData.solarReturnUtc)} ${varshData.solarReturnUtc.slice(11, 19)}) · Completed Age: ${varshData.age}`}
             </p>
           </div>
           <div className="flex items-center gap-2 text-xs">
@@ -527,8 +527,8 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
                     {varshData.muddaDasha.map((m) => (
                       <tr key={m.lord}>
                         <td className="py-1.5 px-3 font-medium">{trPlanet(m.lord, language)}</td>
-                        <td className="py-1.5 px-3 font-mono tabular-nums">{m.startDate}</td>
-                        <td className="py-1.5 px-3 font-mono tabular-nums">{m.endDate}</td>
+                        <td className="py-1.5 px-3 font-mono tabular-nums">{formatDisplayDate(m.startDate)}</td>
+                        <td className="py-1.5 px-3 font-mono tabular-nums">{formatDisplayDate(m.endDate)}</td>
                         <td className="py-1.5 px-3 font-mono tabular-nums text-right">{m.days}</td>
                       </tr>
                     ))}
@@ -900,8 +900,8 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
                     {bundle.dashas.vimshottariMahadashas.map((d) => (
                       <tr key={d.lord} className={`border-t first:border-t-0 border-zinc-200/75 dark:border-white/[0.07] ${d.isCurrent ? 'text-emerald-700 dark:text-emerald-400 font-semibold' : ''}`}>
                         <td className="py-1.5 px-2 font-sans">{trPlanet(d.lord, language)}</td>
-                        <td className="py-1.5 px-2">{d.startDate}</td>
-                        <td className="py-1.5 px-2 text-right">{d.endDate}</td>
+                        <td className="py-1.5 px-2">{formatDisplayDate(d.startDate)}</td>
+                        <td className="py-1.5 px-2 text-right">{formatDisplayDate(d.endDate)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -969,7 +969,7 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
               >
                 <option value="" disabled>{isHi ? 'सहेजी गई कुंडली चुनें...' : 'Load Saved Profile...'}</option>
                 {savedProfiles.map((p) => (
-                  <option key={p.id} value={p.id}>{p.name} ({p.birthDate})</option>
+                  <option key={p.id} value={p.id}>{p.name} ({formatDisplayDate(p.birthDate)})</option>
                 ))}
               </select>
             )}
@@ -991,7 +991,7 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
           <KundaliChartSVG
             title={isHi ? `कुंडली अ: ${bundle.input.name}` : `Chart A: ${bundle.input.name}`}
-            subtitle={`${bundle.input.birthDate} · ${trRashi(ascSign, language)}`}
+            subtitle={`${formatDisplayDate(bundle.input.birthDate)} · ${trRashi(ascSign, language)}`}
             style={bundle.settings.chartStyle}
             ascendantSign={ascSign}
             planets={bundle.vedicPlanets.map((p) => ({
@@ -1009,7 +1009,7 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
           />
           <KundaliChartSVG
             title={isHi ? `कुंडली ब: ${compareBundle.input.name}` : `Chart B: ${compareBundle.input.name}`}
-            subtitle={`${compareBundle.input.birthDate} · ${trRashi(cAsc, language)}`}
+            subtitle={`${formatDisplayDate(compareBundle.input.birthDate)} · ${trRashi(cAsc, language)}`}
             style={bundle.settings.chartStyle}
             ascendantSign={cAsc}
             planets={compareBundle.vedicPlanets.map((p) => ({
@@ -1133,7 +1133,7 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
             </div>
             <h1 className="font-serif text-3xl font-bold mt-1 text-[#18181B]">{bundle.input.name}</h1>
             <p className="text-xs font-mono mt-1.5 text-[#52525B]">
-              {bundle.input.birthDate} · {bundle.input.birthTime} · {bundle.input.placeName} ({bundle.input.latitude.toFixed(4)}°, {bundle.input.longitude.toFixed(4)}°)
+              {formatDisplayDate(bundle.input.birthDate)} · {bundle.input.birthTime} · {bundle.input.placeName} ({bundle.input.latitude.toFixed(4)}°, {bundle.input.longitude.toFixed(4)}°)
             </p>
           </div>
 
@@ -1275,7 +1275,7 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
                       </span>
                     )}
                   </div>
-                  <div className="text-[#52525B] mt-0.5">{d.startDate} → {d.endDate}</div>
+                  <div className="text-[#52525B] mt-0.5">{formatDisplayDate(d.startDate)} → {formatDisplayDate(d.endDate)}</div>
                 </div>
               ))}
             </div>

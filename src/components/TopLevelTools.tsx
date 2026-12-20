@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, Play, Search, Trash2, XCircle } from 'lucide-react';
-import { formatDMS, getDeviceLocalDateIso } from '../engine/astronomy.ts';
+import { formatDisplayDate, formatDMS, getDeviceLocalDateIso } from '../engine/astronomy.ts';
 import { FEATURE_PARITY_MATRIX, KNOWLEDGE_BASE } from '../engine/knowledge.ts';
 import { computeKundali } from '../engine/kundali.ts';
 import { computeAshtakootaMatch } from '../engine/matchmaking.ts';
@@ -720,7 +720,7 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
         {/* Live Gochara Transits */}
         <div>
           <h3 className="font-serif text-xl font-semibold mb-3 text-zinc-950 dark:text-zinc-50">
-            {isHi ? `${panchang.dateIso} का ग्रह गोचर (Gochara)` : `Planetary Transits (Gochara) on ${panchang.dateIso}`}
+            {isHi ? `${formatDisplayDate(panchang.dateIso)} का ग्रह गोचर (Gochara)` : `Planetary Transits (Gochara) on ${formatDisplayDate(panchang.dateIso)}`}
           </h3>
           <div className="gg-data-well rounded-[14px] overflow-hidden">
             <div className="overflow-x-auto">

@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { ChevronRight, RefreshCw } from 'lucide-react';
-import { formatDMS } from '../engine/astronomy.ts';
+import { formatDisplayDate, formatDMS } from '../engine/astronomy.ts';
 import { RASHIS } from '../engine/constants.ts';
 import {
   expandAshtottariChildren,
@@ -228,8 +228,8 @@ export const DashaAndKPModules: React.FC<DashaAndKPProps> = ({ bundle, language,
                           : ''}
                         {trDashaLord(n.lord, dashaSystem, language)}
                       </td>
-                      <td className="py-2.5 px-3 font-mono tabular-nums">{n.startDate}</td>
-                      <td className="py-2.5 px-3 font-mono tabular-nums">{n.endDate}</td>
+                      <td className="py-2.5 px-3 font-mono tabular-nums">{formatDisplayDate(n.startDate)}</td>
+                      <td className="py-2.5 px-3 font-mono tabular-nums">{formatDisplayDate(n.endDate)}</td>
                       <td className="py-2.5 px-3 font-mono tabular-nums text-right">{durLabel}</td>
                       <td className="py-2.5 px-3">
                         {n.isCurrent ? (

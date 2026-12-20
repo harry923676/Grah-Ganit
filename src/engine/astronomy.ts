@@ -149,23 +149,44 @@ export function formatUtcToLocalDateIso(utcDate: Date, timezone: string): string
   }
 }
 
-export function formatUtcToLocalShortDate(utcDate: Date, timezone: string): string {
-  try {
-    return new Intl.DateTimeFormat('en-US', {
-      timeZone: timezone,
-      month: 'short',
-      day: 'numeric',
-    }).format(utcDate);
-  } catch {
-    return utcDate.toISOString().slice(5, 10);
-  }
-}
+export const SHORT_MONTHS_EN = [
+  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+] as const;
 
 export function getDeviceLocalDateIso(date: Date = new Date()): string {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
+}
+
+/**
+ * Formats an ISO date string (YYYY-MM-DD or YYYY-MM-DDTHH:mm:ss...) to DD:MMM:YYYY (e.g., 20:Dec:2026).
+ */
+export function formatDisplayDate(isoDate: string | null | undefined): string {
+  if (!isoDate) return '';
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(isoDate.trim());
+  if (!match) return isoDate;
+  const year = match[1];
+  const monthIdx = Number(match[2]) - 1;
+  const day = match[3];
+  if (monthIdx < 0 || monthIdx > 11) return isoDate;
+  return `${day}:${SHORT_MONTHS_EN[monthIdx]}:${year}`;
+}
+
+/**
+ * Formats a Date object in a given timezone (or device local time) to DD:MMM:YYYY.
+ */
+export function formatDateToDisplay(utcDate: Date, timezone?: string): string {
+  const iso = timezone
+    ? formatUtcToLocalDateIso(utcDate, timezone)
+    : getDeviceLocalDateIso(utcDate);
+  return formatDisplayDate(iso);
+}
+
+export function formatUtcToLocalShortDate(utcDate: Date, timezone: string): string {
+  return formatDateToDisplay(utcDate, timezone);
 }
 
 /**

@@ -95,6 +95,235 @@ export function computeFunctionalNature(
   return 'Neutral';
 }
 
+export interface YogakarakaPlanetDetail {
+  planet: SevenPlanetId;
+  ownedHouses: number[];
+  roleEn: string;
+  roleHi: string;
+  houseWholeSign: number;
+  rashiIndex: number;
+  degreeInRashi: number;
+  dignity: PlanetPosition['dignity'];
+  d9RashiIndex: number | null;
+  isVargottama: boolean;
+  isRetrograde: boolean;
+  isCombust: boolean;
+  shadbalaRatio: number | null;
+  isShadbalaStrong: boolean;
+  isDusthana: boolean;
+  noteEn: string;
+  noteHi: string;
+}
+
+export interface YogakarakaAnalysis {
+  ascSign: number;
+  hasSingleYogakaraka: boolean;
+  primary: YogakarakaPlanetDetail | null;
+  keyBenefics: YogakarakaPlanetDetail[];
+  headlineEn: string;
+  headlineHi: string;
+  sourceRef: string;
+}
+
+const LAGNA_BPHS_GUIDE: Record<
+  number,
+  {
+    keyBenefics: SevenPlanetId[];
+    headlineEn: string;
+    headlineHi: string;
+  }
+> = {
+  // Aries (Mesha)
+  0: {
+    keyBenefics: ['Sun', 'Jupiter'],
+    headlineEn: 'No single Yogakaraka; Sun (H5) & Jupiter (H9) form Dharma-Putra Rajayoga.',
+    headlineHi: 'कोई एकल योगकारक नहीं; सूर्य (भाव 5) व गुरु (भाव 9) धर्म-पुत्र राजयोग बनाते हैं।',
+  },
+  // Taurus (Vrishabha)
+  1: {
+    keyBenefics: [],
+    headlineEn: 'Saturn rules H9 & H10 — supreme Dharma-Karmadhipati Yogakaraka.',
+    headlineHi: 'शनि भाव 9 व 10 के स्वामी — सर्वोच्च धर्म-कर्माधिपति योगकारक।',
+  },
+  // Gemini (Mithuna)
+  2: {
+    keyBenefics: ['Venus', 'Mercury'],
+    headlineEn: 'No single Yogakaraka; Venus (H5) is the chief benefic alongside Lagnesha Mercury.',
+    headlineHi: 'कोई एकल योगकारक नहीं; शुक्र (भाव 5) प्रमुख शुभ ग्रह व बुध लग्नेश हैं।',
+  },
+  // Cancer (Karka)
+  3: {
+    keyBenefics: [],
+    headlineEn: 'Mars rules H5 & H10 — Kendra-Trikona Raja Yogakaraka.',
+    headlineHi: 'मंगल भाव 5 व 10 के स्वामी — केंद्र-त्रिकोण राज योगकारक।',
+  },
+  // Leo (Simha)
+  4: {
+    keyBenefics: [],
+    headlineEn: 'Mars rules H4 & H9 — Kendra-Bhagya Raja Yogakaraka.',
+    headlineHi: 'मंगल भाव 4 व 9 के स्वामी — केंद्र-भाग्य राज योगकारक।',
+  },
+  // Virgo (Kanya)
+  5: {
+    keyBenefics: ['Venus', 'Mercury'],
+    headlineEn: 'No single Yogakaraka; Venus (H9) gives Bhagya alongside Lagna-Karma lord Mercury.',
+    headlineHi: 'कोई एकल योगकारक नहीं; शुक्र (भाव 9) भाग्यदाता व बुध लग्न-कर्म स्वामी हैं।',
+  },
+  // Libra (Tula)
+  6: {
+    keyBenefics: [],
+    headlineEn: 'Saturn rules H4 & H5 — Kendra-Trikona Raja Yogakaraka.',
+    headlineHi: 'शनि भाव 4 व 5 के स्वामी — केंद्र-त्रिकोण राज योगकारक।',
+  },
+  // Scorpio (Vrishchika)
+  7: {
+    keyBenefics: ['Moon', 'Jupiter', 'Sun'],
+    headlineEn: 'No single Yogakaraka; Moon (H9) + Sun (H10) form Dharma-Karmadhipati Yoga.',
+    headlineHi: 'कोई एकल योगकारक नहीं; चंद्र (भाव 9) व सूर्य (भाव 10) धर्म-कर्माधिपति योग बनाते हैं।',
+  },
+  // Sagittarius (Dhanu)
+  8: {
+    keyBenefics: ['Sun', 'Mars'],
+    headlineEn: 'No single Yogakaraka; Sun (H9) is supreme Bhagya lord alongside Mars (H5).',
+    headlineHi: 'कोई एकल योगकारक नहीं; सूर्य (भाव 9) सर्वोच्च भाग्येश व मंगल पंचमेश हैं।',
+  },
+  // Capricorn (Makara)
+  9: {
+    keyBenefics: [],
+    headlineEn: 'Venus rules H5 & H10 — Kendra-Trikona Raja Yogakaraka.',
+    headlineHi: 'शुक्र भाव 5 व 10 के स्वामी — केंद्र-त्रिकोण राज योगकारक।',
+  },
+  // Aquarius (Kumbha)
+  10: {
+    keyBenefics: [],
+    headlineEn: 'Venus rules H4 & H9 — supreme Kendra-Bhagya Yogakaraka.',
+    headlineHi: 'शुक्र भाव 4 व 9 के स्वामी — सर्वोच्च केंद्र-भाग्य योगकारक।',
+  },
+  // Pisces (Meena)
+  11: {
+    keyBenefics: ['Mars', 'Moon'],
+    headlineEn: 'No single Yogakaraka; Mars (H9) & Moon (H5) confer auspicious Rajayoga.',
+    headlineHi: 'कोई एकल योगकारक नहीं; मंगल (भाव 9) व चंद्र (भाव 5) शुभ राजयोग देते हैं।',
+  },
+};
+
+function getOwnedHousesForAsc(planet: SevenPlanetId, ascSign: number): number[] {
+  const owned: number[] = [];
+  for (let h = 1; h <= 12; h++) {
+    if (RASHIS[(ascSign + h - 1) % 12].lord === planet) owned.push(h);
+  }
+  return owned;
+}
+
+function describeYogakarakaRole(ownedHouses: number[]): { roleEn: string; roleHi: string } {
+  const has = (h: number) => ownedHouses.includes(h);
+  if (has(9) && has(10)) return { roleEn: 'Dharma-Karmadhipati', roleHi: 'धर्म-कर्माधिपति' };
+  if (has(4) && has(9)) return { roleEn: 'Kendra-Bhagya Lord', roleHi: 'केंद्र-भाग्य स्वामी' };
+  if (has(5) && has(10)) return { roleEn: 'Trikona-Karma Lord', roleHi: 'त्रिकोण-कर्म स्वामी' };
+  if (has(4) && has(5)) return { roleEn: 'Kendra-Trikona Lord', roleHi: 'केंद्र-त्रिकोण स्वामी' };
+  if (has(1) && has(10)) return { roleEn: 'Lagna-Karma Lord', roleHi: 'लग्न-कर्म स्वामी' };
+  if (has(1) && has(4)) return { roleEn: 'Lagna-Kendra Lord', roleHi: 'लग्न-केंद्र स्वामी' };
+  if (has(9)) return { roleEn: 'Bhagya Lord (9th)', roleHi: 'भाग्येश (नवम)' };
+  if (has(5)) return { roleEn: 'Putra Lord (5th)', roleHi: 'पंचमेश (पंचम)' };
+  if (has(10)) return { roleEn: 'Karma Lord (10th)', roleHi: 'कर्मेश (दशम)' };
+  return { roleEn: 'Functional Benefic', roleHi: 'योगदाता शुभ ग्रह' };
+}
+
+function buildYogakarakaDetail(
+  planet: SevenPlanetId,
+  ascSign: number,
+  vedicPlanets: PlanetPosition[],
+  d9Chart?: DivisionalChart,
+  shadbala?: ShadbalaEntry[],
+): YogakarakaPlanetDetail | null {
+  const pos = vedicPlanets.find((p) => p.id === planet);
+  if (!pos) return null;
+  const ownedHouses = getOwnedHousesForAsc(planet, ascSign);
+  const { roleEn, roleHi } = describeYogakarakaRole(ownedHouses);
+  const d9Sign = d9Chart?.planets[planet]?.rashiIndex ?? null;
+  const isVargottama = d9Sign !== null && d9Sign === pos.rashiIndex;
+  const sb = shadbala?.find((s) => s.planet === planet);
+  const isDusthana = pos.houseWholeSign === 6 || pos.houseWholeSign === 8 || pos.houseWholeSign === 12;
+
+  let noteEn: string;
+  let noteHi: string;
+  if (pos.dignity === 'Debilitated') {
+    noteEn = 'Debilitated — inspect Neecha Bhanga for recovery.';
+    noteHi = 'नीचस्थ — फल सुधार हेतु नीच भंग देखें।';
+  } else if (pos.isCombust) {
+    noteEn = 'Combust by Sun — subtle inner delivery; strengthen carefully.';
+    noteHi = 'सूर्य से अस्त — सूक्ष्म फल; सावधानी से बल बढ़ाएँ।';
+  } else if (pos.dignity === 'Exalted' || pos.dignity === 'Own Sign' || pos.dignity === 'Moolatrikona') {
+    noteEn = `Strong in ${pos.dignity} — high Rajayoga potential.`;
+    noteHi = `${pos.dignity === 'Exalted' ? 'उच्च' : pos.dignity === 'Moolatrikona' ? 'मूलत्रिकोण' : 'स्वराशि'} में सशक्त — उच्च राजयोग फल।`;
+  } else if (isDusthana) {
+    noteEn = `In Dusthana (H${pos.houseWholeSign}) — activates through effort & Dasha.`;
+    noteHi = `दुस्थान (भाव ${pos.houseWholeSign}) में — प्रयास व दशा में फलदायी।`;
+  } else if ([1, 4, 5, 7, 9, 10].includes(pos.houseWholeSign)) {
+    noteEn = `Well-placed in H${pos.houseWholeSign} (Kendra/Trikona).`;
+    noteHi = `भाव ${pos.houseWholeSign} (केंद्र/त्रिकोण) में शुभ स्थिति।`;
+  } else {
+    noteEn = `Placed in H${pos.houseWholeSign} — supports growth during its Dasha.`;
+    noteHi = `भाव ${pos.houseWholeSign} में — दशा काल में वृद्धिदायक।`;
+  }
+
+  return {
+    planet,
+    ownedHouses,
+    roleEn,
+    roleHi,
+    houseWholeSign: pos.houseWholeSign,
+    rashiIndex: pos.rashiIndex,
+    degreeInRashi: pos.degreeInRashi,
+    dignity: pos.dignity,
+    d9RashiIndex: d9Sign,
+    isVargottama,
+    isRetrograde: pos.isRetrograde,
+    isCombust: pos.isCombust,
+    shadbalaRatio: sb ? sb.ratio : null,
+    isShadbalaStrong: sb ? sb.isStrong : false,
+    isDusthana,
+    noteEn,
+    noteHi,
+  };
+}
+
+/**
+ * Computes authentic Parashari Yogakaraka analysis (BPHS Ch. 34) for any Lagna (0..11).
+ * For the 6 Lagnas with a single strict Yogakaraka (Tau/Can/Leo/Lib/Cap/Aqu), populates `primary`.
+ * For the other 6 Lagnas, returns `primary: null` and authentic BPHS key Yoga-giving benefics in `keyBenefics`.
+ */
+export function computeYogakarakaAnalysis(
+  ascSign: number,
+  vedicPlanets: PlanetPosition[],
+  d9Chart?: DivisionalChart,
+  shadbala?: ShadbalaEntry[],
+): YogakarakaAnalysis {
+  const normAsc = ((ascSign % 12) + 12) % 12;
+  const guide = LAGNA_BPHS_GUIDE[normAsc];
+  const strictPlanet = SEVEN_PLANETS.find((p) => computeFunctionalNature(p, normAsc) === 'Yogakaraka') ?? null;
+
+  const primary = strictPlanet
+    ? buildYogakarakaDetail(strictPlanet, normAsc, vedicPlanets, d9Chart, shadbala)
+    : null;
+
+  const keyBenefics = primary
+    ? []
+    : guide.keyBenefics
+        .map((p) => buildYogakarakaDetail(p, normAsc, vedicPlanets, d9Chart, shadbala))
+        .filter((item): item is YogakarakaPlanetDetail => item !== null);
+
+  return {
+    ascSign: normAsc,
+    hasSingleYogakaraka: primary !== null,
+    primary,
+    keyBenefics,
+    headlineEn: guide.headlineEn,
+    headlineHi: guide.headlineHi,
+    sourceRef: 'BPHS Ch. 34 (Yogakaraka Adhyaya)',
+  };
+}
+
 export function computeFriendships(planets: PlanetPosition[]): FriendshipEntry[] {
   const rashiOf = (p: SevenPlanetId) => planets.find((x) => x.id === p)!.rashiIndex;
 

@@ -16,8 +16,9 @@ import {
 } from 'lucide-react';
 import { formatDisplayDate, formatDMS } from '../engine/astronomy.ts';
 import { RASHIS } from '../engine/constants.ts';
+import { computeYogakarakaAnalysis } from '../engine/vedic.ts';
 import type { ChartStyle, KundaliBundle, LanguageCode } from '../engine/types.ts';
-import { trNakshatra, trPlanet, trPlanetShort, trRashi } from '../lib/i18n.ts';
+import { trDignity, trNakshatra, trPlanet, trPlanetShort, trRashi } from '../lib/i18n.ts';
 import type { KundaliModuleId } from '../lib/workspaceStorage.ts';
 import { KundaliChartSVG, type ChartPlanetToken } from './KundaliChartSVG.tsx';
 
@@ -134,6 +135,17 @@ export const AstrologyOverview: React.FC<AstrologyOverviewProps> = ({
 
   const atmakaraka = bundle.jaimini.charaKarakas.find((k) => k.karaka === 'AK');
 
+  const yogakaraka = useMemo(
+    () =>
+      computeYogakarakaAnalysis(
+        ascSignIdx,
+        bundle.vedicPlanets,
+        bundle.divisionals.D9,
+        bundle.shadbala,
+      ),
+    [ascSignIdx, bundle.vedicPlanets, bundle.divisionals.D9, bundle.shadbala],
+  );
+
   const topPlanets = useMemo(
     () => [...bundle.shadbala].sort((a, b) => b.ratio - a.ratio).slice(0, 3),
     [bundle.shadbala],
@@ -243,37 +255,120 @@ export const AstrologyOverview: React.FC<AstrologyOverviewProps> = ({
 
   return (
     <div className="space-y-3 sm:space-y-4">
-      {/* Top Overview Grid (mirrors GlassWorkspace 0.82fr / 1.5fr) */}
-      <div className="grid grid-cols-1 lg:grid-cols-[0.84fr_1.46fr] gap-3 sm:gap-4 items-stretch">
-        {/* Left Focal Card: Ascendant & Active Profile */}
+      {/* Top Overview Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-[1.04fr_1.26fr] gap-3 sm:gap-4 items-stretch">
+        {/* Left Focal Card: Side-by-Side Ascendant & Yogakaraka + Active Profile */}
         <section className="gw-panel gw-reveal p-3.5 sm:p-5 lg:p-6 flex flex-col">
-          <div className="flex items-center justify-between gap-2 text-xs text-zinc-600 dark:text-zinc-400 mb-2.5 sm:mb-4">
-            <span>{isHi ? 'जन्म लग्न (प्रमुख बिंदु)' : 'Ascendant (Lagna)'}</span>
+          <div className="flex items-center justify-between gap-2 text-xs text-zinc-600 dark:text-zinc-400 mb-2.5 sm:mb-3.5">
+            <span>{isHi ? 'जन्म लग्न एवं योगकारक' : 'Ascendant & Yogakaraka'}</span>
             <Compass className="w-4 h-4 opacity-70" aria-hidden="true" />
           </div>
 
-          <div className="font-serif text-[26px] sm:text-[34px] leading-[1.12] font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
-            {trRashi(ascSignIdx, language)}
-          </div>
-
-          <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-zinc-600 dark:text-zinc-400">
-            <span className="font-mono tabular-nums font-semibold text-zinc-900 dark:text-zinc-100">
-              {formatDMS(ascDeg)}
-            </span>
-            <span aria-hidden="true">·</span>
-            <span>{isHi ? `स्वामी ${trPlanet(RASHIS[ascSignIdx].lord, language)}` : `${RASHIS[ascSignIdx].lord} ruled`}</span>
-            {moon && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span>
-                  {isHi ? 'चंद्र' : 'Moon'} {trRashi(moon.rashiIndex, language)} ({trNakshatra(moon.nakshatraIndex, language)} {isHi ? 'पद' : 'P'}{moon.pada})
+          <div className="grid grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] gap-2.5 sm:gap-4 items-start">
+            {/* Left Column: Ascendant Details */}
+            <div className="min-w-0">
+              <div className="font-serif text-[22px] sm:text-[30px] leading-[1.12] font-semibold tracking-tight text-zinc-950 dark:text-zinc-50 truncate">
+                {trRashi(ascSignIdx, language)}
+              </div>
+              <div className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] sm:text-xs text-zinc-600 dark:text-zinc-400 leading-snug">
+                <span className="font-mono tabular-nums font-semibold text-zinc-900 dark:text-zinc-100">
+                  {formatDMS(ascDeg)}
                 </span>
-              </>
-            )}
+                <span aria-hidden="true">·</span>
+                <span>{isHi ? `स्वामी ${trPlanet(RASHIS[ascSignIdx].lord, language)}` : `${RASHIS[ascSignIdx].lord} ruled`}</span>
+              </div>
+              {moon && (
+                <div className="mt-1 text-[11px] sm:text-xs text-zinc-600 dark:text-zinc-400 leading-snug">
+                  {isHi ? 'चंद्र' : 'Moon'} {trRashi(moon.rashiIndex, language)} · {trNakshatra(moon.nakshatraIndex, language)} {isHi ? 'पद' : 'P'}{moon.pada}
+                </div>
+              )}
+            </div>
+
+            {/* Right Column: Authentic Parashari Yogakaraka (BPHS Ch. 34) */}
+            <button
+              type="button"
+              onClick={() => onNavigateModule('basic')}
+              className="min-w-0 text-left pl-2.5 sm:pl-4 border-l border-zinc-900/10 dark:border-white/10 space-y-1 cursor-pointer group"
+            >
+              <div className="flex items-center justify-between gap-1 text-[11px] sm:text-xs">
+                <span className="inline-flex items-center gap-1 font-medium text-zinc-600 dark:text-zinc-400 min-w-0">
+                  <Star className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{isHi ? 'योगकारक' : 'Yogakaraka'}</span>
+                </span>
+                <ArrowRight className="w-3 h-3 text-zinc-400 group-hover:translate-x-0.5 transition-transform shrink-0" aria-hidden="true" />
+              </div>
+
+              {yogakaraka.hasSingleYogakaraka && yogakaraka.primary ? (
+                <div className="space-y-0.5 text-[11px] leading-snug">
+                  <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+                    <span className="font-serif text-[16px] sm:text-[18px] font-semibold leading-tight text-amber-700 dark:text-amber-300">
+                      {trPlanet(yogakaraka.primary.planet, language)}
+                    </span>
+                    <span className="font-mono text-[10.5px] sm:text-[11px] text-zinc-500 dark:text-zinc-400">
+                      {yogakaraka.primary.ownedHouses.map((h) => (isHi ? `भा${h}` : `H${h}`)).join('+')}
+                    </span>
+                    {yogakaraka.primary.shadbalaRatio !== null && (
+                      <span className={`font-mono tabular-nums text-[10.5px] sm:text-[11px] ${yogakaraka.primary.isShadbalaStrong ? 'text-emerald-700 dark:text-emerald-400 font-medium' : 'text-zinc-500 dark:text-zinc-400'}`}>
+                        {isHi ? 'बल' : 'SB'} {yogakaraka.primary.shadbalaRatio.toFixed(2)}×
+                      </span>
+                    )}
+                  </div>
+                  <div className="font-mono tabular-nums text-zinc-600 dark:text-zinc-400">
+                    <span className="text-zinc-900 dark:text-zinc-100 font-medium">
+                      {isHi ? `भाव ${yogakaraka.primary.houseWholeSign}` : `H${yogakaraka.primary.houseWholeSign}`}
+                    </span>{' '}
+                    · {trRashi(yogakaraka.primary.rashiIndex, language)} {formatDMS(yogakaraka.primary.degreeInRashi)}
+                  </div>
+                  <div className="text-zinc-600 dark:text-zinc-400">
+                    {trDignity(yogakaraka.primary.dignity, language)}
+                    {yogakaraka.primary.isRetrograde ? (
+                      <span className="ml-1 text-amber-700 dark:text-amber-400 font-semibold">{isHi ? 'व' : 'R'}</span>
+                    ) : null}
+                    {yogakaraka.primary.isCombust ? (
+                      <span className="ml-1 text-rose-600 dark:text-rose-400 font-semibold">{isHi ? 'अस्त' : 'C'}</span>
+                    ) : null}
+                    {yogakaraka.primary.isVargottama ? (
+                      <span className="ml-1 text-emerald-700 dark:text-emerald-400 font-semibold">{isHi ? 'वर्गोत्तम' : 'Varg'}</span>
+                    ) : null}
+                    {yogakaraka.primary.d9RashiIndex !== null && (
+                      <span className="font-mono"> · D9 {trRashi(yogakaraka.primary.d9RashiIndex, language)}</span>
+                    )}
+                  </div>
+                  <div className="text-[10.5px] sm:text-[11px] text-zinc-500 dark:text-zinc-400">
+                    {isHi ? yogakaraka.primary.noteHi : yogakaraka.primary.noteEn}
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-1 text-[11px] leading-snug">
+                  <div className="text-[10.5px] sm:text-[11px] font-medium text-zinc-700 dark:text-zinc-300">
+                    {isHi ? 'एकल नहीं · प्रमुख शुभ ग्रह' : 'No single · Key Benefics'}
+                  </div>
+                  <div className="space-y-0.5">
+                    {yogakaraka.keyBenefics.map((kb) => (
+                      <div key={kb.planet} className="text-zinc-600 dark:text-zinc-400">
+                        <span className="font-semibold text-zinc-900 dark:text-zinc-100">
+                          {trPlanet(kb.planet, language)}
+                        </span>{' '}
+                        <span className="font-mono text-[10.5px]">
+                          ({kb.ownedHouses.map((h) => (isHi ? `भा${h}` : `H${h}`)).join('+')})
+                        </span>{' '}
+                        · <span className="font-mono tabular-nums">
+                          {isHi ? `भा${kb.houseWholeSign}` : `H${kb.houseWholeSign}`} {trRashi(kb.rashiIndex, language)}
+                        </span>{' '}
+                        · {trDignity(kb.dignity, language)}
+                        {kb.isRetrograde ? (isHi ? ' व' : ' R') : ''}
+                        {kb.isCombust ? (isHi ? ' अस्त' : ' C') : ''}
+                        {kb.isVargottama ? (isHi ? ' वर्गो' : ' Varg') : ''}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </button>
           </div>
 
           {currentMaha && (
-            <div className="mt-4 pt-4 border-t border-zinc-900/8 dark:border-white/10 text-xs text-zinc-600 dark:text-zinc-400 flex flex-wrap items-center justify-between gap-2">
+            <div className="mt-3.5 pt-3.5 border-t border-zinc-900/8 dark:border-white/10 text-xs text-zinc-600 dark:text-zinc-400 flex flex-wrap items-center justify-between gap-2">
               <span>{isHi ? 'वर्तमान महादशा' : 'Current Mahadasha'}</span>
               <span className="font-semibold text-emerald-700 dark:text-emerald-400 font-mono tabular-nums">
                 {trPlanet(currentMaha.lord, language)} · {Math.round(mahaProgress)}%

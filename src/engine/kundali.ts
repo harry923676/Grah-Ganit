@@ -4,6 +4,7 @@ import { computeAllDashas } from './dasha.ts';
 import { computeJaimini } from './jaimini.ts';
 import { computeKPData } from './kp.ts';
 import { computeLalKitab } from './lalkitab.ts';
+import { computeMarriageTimingAnalysis } from './marriageTiming.ts';
 import { runDeterministicPredictions } from './predictions.ts';
 import {
   computeAllDivisionals,
@@ -107,6 +108,19 @@ export function computeKundali(
   const jaimini = computeJaimini(astro.ascendantSidereal, vedicPlanets, divisionals.D9);
   const btrHelper = computeBTRHelper(astro, vedicPlanets);
 
+  const marriageTiming = computeMarriageTimingAnalysis({
+    input,
+    settings,
+    astro,
+    vedicPlanets,
+    divisionals,
+    shadbala,
+    dashas,
+    kp,
+    jaimini,
+    yogas,
+  });
+
   const predictions = runDeterministicPredictions({
     astro,
     vedicPlanets,
@@ -116,6 +130,7 @@ export function computeKundali(
     yogas,
     dashas,
     kp,
+    marriageTiming,
   });
 
   return {
@@ -139,6 +154,7 @@ export function computeKundali(
     lalKitab,
     jaimini,
     predictions,
+    marriageTiming,
     btrHelper,
   };
 }

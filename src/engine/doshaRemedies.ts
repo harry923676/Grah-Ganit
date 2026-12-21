@@ -33,6 +33,18 @@ export function getMangalDoshaRemedy(
     lifestyleNiyamaHi: 'जीवनसाथी व परिवार के प्रति संयमित वाणी व धैर्य रखें, क्रोध व जल्दबाजी से बचें तथा मंगल की ऊर्जा को नियमित व्यायाम और असहायों की सहायता में लगाएँ।',
     scriptureRefEn: 'Brihat Parashara Hora Shastra (Graha Shanti Adhyaya) & Shanti Kamalakara',
     scriptureRefHi: 'बृहत् पाराशर होरा शास्त्र (ग्रह शांति अध्याय) एवं शांति कमलाकर',
+    reliefFocusEn: `House ${marsHouse} (${marsSignEn}) & 7th Partnership Axis`,
+    reliefFocusHi: `भाव ${marsHouse} (${marsSignHi}) एवं सप्तम दांपत्य अक्ष`,
+    outcomesEn: [
+      'Marital Harmony & Patience: Softens impulsive friction, harsh speech, and ego clashes in marriage and close partnerships (BPHS Graha Shanti).',
+      'Balanced Vitality & Courage: Redirects excess Martian heat from restlessness or blood-pressure agitation into focused courage and decisive leadership.',
+      'Smooth Alliance Progress: Helps resolve recurring delays or second-guessing around marriage proposals and joint domestic commitments.',
+    ],
+    outcomesHi: [
+      'दांपत्य सामंजस्य एवं धैर्य: विवाह व साझेदारी में आवेग, कटु वाणी और वैचारिक टकराव को शांत करता है (बृहत् पाराशर)।',
+      'संतुलित ऊर्जा व पराक्रम: मंगल की उग्रता को शांत कर सही निर्णय क्षमता, उत्साह और शारीरिक स्फूर्ति प्रदान करता है।',
+      'विवाह बाधा निवारण: विवाह प्रस्तावों व पारिवारिक सहमति में आने वाली अनावश्यक अड़चनों को दूर करने में सहायक होता है।',
+    ],
   };
 }
 
@@ -65,6 +77,18 @@ export function getKaalSarpRemedy(
     lifestyleNiyamaHi: 'सत्यनिष्ठा व वचनबद्धता का पालन करें, सर्प व मूक जीवों को कष्ट न पहुँचाएँ, आवास स्वच्छ रखें तथा अनावश्यक मानसिक भ्रम दूर करने हेतु नियमित ध्यान करें।',
     scriptureRefEn: 'Skanda Purana (Naga Shanti), Rudrashtadhyayi & Classical Graha Shanti Vidhi',
     scriptureRefHi: 'स्कंद पुराण (नाग शांति), रुद्राष्टाध्यायी एवं शास्त्रीय ग्रह शांति विधि',
+    reliefFocusEn: `Rahu–Ketu Nodal Axis (Anchored at House ${rahuHouse})`,
+    reliefFocusHi: `राहु–केतु अक्ष (भाव ${rahuHouse} केंद्रित)`,
+    outcomesEn: [
+      'Mental Clarity & Reduced Anxiety: Pacifies sudden phobias, restless sleep/recurring dreams, and mental over-amplification attributed to Rahu–Ketu hemming (Skanda Purana).',
+      'Breakthrough After Delays: Removes invisible eleventh-hour reversals in career advancement, visa/travel plans, or long-pending projects.',
+      'Constructive Karmic Momentum: Harmonizes ambition with intuition so nodal concentration fuels disciplined long-term mastery.',
+    ],
+    outcomesHi: [
+      'मानसिक स्पष्टता व भय मुक्ति: राहु–केतु अक्ष जनित अकारण चिंता, निद्रा बाधा और अनिर्णय की स्थिति को शांत करता है (स्कंद पुराण)।',
+      'अंतिम चरण की बाधाओं से मुक्ति: कार्यक्षेत्र, यात्रा या महत्वपूर्ण योजनाओं में अंतिम क्षण पर आने वाले अवरोधों को कम करता है।',
+      'सकारात्मक कर्मबल: महत्वाकांक्षा और विवेक के संतुलन से दीर्घकालिक स्थायी उन्नति का मार्ग प्रशस्त होता है।',
+    ],
   };
 }
 
@@ -84,6 +108,18 @@ export function getKemadrumaRemedy(): DoshaRemedy {
     lifestyleNiyamaHi: 'माता व मातृपक्ष का आदर-सेवा करें, प्रातः चांदी के पात्र से जल पिएँ, नियमित निद्रा बनाए रखें तथा जल का अपव्यय न करें।',
     scriptureRefEn: 'Brihat Parashara Hora Shastra (Ch. 36) & Phaladeepika (Kemadruma Bhanga)',
     scriptureRefHi: 'बृहत् पाराशर होरा शास्त्र (अध्याय 36) एवं फलदीपिका',
+    reliefFocusEn: 'Natal Moon, Manas (Mind) & 2nd/12th Financial Buffers',
+    reliefFocusHi: 'जन्म चंद्रमा, मन एवं द्वितीय/द्वादश आर्थिक संचय',
+    outcomesEn: [
+      'Emotional Steadiness & Resilience: Eases episodes of inner loneliness, mood swings, and unsupported overwhelm (Phaladeepika Ch. 6).',
+      'Liquid Cash-Flow Stability: Strengthens lunar nourishment so income consistency and personal savings buffers stabilize gradually.',
+      'Improved Maternal & Domestic Peace: Enhances comfort at home and supportive bonding with mother, family, and trusted well-wishers.',
+    ],
+    outcomesHi: [
+      'भावनात्मक स्थिरता एवं आत्मबल: मानसिक एकाकीपन, अस्थिर विचारों और निराशा की भावना को शांत करता है (फलदीपिका)।',
+      'आर्थिक प्रवाह में स्थायित्व: आय के स्रोतों व संचित धन में आने वाले उतार-चढ़ाव को संतुलित करता है।',
+      'गृह सुख व मातृ कृपा: पारिवारिक वातावरण में शांति और माता तथा हितैषियों से सहयोग भाव बढ़ता है।',
+    ],
   };
 }
 
@@ -112,6 +148,18 @@ export function getSadeSatiDhaiyaRemedy(
     lifestyleNiyamaHi: 'समयबद्धता, कर्मियों व सहायकों के प्रति न्यायपूर्ण व्यवहार, ईमानदार आजीविका और धैर्यपूर्ण परिश्रम को जीवन का स्थायी नियम बनाएँ।',
     scriptureRefEn: 'Skanda Purana (Dasharatha Shani Stotra) & BPHS Gochara Shanti',
     scriptureRefHi: 'स्कंद पुराण (दशरथकृत शनि स्तोत्र) एवं बृहत् पाराशर गोचर शांति',
+    reliefFocusEn: `${phaseEn} (Lunar House ${houseFromMoon} Gochara)`,
+    reliefFocusHi: `${phaseHi} (चंद्र से भाव ${houseFromMoon} गोचर)`,
+    outcomesEn: [
+      'Reduced Work & Health Friction: Softens chronic delays, musculoskeletal fatigue, and heavy responsibility stress during Shani transit (Skanda Purana).',
+      'Fair Career Recognition: Protects earned reputation, prevents sudden workplace misunderstandings, and steadies long-term finances.',
+      'Maturity & Lasting Foundations: Turns Saturn’s karmic testing into durable authority, disciplined habits, and respected longevity.',
+    ],
+    outcomesHi: [
+      'कार्य व स्वास्थ्य अवरोधों में कमी: शनि गोचर के दौरान कार्य विलंब, शारीरिक थकान व अनावश्यक मानसिक दबाव को कम करता है।',
+      'कर्मक्षेत्र में सम्मान रक्षा: परिश्रम का उचित फल, प्रतिष्ठा की सुरक्षा तथा आर्थिक निर्णयों में स्थिरता प्राप्त होती है।',
+      'स्थायी नींव का निर्माण: धैर्य और अनुशासन से कठिन समय भी दीर्घकालिक सफलता व परिपक्वता में बदलता है।',
+    ],
   };
 }
 
@@ -178,6 +226,18 @@ export function getGandmoolRemedy(
     lifestyleNiyamaHi: 'माता-पिता, गुरुजनों व बुजुर्गों के प्रति सदैव सम्मान व सेवाभाव रखें तथा पीपल, बरगद या नीम के वृक्ष लगाकर उनका संरक्षण करें।',
     scriptureRefEn: 'Shanti Kamalakara, Narada Samhita & Brihat Parashara (Gandanta Shanti)',
     scriptureRefHi: 'शांति कमलाकर, नारद संहिता एवं बृहत् पाराशर (गंडांत शांति)',
+    reliefFocusEn: `Natal Moon Junction (${nakshatraEn} Pada ${pada}) & Family Lineage`,
+    reliefFocusHi: `चंद्र नक्षत्र संधि (${nakshatraHi} चरण ${pada}) एवं पारिवारिक क्षेत्र`,
+    outcomesEn: [
+      'Harmonized Pada Protection: Neutralizes Rashi–Nakshatra Gandanta sensitivity impacting self, parents, or lineage harmony per Muhurta Chintamani.',
+      'Health & Early-Life Settling: Supports calmer nervous vitality, improved sleep quality, and steady childhood/adult transition.',
+      'Peace of Mind for Parents & Elders: Dissolves traditional anxiety around Nakshatra junctions through sacred 27-source purification.',
+    ],
+    outcomesHi: [
+      'नक्षत्र संधि सुरक्षा: राशि–नक्षत्र गंडांत की संवेदनशीलता को शांत कर स्वयं, माता-पिता व कुल पक्ष के कष्टों का निवारण होता है।',
+      'स्वास्थ्य व मानसिक संतुलन: स्नायविक शांति, उत्तम स्वास्थ्य एवं जीवन के संक्रमण काल में स्थिरता प्राप्त होती है।',
+      'परिजनों को निश्चिंतता: 27 तीर्थ जल व मूल शांति से पारिवारिक कल्याण और शुभ संस्कार पुष्ट होते हैं।',
+    ],
   };
 }
 
@@ -197,6 +257,18 @@ export function getPitraDoshaRemedy(): DoshaRemedy {
     lifestyleNiyamaHi: 'जीवित माता-पिता व वरिष्ठजनों की सच्चे हृदय से सेवा करें, पारिवारिक एकता बनाए रखें और पितरों के प्रति कृतज्ञता का भाव रखें।',
     scriptureRefEn: 'Garuda Purana, Markandeya Purana (Ruchi-krita Pitra Stotra) & Dharma Sindhu',
     scriptureRefHi: 'गरुड़ पुराण, मार्कंडेय पुराण (रुचिकृत पितृ स्तोत्र) एवं धर्मसिंधु',
+    reliefFocusEn: '9th House (Dharma/Fortune), Pitru Karaka Sun & Family Lineage',
+    reliefFocusHi: 'नवम भाव (भाग्य/धर्म), पितृकारक सूर्य एवं वंश परंपरा',
+    outcomesEn: [
+      'Unblocked Fortune & Lineage Blessings: Restores 9th-house grace, easing stalled promotions, family disputes, or hereditary property blocks (Garuda Purana).',
+      'Clarity in Parenting & Elders’ Health: Strengthens intergenerational harmony and supportive blessings for progeny and household stability.',
+      'Removal of Chronic Stagnation: Replaces inexplicable recurring setbacks with steady spiritual and material progress.',
+    ],
+    outcomesHi: [
+      'भाग्य व पितृ कृपा की प्राप्ति: नवम भाव की बाधाएँ दूर होकर रुके कार्य, पदोन्नति और पैतृक मामलों में प्रगति होती है (गरुड़ पुराण)।',
+      'पारिवारिक एकता व संतान सुख: परिवार में आपसी सद्भाव, वरिष्ठों का स्वास्थ्य व संतान पक्ष से शुभ समाचार मिलते हैं।',
+      'अकारण अवरोधों की शांति: जीवन में बार-बार आने वाली अदृश्य रुकावटें कम होकर स्थिर उन्नति होती है।',
+    ],
   };
 }
 
@@ -239,6 +311,18 @@ export function getGrahanDoshaRemedy(hasSurya: boolean, hasChandra: boolean): Do
     lifestyleNiyamaHi: 'छल-कपट, अहंकार व भावावेश में निर्णय लेने से बचें; प्रातःकाल सूर्य प्रकाश और नियमित प्राणायाम को दिनचर्या में अपनाएँ।',
     scriptureRefEn: 'Brihat Parashara Hora Shastra (Graha Shanti) & Aditya Hridaya (Valmiki Ramayana)',
     scriptureRefHi: 'बृहत् पाराशर होरा शास्त्र (ग्रह शांति) एवं वाल्मीकि रामायण (आदित्य हृदय स्तोत्र)',
+    reliefFocusEn: hasSurya && hasChandra ? 'Solar Vitality (Atma) & Lunar Peace (Manas)' : hasSurya ? 'Sun (Vitality, Authority, Father)' : 'Moon (Emotional Calm, Sleep, Focus)',
+    reliefFocusHi: hasSurya && hasChandra ? 'सूर्य (आत्मबल/प्रतिष्ठा) एवं चंद्र (मन/शांति)' : hasSurya ? 'सूर्य (तेज, आत्मविश्वास, पिता/अधिकारी संबंध)' : 'चंद्र (मानसिक शांति, निद्रा, एकाग्रता)',
+    outcomesEn: [
+      'Clear Self-Confidence & Authority: Lifts nodal shadow over confidence, preventing misplaced self-doubt or misunderstood reputation with authorities (Aditya Hridaya).',
+      'Calm Emotional Perception: Clears cognitive fog, stress sensitivity, and overthinking during lunar or solar transit triggers.',
+      'Steadier Vitality & Direction: Supports ocular/cardiac wellness (Sun) or emotional equilibrium (Moon) with consistent focused action.',
+    ],
+    outcomesHi: [
+      'आत्मविश्वास व प्रतिष्ठा में निखार: सूर्य/चंद्र पर राहु–केतु के आवरण को हटाकर स्पष्ट निर्णय व वरिष्ठ जनों से सहयोग दिलाता है।',
+      'मानसिक भ्रम व तनाव मुक्ति: अनावश्यक शंका, भावनात्मक अस्थिरता और निद्रा दोष में शांति मिलती है।',
+      'जीवन शक्ति व स्वास्थ्य संतुलन: नेत्र/हृदय तेज (सूर्य) अथवा मन की एकाग्रता (चंद्र) को सुदृढ़ करता है।',
+    ],
   };
 }
 
@@ -258,6 +342,18 @@ export function getShrapitDoshaRemedy(): DoshaRemedy {
     lifestyleNiyamaHi: 'क्षमाशीलता अपनाएँ, कटु वचन व द्वेष से मुक्त रहें, वचनबद्धता निभाएँ तथा असहाय व वरिष्ठ जनों की निस्वार्थ सेवा करें।',
     scriptureRefEn: 'Classical Graha Shanti Vidhi & Rudrashtadhyayi',
     scriptureRefHi: 'शास्त्रीय ग्रह शांति विधि एवं रुद्राष्टाध्यायी',
+    reliefFocusEn: 'Saturn–Rahu Conjunction House & Karmic Discipline',
+    reliefFocusHi: 'शनि–राहु युति भाव एवं कर्म क्षेत्र',
+    outcomesEn: [
+      'Easing of Unfair Delays & Fatigue: Softens the grinding friction of Saturn–Rahu pressure on health, morale, and long-term efforts (Rudrashtadhyayi).',
+      'Freedom From Negative Patterns: Helps break cycles of miscommunication, betrayal by unreliable associates, or recurring financial leaks.',
+      'Grounded Resilience: Channels Saturn’s persistence and Rahu’s ambition into ethical, sustainable career advancement.',
+    ],
+    outcomesHi: [
+      'दीर्घ अवरोध व थकान से राहत: शनि–राहु युति के कारण कार्यक्षेत्र, स्वास्थ्य व मनोबल पर पड़ने वाले भारी दबाव को शांत करता है।',
+      'नकारात्मक चक्र से मुक्ति: अविश्वसनीय लोगों से धोखे, गलतफहमियों और आकस्मिक धन हानि से सुरक्षा प्रदान करता है।',
+      'नैतिक व स्थायी प्रगति: परिश्रम और दूरदृष्टि के समन्वय से विश्वसनीय व दीर्घकालिक सफलता मिलती है।',
+    ],
   };
 }
 
@@ -277,6 +373,18 @@ export function getGuruChandalRemedy(): DoshaRemedy {
     lifestyleNiyamaHi: 'गुरुजनों, आचार्यों व बड़ों का सम्मान करें, वाणी व आचरण शुद्ध रखें, अनैतिक लाभ से बचें तथा स्वाध्याय की नियमित आदत डालें।',
     scriptureRefEn: 'Brihat Parashara Hora Shastra (Brihaspati Shanti) & Vishnu Sahasranama',
     scriptureRefHi: 'बृहत् पाराशर होरा शास्त्र (बृहस्पति शांति) एवं विष्णु सहस्रनाम',
+    reliefFocusEn: 'Jupiter (Wisdom, Teachers, Dharma, Wealth Growth)',
+    reliefFocusHi: 'बृहस्पति (विवेक, गुरु कृपा, धर्म एवं धन वृद्धि)',
+    outcomesEn: [
+      'Restored Wisdom & Ethical Judgment: Clears Rahu-induced cynicism or hasty financial/advisory missteps, restoring Guru’s sattvic counsel (BPHS).',
+      'Mentor & Academic Support: Attracts trustworthy teachers, guides, and clean growth in education, law, finance, or counseling.',
+      'Domestic & Progeny Peace: Harmonizes household spiritual atmosphere and strengthens auspicious Jupiterian protection.',
+    ],
+    outcomesHi: [
+      'सद्विचार व निर्णय शुद्धता: राहु जनित भ्रम या गलत सलाह/निवेश से बचाकर बृहस्पति के सात्विक विवेक को जाग्रत करता है।',
+      'गुरु व शिक्षा में सहयोग: योग्य मार्गदर्शकों की प्राप्ति तथा शिक्षा, न्याय, परामर्श या वित्त क्षेत्र में स्वच्छ उन्नति होती है।',
+      'पारिवारिक व संतान कल्याण: घर में सकारात्मक आध्यात्मिक वातावरण और गुरु बल की रक्षा प्राप्त होती है।',
+    ],
   };
 }
 

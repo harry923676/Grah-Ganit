@@ -36,13 +36,14 @@ import {
 import { formatDisplayDate } from './engine/astronomy.ts';
 import { AYANAMSA_OPTIONS } from './engine/constants.ts';
 import { computeKundali } from './engine/kundali.ts';
-import type { AyanamsaId, BirthInput, CalculationSettings, ChartStyle, LanguageCode, MangalDoshaSchool } from './engine/types.ts';
+import type { AyanamsaId, BirthInput, CalculationSettings, ChartStyle, DoshaRitualRecord, LanguageCode, MangalDoshaSchool } from './engine/types.ts';
 import { auth, googleOAuthClientId, logOut, signInWithGoogle, signInWithGoogleCredential } from './lib/firebase.ts';
 import {
   deleteKundaliProfile,
   deleteMatchReport,
   ensureUserAccount,
   importKundaliProfiles,
+  saveDoshaRitualsToProfile,
   saveKundaliProfile,
   saveMatchReport,
   saveUserPreferences,
@@ -161,7 +162,13 @@ function GrahaGanitaWorkspace() {
   const [user, setUser] = useState<User | null>(null);
   const [savedProfiles, setSavedProfiles] = useState<SavedCloudProfile[]>([]);
   const [savedMatches, setSavedMatches] = useState<SavedMatchRecord[]>([]);
-  const [worksheetWidgets, setWorksheetWidgets] = useState<string[]>(['D1', 'D9', 'PLANETS', 'DASHAS']);
+  const [worksheetWidgets, setWorksheetWidgets] = useState<string[]>([
+    'D1',
+    'D9',
+    'PLANETS',
+    'DASHAS',
+    'MARRIAGE_TIMING',
+  ]);
   const [loadingCloud, setLoadingCloud] = useState(false);
   const [quickSaveStatus, setQuickSaveStatus] = useState<'idle' | 'saving' | 'saved'>('idle');
   const [bannerError, setBannerError] = useState<string | null>(null);
@@ -670,6 +677,28 @@ function GrahaGanitaWorkspace() {
     const activeUser = auth.currentUser ?? user;
     if (!activeUser) return;
     await saveWorksheetLayout(activeUser.uid, title, widgets);
+  };
+
+  const handleSaveDoshaRitual = async (doshaId: string, record: DoshaRitualRecord) => {
+    const nextRituals: Record<string, DoshaRitualRecord> = {
+      ...(birthInput.doshaRituals ?? {}),
+      [doshaId]: record,
+    };
+    const nextInput: BirthInput = {
+      ...birthInput,
+      doshaRituals: nextRituals,
+    };
+    setBirthInput(nextInput);
+
+    const activeUser = auth.currentUser ?? user;
+    if (!activeUser) return;
+
+    if (birthInput.id) {
+      await saveDoshaRitualsToProfile(activeUser.uid, birthInput.id, nextRituals);
+    } else {
+      const savedId = await saveKundaliProfile(activeUser.uid, nextInput, settings);
+      setBirthInput((prev) => ({ ...prev, id: savedId, doshaRituals: nextRituals }));
+    }
   };
 
   const persistPreferencePatch = (
@@ -1705,6 +1734,9 @@ function GrahaGanitaWorkspace() {
                       onChangeMangalSchool={(school: MangalDoshaSchool) =>
                         setSettings((prev) => ({ ...prev, mangalDoshaSchool: school }))
                       }
+                      onSaveDoshaRitual={handleSaveDoshaRitual}
+                      userEmail={user?.email ?? null}
+                      isProfileSaved={Boolean(birthInput.id)}
                     />
                   )}
                   {(kundaliModule === 'dasha' || kundaliModule === 'kp') && (

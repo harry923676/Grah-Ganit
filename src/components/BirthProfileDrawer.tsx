@@ -304,7 +304,7 @@ export const BirthProfileDrawer: React.FC<BirthProfileDrawerProps> = ({
                 label={isHi ? 'जन्म स्थान खोज एवं लाइव GPS' : 'Live Birthplace Search & GPS Detection'}
                 value={form.placeName}
                 language={language}
-                placeholder={isHi ? 'किसी भी शहर, कस्बे या गाँव को खोजें...' : 'Search any city, town, or village worldwide...'}
+                placeholder={isHi ? 'किसी भी गाँव, शहर, अस्पताल, पता या स्थान को खोजें...' : 'Search any village, city, hospital, address, or landmark...'}
                 onSelect={(loc) => {
                   setForm({
                     ...form,

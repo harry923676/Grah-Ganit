@@ -29,6 +29,7 @@ import type { SavedCloudProfile } from './BirthProfileDrawer.tsx';
 import { DoshaRemedyCard } from './DoshaRemedyCard.tsx';
 import { GoogleLogoSVG } from './GoogleAuthControl.tsx';
 import { KundaliChartSVG, type ChartPlanetToken } from './KundaliChartSVG.tsx';
+import { MarriageTimingCard } from './MarriageTimingCard.tsx';
 import { ModernDatePicker, ModernTimePicker } from './ModernDateTimePickers.tsx';
 import { LiquidButton } from './ui/button.tsx';
 
@@ -53,6 +54,7 @@ const ALL_WORKSHEET_WIDGETS = [
   { id: 'DASHAS', en: 'Vimshottari Mahadashas', hi: 'विंशोत्तरी महादशा' },
   { id: 'KP_CUSPS', en: 'KP Placidus Cusps', hi: 'केपी भाव संधि (Cusps)' },
   { id: 'SAV', en: 'Sarvashtakavarga Summary', hi: 'सर्वाष्टकवर्ग सारांश' },
+  { id: 'MARRIAGE_TIMING', en: 'Marriage Timing (Age 18–50)', hi: 'विवाह समय (दशा व गोचर 18–50)' },
 ];
 
 export const SpecializedModules: React.FC<SpecializedProps> = ({
@@ -673,6 +675,10 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
           ))}
         </div>
 
+        {(predCategory === 'All' || predCategory === 'Marriage & Relationships') && (
+          <MarriageTimingCard bundle={bundle} language={language} />
+        )}
+
         <div className="space-y-3">
           {visibleRules.map((rule) => (
             <article key={rule.ruleId} className="p-3.5 sm:p-5 rounded-[14px] sm:rounded-[16px] gg-glass-card space-y-2.5">
@@ -936,6 +942,9 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
                 ))}
               </div>
             </div>
+          )}
+          {widgets.includes('MARRIAGE_TIMING') && (
+            <MarriageTimingCard bundle={bundle} language={language} compact />
           )}
         </div>
       </div>
@@ -1360,9 +1369,24 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
                         {isHi ? d.metricsSummaryHi ?? d.metricsSummary : d.metricsSummary}
                       </div>
                     )}
+                    {d.transitTiming && (
+                      <div className="text-xs font-mono text-[#52525B] bg-[#F8F8FA] border border-[#E4E4E7] rounded px-2.5 py-1.5">
+                        {isHi ? d.transitTiming.phaseEndLabelHi : d.transitTiming.phaseEndLabelEn}:{' '}
+                        <strong className="text-[#18181B]">{d.transitTiming.phaseEndDateTimeLocal}</strong>
+                        {d.transitTiming.fullEndDateTimeLocal && (
+                          <>
+                            {' · '}
+                            {isHi ? d.transitTiming.fullEndLabelHi : d.transitTiming.fullEndLabelEn}:{' '}
+                            <strong className="text-[#18181B]">{d.transitTiming.fullEndDateTimeLocal}</strong>
+                          </>
+                        )}
+                      </div>
+                    )}
                     <DoshaRemedyCard
+                      dosha={d}
                       remedy={d.remedy}
                       cancelled={Boolean(d.cancelled)}
+                      ritualRecord={bundle.input.doshaRituals?.[d.id]}
                       language={language}
                       printLight
                     />

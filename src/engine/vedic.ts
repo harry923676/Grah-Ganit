@@ -7,6 +7,8 @@ import {
   findBhavaHouse,
   formatDateToDisplay,
   formatDMS,
+  formatUtcToLocalDateIso,
+  formatUtcToLocalTime,
   getKPSubChain,
   norm360,
 } from './astronomy.ts';
@@ -51,6 +53,7 @@ import type {
   ShadbalaEntry,
   VedicPlanetId,
   YogaDoshaItem,
+  YogaDoshaTransitTiming,
 } from './types.ts';
 
 const ALL_PLANETS: PlanetId[] = [
@@ -1426,7 +1429,7 @@ export function computeYogasAndDoshas(
     interpretationHi: kemaCancelled
       ? 'शास्त्रीय केमद्रुम भंग एकाकीपन के प्रभाव को निष्क्रिय कर आत्मनिर्भर सफलता प्रदान करता है।'
       : 'यह समय-समय पर मानसिक एकाकीपन या आर्थिक उतार-चढ़ाव दर्शाता है; नियमित दिनचर्या व चंद्र उपासना से मानसिक बल सुदृढ़ होता है।',
-    remedy: kemaRaw && !kemaCancelled ? getKemadrumaRemedy() : undefined,
+    remedy: kemaRaw ? getKemadrumaRemedy() : undefined,
   });
 
   // 9. Mangal (Kuja) Dosha — Strict Lagna-Only + Toggleable North/South + Full Classical Bhanga
@@ -1553,7 +1556,7 @@ export function computeYogasAndDoshas(
       : mangalCancel
       ? 'शास्त्रीय कुज दोष भंग से दांपत्य अवरोध शांत होता है; मंगल की ऊर्जा उत्साह और सुरक्षात्मक शक्ति के रूप में फलित होती है।'
       : 'दांपत्य भाव में मंगल की प्रबल ऊर्जा का संकेत है; शास्त्रसम्मत मंगल शांति अथवा समतुल्य मांगलिक/पापसाम्य मिलान श्रेयस्कर है।',
-    remedy: mangalRaw && !mangalCancel
+    remedy: mangalRaw
       ? getMangalDoshaRemedy(marsHouseLagna, mars.rashiName, rHi(mars.rashiIndex), mangalSchool)
       : undefined,
   });
@@ -1728,6 +1731,106 @@ export function computeYogasAndDoshas(
     }
   }
 
+  const findFinalSignExitUtc = (
+    targetSignIndex: number,
+    fromDate: Date,
+    maxYears: number,
+  ): Date | null => {
+    const stepMs = 7 * 86400000;
+    const endMs = fromDate.getTime() + maxYears * 365.25 * 86400000;
+    const nextSign = (targetSignIndex + 1) % 12;
+    const boundaryDeg = nextSign * 30;
+
+    const getSatSignAndLon = (ms: number) => {
+      const tm = Astronomy.MakeTime(new Date(ms));
+      const ay = computeAyanamsa(tm, ayanamsa);
+      const lon = norm360(computeBodyApparentEcliptic('Saturn', tm, 'true').lon - ay);
+      return { lon, sign: Math.floor(lon / 30) % 12 };
+    };
+
+    let prevMs = fromDate.getTime();
+    let prev = getSatSignAndLon(prevMs);
+    let lastCross: { tPrev: number; tCurr: number } | null = null;
+
+    for (let currMs = prevMs + stepMs; currMs <= endMs; currMs += stepMs) {
+      const curr = getSatSignAndLon(currMs);
+      if (prev.sign === targetSignIndex && curr.sign === nextSign) {
+        lastCross = { tPrev: prevMs, tCurr: currMs };
+      }
+      const distPastTarget = (curr.sign - targetSignIndex + 12) % 12;
+      if (lastCross !== null && distPastTarget >= 2 && distPastTarget <= 5) {
+        break;
+      }
+      prevMs = currMs;
+      prev = curr;
+    }
+
+    if (!lastCross) return null;
+
+    let lo = lastCross.tPrev;
+    let hi = lastCross.tCurr;
+    for (let iter = 0; iter < 44; iter++) {
+      const mid = (lo + hi) / 2;
+      const { lon } = getSatSignAndLon(mid);
+      const signedDiff = ((lon - boundaryDeg + 540) % 360) - 180;
+      if (signedDiff >= 0) {
+        hi = mid;
+      } else {
+        lo = mid;
+      }
+    }
+    return new Date(hi);
+  };
+
+  let ssTransitTiming: YogaDoshaTransitTiming | undefined;
+  const displayTz =
+    (typeof Intl !== 'undefined' && Intl.DateTimeFormat().resolvedOptions().timeZone) || 'Asia/Kolkata';
+
+  if (ssPresent) {
+    const phaseEndUtc = findFinalSignExitUtc(saturnTransitSign, transitDate, 4.5);
+    const isSadeSatiWindow = [12, 1, 2].includes(satFromNatalMoon);
+    const settingSign = (moon.rashiIndex + 1) % 12;
+    const fullEndUtc = isSadeSatiWindow
+      ? satFromNatalMoon === 2
+        ? phaseEndUtc
+        : findFinalSignExitUtc(settingSign, transitDate, 9.5)
+      : phaseEndUtc;
+
+    if (phaseEndUtc) {
+      const pDateIso = formatUtcToLocalDateIso(phaseEndUtc, displayTz);
+      const pDateDisp = formatDateToDisplay(phaseEndUtc, displayTz);
+      const pTimeDisp = formatUtcToLocalTime(phaseEndUtc, displayTz) ?? '00:00:00';
+
+      const fDateIso = fullEndUtc ? formatUtcToLocalDateIso(fullEndUtc, displayTz) : null;
+      const fDateDisp = fullEndUtc ? formatDateToDisplay(fullEndUtc, displayTz) : null;
+      const fTimeDisp = fullEndUtc ? (formatUtcToLocalTime(fullEndUtc, displayTz) ?? '00:00:00') : null;
+
+      ssTransitTiming = {
+        phaseEndDateIso: pDateIso,
+        phaseEndDateTimeLocal: `${pDateDisp} · ${pTimeDisp}`,
+        phaseEndLabelEn: isSadeSatiWindow
+          ? satFromNatalMoon === 12
+            ? 'Rising Phase Ends (Enters 1st / Peak)'
+            : satFromNatalMoon === 1
+              ? 'Peak Phase Ends (Enters Setting)'
+              : 'Setting Phase Ends'
+          : 'Shani Dhaiya Phase Ends',
+        phaseEndLabelHi: isSadeSatiWindow
+          ? satFromNatalMoon === 12
+            ? 'उदय चरण समाप्त (शिखर चरण प्रारंभ)'
+            : satFromNatalMoon === 1
+              ? 'शिखर चरण समाप्त (अस्त चरण प्रारंभ)'
+              : 'अस्त चरण समाप्त'
+          : 'शनि ढैय्या चरण समाप्त',
+        fullEndDateIso: fDateIso,
+        fullEndDateTimeLocal: fDateDisp && fTimeDisp ? `${fDateDisp} · ${fTimeDisp}` : null,
+        fullEndLabelEn: isSadeSatiWindow ? 'Full Sade Sati Ends (Exits 2nd from Moon)' : 'Shani Dhaiya Ends',
+        fullEndLabelHi: isSadeSatiWindow ? 'पूर्ण साढ़ेसाती समाप्ति (चंद्र से द्वितीय निकास)' : 'पूर्ण शनि ढैय्या समाप्ति',
+        timezoneLabel: displayTz,
+      };
+    }
+  }
+
   items.push({
     id: 'DOSHA-SADESATI-17',
     name: 'Sade Sati & Shani Dhaiya (Live Transit)',
@@ -1738,8 +1841,12 @@ export function computeYogasAndDoshas(
     subtypeHi: ssPresent ? `${ssPhaseHi} · ${payaNameHi}` : `गोचर शनि जन्म चंद्र से भाव ${satFromNatalMoon} में`,
     strength: ssStrength,
     sourceRef: 'Phaladeepika Ch. 26 (Gochara); Classical Shani Gochara',
-    metricsSummary: `Natal Moon: ${moon.rashiName} · Live Saturn (${formatDateToDisplay(transitDate)}): ${RASHIS[saturnTransitSign].en} ${formatDMS(saturnTransitLon % 30)} (H${satFromNatalMoon} from Moon)`,
-    metricsSummaryHi: `जन्म चंद्र: ${rHi(moon.rashiIndex)} · गोचर शनि (${formatDateToDisplay(transitDate)}): ${rHi(saturnTransitSign)} ${formatDMS(saturnTransitLon % 30)} (चंद्र से भाव ${satFromNatalMoon})`,
+    metricsSummary: ssPresent && ssTransitTiming
+      ? `Natal Moon: ${moon.rashiName} · Live Saturn (${formatDateToDisplay(transitDate, displayTz)}): ${RASHIS[saturnTransitSign].en} ${formatDMS(saturnTransitLon % 30)} · Ends: ${ssTransitTiming.fullEndDateTimeLocal ?? ssTransitTiming.phaseEndDateTimeLocal}`
+      : `Natal Moon: ${moon.rashiName} · Live Saturn (${formatDateToDisplay(transitDate, displayTz)}): ${RASHIS[saturnTransitSign].en} ${formatDMS(saturnTransitLon % 30)} (H${satFromNatalMoon} from Moon)`,
+    metricsSummaryHi: ssPresent && ssTransitTiming
+      ? `जन्म चंद्र: ${rHi(moon.rashiIndex)} · गोचर शनि (${formatDateToDisplay(transitDate, displayTz)}): ${rHi(saturnTransitSign)} ${formatDMS(saturnTransitLon % 30)} · समाप्ति: ${ssTransitTiming.fullEndDateTimeLocal ?? ssTransitTiming.phaseEndDateTimeLocal}`
+      : `जन्म चंद्र: ${rHi(moon.rashiIndex)} · गोचर शनि (${formatDateToDisplay(transitDate, displayTz)}): ${rHi(saturnTransitSign)} ${formatDMS(saturnTransitLon % 30)} (चंद्र से भाव ${satFromNatalMoon})`,
     conditionsMet: ssPresent
       ? `Transiting Saturn in ${RASHIS[saturnTransitSign].en} occupies House ${satFromNatalMoon} from natal Moon (${moon.rashiName}), activating ${ssPhase}.`
       : `Transiting Saturn in ${RASHIS[saturnTransitSign].en} sits in House ${satFromNatalMoon} from natal Moon (${moon.rashiName}) — neither Sade Sati (12/1/2) nor Dhaiya (4/8) is active today.`,
@@ -1757,6 +1864,7 @@ export function computeYogasAndDoshas(
       ? 'चंद्र से प्रमुख भावों पर शनि का गोचर धैर्य, अनुशासन और कर्मनिष्ठा की परीक्षा लेता है; सतत परिश्रम से स्थायी सफलता मिलती है।'
       : 'वर्तमान में आप शनि की साढ़ेसाती और ढैय्या के प्रभाव से पूर्णतः मुक्त हैं।',
     remedy: ssPresent ? getSadeSatiDhaiyaRemedy(ssPhase, ssPhaseHi, satFromNatalMoon) : undefined,
+    transitTiming: ssTransitTiming,
   });
 
   // 12. Gandmool Dosha (Exact Nakshatra + Pada + Abhukta Moola Boundary)
@@ -1909,7 +2017,7 @@ export function computeYogasAndDoshas(
     interpretationHi: shrapitPresent
       ? 'शनि–राहु युति धैर्य, नैतिक स्पष्टता और निरंतर कर्म की अपेक्षा रखती है; प्रारंभिक विलंब के पश्चात स्थायी उपलब्धि प्रदान करती है।'
       : 'कुंडली में शनि–राहु श्रापित दोष उपस्थित नहीं है।',
-    remedy: shrapitPresent && !shrapitCancelled ? getShrapitDoshaRemedy() : undefined,
+    remedy: shrapitPresent ? getShrapitDoshaRemedy() : undefined,
   });
 
   // 15. Guru Chandal Yoga (Exact Degree Orb)
@@ -1959,7 +2067,7 @@ export function computeYogasAndDoshas(
     interpretationHi: guruChandal
       ? 'यह पारंपरिक ज्ञान को अपरंपरागत चिंतन से जोड़ता है; सद्गुरु के मार्गदर्शन व नैतिकता से मौलिक सफलता देता है।'
       : 'बृहस्पति राहु–केतु युति से पूर्णतः स्वतंत्र हैं।',
-    remedy: guruChandal && !gcCancelled ? getGuruChandalRemedy() : undefined,
+    remedy: guruChandal ? getGuruChandalRemedy() : undefined,
   });
 
   // 16. Pitra Dosha — Multi-Pillar Classical Calibration (9th House, 9th Lord, Sun/Moon Nodal Affliction)
@@ -2039,7 +2147,7 @@ export function computeYogasAndDoshas(
       : pitraDosha
       ? 'यह पूर्वजों के प्रति कर्तव्य, तर्पण व परिवार के दायित्व को दर्शाता है; शास्त्रीय पितृ शांति से बाधाएँ दूर होती हैं।'
       : 'कुंडली में कोई प्रमुख पितृ दोष नहीं बनता।',
-    remedy: pitraDosha && !pitraCancelled ? getPitraDoshaRemedy() : undefined,
+    remedy: pitraDosha ? getPitraDoshaRemedy() : undefined,
   });
 
   return items;

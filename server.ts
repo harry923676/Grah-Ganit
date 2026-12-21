@@ -117,7 +117,7 @@ function validateProfileBody(body: unknown): { ok: true; data: ProfileInput } | 
   const name = typeof b.name === 'string' ? b.name.trim().slice(0, 120) : '';
   const birthDate = typeof b.birthDate === 'string' ? b.birthDate.trim() : '';
   const rawTime = typeof b.birthTime === 'string' ? b.birthTime.trim() : '';
-  const placeName = typeof b.placeName === 'string' ? b.placeName.trim().slice(0, 140) : '';
+  const placeName = typeof b.placeName === 'string' ? b.placeName.trim().slice(0, 160) : '';
   const timezone = typeof b.timezone === 'string' ? b.timezone.trim().slice(0, 80) : 'Asia/Kolkata';
   const latitude = Number(b.latitude);
   const longitude = Number(b.longitude);
@@ -694,6 +694,365 @@ async function fetchGoogleReverseGeocode(
 
   return {};
 }
+
+function formatPlaceDisplayLabel(displayName: string | undefined, formattedAddress: string | undefined): string {
+  const dn = (displayName || '').trim();
+  const fa = (formattedAddress || '').trim();
+  if (dn && fa) {
+    const dnLower = dn.toLowerCase();
+    const faLower = fa.toLowerCase();
+    if (faLower.startsWith(dnLower) || faLower.includes(dnLower)) {
+      return fa.slice(0, 160);
+    }
+    return `${dn}, ${fa}`.slice(0, 160);
+  }
+  return (fa || dn).slice(0, 160);
+}
+
+app.post('/api/location/autocomplete', async (req, res) => {
+  const rawInput = typeof req.body?.input === 'string' ? req.body.input.trim().slice(0, 200) : '';
+  if (rawInput.length < 1) {
+    res.json({ suggestions: [] });
+    return;
+  }
+  const lang = req.body?.languageCode === 'hi' ? 'hi' : 'en';
+  const sessionToken =
+    typeof req.body?.sessionToken === 'string' && /^[a-zA-Z0-9_-]{8,128}$/.test(req.body.sessionToken)
+      ? req.body.sessionToken
+      : undefined;
+
+  const mapsKey = process.env.GOOGLE_MAPS_API_KEY || process.env.VITE_GOOGLE_MAPS_API_KEY;
+  if (!mapsKey) {
+    res.json({ suggestions: [], source: 'fallback' });
+    return;
+  }
+
+  try {
+    const bodyPayload: Record<string, unknown> = {
+      input: rawInput,
+      languageCode: lang,
+      regionCode: 'in',
+    };
+    if (sessionToken) {
+      bodyPayload.sessionToken = sessionToken;
+    }
+
+    const apiRes = await fetch('https://places.googleapis.com/v1/places:autocomplete', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Goog-Api-Key': mapsKey,
+        'X-Goog-FieldMask':
+          'suggestions.placePrediction.placeId,suggestions.placePrediction.text.text,suggestions.placePrediction.structuredFormat,suggestions.placePrediction.types',
+        'X-Goog-Maps-Solution-ID': GMP_ATTRIBUTION_ID,
+      },
+      body: JSON.stringify(bodyPayload),
+    });
+
+    const data = (await apiRes.json().catch(() => null)) as {
+      suggestions?: Array<{
+        placePrediction?: {
+          placeId?: string;
+          text?: { text?: string };
+          structuredFormat?: {
+            mainText?: { text?: string };
+            secondaryText?: { text?: string };
+          };
+          types?: string[];
+        };
+      }>;
+      error?: { status?: string; message?: string };
+    } | null;
+
+    if (apiRes.status === 429 || data?.error?.status === 'RESOURCE_EXHAUSTED') {
+      res.status(429).json({ error: 'RESOURCE_EXHAUSTED', quotaExceeded: true });
+      return;
+    }
+
+    if (!apiRes.ok) {
+      res.status(apiRes.status).json({
+        error: data?.error?.status || 'PLACES_AUTOCOMPLETE_ERROR',
+        message: data?.error?.message || 'Unable to query Google Places Autocomplete.',
+      });
+      return;
+    }
+
+    const suggestions = (data?.suggestions ?? [])
+      .map((s) => s.placePrediction)
+      .filter((p): p is NonNullable<typeof p> => Boolean(p && p.placeId))
+      .map((p) => {
+        const fullText = p.text?.text || '';
+        const mainText = p.structuredFormat?.mainText?.text || fullText;
+        const secondaryText = p.structuredFormat?.secondaryText?.text || '';
+        return {
+          placeId: p.placeId!,
+          mainText,
+          secondaryText,
+          fullText: fullText || [mainText, secondaryText].filter(Boolean).join(', '),
+          types: Array.isArray(p.types) ? p.types : [],
+        };
+      });
+
+    res.json({ suggestions, source: 'google_places_new' });
+  } catch (error) {
+    console.error('POST /api/location/autocomplete error:', error);
+    res.status(502).json({ error: 'PLACES_AUTOCOMPLETE_FAILED' });
+  }
+});
+
+app.get('/api/location/place', async (req, res) => {
+  const placeId = typeof req.query.placeId === 'string' ? req.query.placeId.trim() : '';
+  if (!/^[a-zA-Z0-9_+=.-]{3,240}$/.test(placeId) || placeId.includes('..')) {
+    res.status(400).json({ error: 'Valid Google Place ID is required.' });
+    return;
+  }
+  const lang = req.query.languageCode === 'hi' ? 'hi' : 'en';
+  const sessionToken =
+    typeof req.query.sessionToken === 'string' && /^[a-zA-Z0-9_-]{8,128}$/.test(req.query.sessionToken)
+      ? req.query.sessionToken
+      : undefined;
+
+  const mapsKey = process.env.GOOGLE_MAPS_API_KEY || process.env.VITE_GOOGLE_MAPS_API_KEY;
+  if (!mapsKey) {
+    res.status(503).json({ error: 'Google Maps API key is not configured.' });
+    return;
+  }
+
+  try {
+    const url = new URL(`https://places.googleapis.com/v1/places/${encodeURIComponent(placeId)}`);
+    url.searchParams.set('languageCode', lang);
+    url.searchParams.set('regionCode', 'in');
+    if (sessionToken) {
+      url.searchParams.set('sessionToken', sessionToken);
+    }
+
+    const apiRes = await fetch(url.toString(), {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Goog-Api-Key': mapsKey,
+        'X-Goog-FieldMask': 'id,displayName,formattedAddress,location',
+        'X-Goog-Maps-Solution-ID': GMP_ATTRIBUTION_ID,
+      },
+    });
+
+    const data = (await apiRes.json().catch(() => null)) as {
+      id?: string;
+      displayName?: { text?: string };
+      formattedAddress?: string;
+      location?: { latitude?: number; longitude?: number };
+      error?: { status?: string; message?: string };
+    } | null;
+
+    if (apiRes.status === 429 || data?.error?.status === 'RESOURCE_EXHAUSTED') {
+      res.status(429).json({ error: 'RESOURCE_EXHAUSTED', quotaExceeded: true });
+      return;
+    }
+
+    if (!apiRes.ok) {
+      res.status(apiRes.status).json({
+        error: data?.error?.status || 'PLACE_DETAILS_ERROR',
+        message: data?.error?.message || 'Unable to fetch place details.',
+      });
+      return;
+    }
+
+    const lat = Number(data?.location?.latitude);
+    const lng = Number(data?.location?.longitude);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+      res.status(404).json({ error: 'Selected place did not include geographic coordinates.' });
+      return;
+    }
+
+    const latitude = Number(lat.toFixed(4));
+    const longitude = Number(lng.toFixed(4));
+    const tz = await fetchGoogleTimezone(latitude, longitude, Math.floor(Date.now() / 1000), mapsKey);
+    if (tz.quotaExceeded) {
+      res.status(429).json({ error: 'RESOURCE_EXHAUSTED', quotaExceeded: true });
+      return;
+    }
+
+    const placeName = formatPlaceDisplayLabel(data?.displayName?.text, data?.formattedAddress);
+    res.json({
+      placeId: data?.id || placeId,
+      placeName: placeName || `${latitude.toFixed(4)}°, ${longitude.toFixed(4)}°`,
+      displayName: data?.displayName?.text || '',
+      formattedAddress: data?.formattedAddress || '',
+      latitude,
+      longitude,
+      timezone: tz.timeZoneId ?? null,
+    });
+  } catch (error) {
+    console.error('GET /api/location/place error:', error);
+    res.status(502).json({ error: 'PLACE_DETAILS_FAILED' });
+  }
+});
+
+app.post('/api/location/search', async (req, res) => {
+  const rawQuery = typeof req.body?.query === 'string' ? req.body.query.trim().slice(0, 200) : '';
+  if (rawQuery.length < 2) {
+    res.json({ places: [] });
+    return;
+  }
+  const lang = req.body?.languageCode === 'hi' ? 'hi' : 'en';
+  const mapsKey = process.env.GOOGLE_MAPS_API_KEY || process.env.VITE_GOOGLE_MAPS_API_KEY;
+  if (!mapsKey) {
+    res.json({ places: [], source: 'fallback' });
+    return;
+  }
+
+  // Handle explicit "lat, lng" input via Reverse Geocoding + Time Zone
+  const coordMatch = rawQuery.match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/);
+  if (coordMatch) {
+    const lat = Number(coordMatch[1]);
+    const lng = Number(coordMatch[2]);
+    if (Number.isFinite(lat) && lat >= -89.9 && lat <= 89.9 && Number.isFinite(lng) && lng >= -180 && lng <= 180) {
+      try {
+        const [geo, tz] = await Promise.all([
+          fetchGoogleReverseGeocode(lat, lng, lang, mapsKey),
+          fetchGoogleTimezone(lat, lng, Math.floor(Date.now() / 1000), mapsKey),
+        ]);
+        if (geo.quotaExceeded || tz.quotaExceeded) {
+          res.status(429).json({ error: 'RESOURCE_EXHAUSTED', quotaExceeded: true });
+          return;
+        }
+        const roundedLat = Number(lat.toFixed(4));
+        const roundedLng = Number(lng.toFixed(4));
+        const label = (geo.formattedAddress || geo.placeName || `Coordinates (${roundedLat}°, ${roundedLng}°)`).slice(0, 160);
+        res.json({
+          places: [
+            {
+              placeId: `coords:${roundedLat},${roundedLng}`,
+              mainText: geo.placeName || `${roundedLat}°, ${roundedLng}°`,
+              secondaryText: geo.formattedAddress || '',
+              fullText: label,
+              latitude: roundedLat,
+              longitude: roundedLng,
+              timezone: tz.timeZoneId ?? null,
+            },
+          ],
+          source: 'google_coordinates',
+        });
+        return;
+      } catch (error) {
+        console.error('POST /api/location/search coords error:', error);
+      }
+    }
+  }
+
+  try {
+    const textRes = await fetch('https://places.googleapis.com/v1/places:searchText', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Goog-Api-Key': mapsKey,
+        'X-Goog-FieldMask': 'places.id,places.displayName,places.formattedAddress,places.location',
+        'X-Goog-Maps-Solution-ID': GMP_ATTRIBUTION_ID,
+      },
+      body: JSON.stringify({
+        textQuery: rawQuery,
+        languageCode: lang,
+        regionCode: 'in',
+        pageSize: 8,
+      }),
+    });
+
+    const textData = (await textRes.json().catch(() => null)) as {
+      places?: Array<{
+        id?: string;
+        displayName?: { text?: string };
+        formattedAddress?: string;
+        location?: { latitude?: number; longitude?: number };
+      }>;
+      error?: { status?: string; message?: string };
+    } | null;
+
+    if (textRes.status === 429 || textData?.error?.status === 'RESOURCE_EXHAUSTED') {
+      res.status(429).json({ error: 'RESOURCE_EXHAUSTED', quotaExceeded: true });
+      return;
+    }
+
+    if (textRes.ok && Array.isArray(textData?.places) && textData.places.length > 0) {
+      const places = textData.places
+        .filter((p) => Number.isFinite(p.location?.latitude) && Number.isFinite(p.location?.longitude))
+        .map((p) => {
+          const lat = Number(Number(p.location!.latitude).toFixed(4));
+          const lng = Number(Number(p.location!.longitude).toFixed(4));
+          const mainText = p.displayName?.text || p.formattedAddress || rawQuery;
+          const secondaryText = p.formattedAddress && p.formattedAddress !== mainText ? p.formattedAddress : '';
+          return {
+            placeId: p.id || `${lat},${lng}`,
+            mainText,
+            secondaryText,
+            fullText: formatPlaceDisplayLabel(p.displayName?.text, p.formattedAddress),
+            latitude: lat,
+            longitude: lng,
+          };
+        });
+      res.json({ places, source: 'google_places_text' });
+      return;
+    }
+
+    // Fallback to Geocoding API for street addresses, postal codes, or Plus Codes
+    const geoUrl = new URL('https://maps.googleapis.com/maps/api/geocode/json');
+    geoUrl.searchParams.set('address', rawQuery);
+    geoUrl.searchParams.set('language', lang);
+    geoUrl.searchParams.set('region', 'in');
+    geoUrl.searchParams.set('key', mapsKey);
+    geoUrl.searchParams.set('solution_id', GMP_ATTRIBUTION_ID);
+
+    const geoRes = await fetch(geoUrl.toString(), {
+      method: 'GET',
+      headers: {
+        'X-Goog-Maps-Solution-ID': GMP_ATTRIBUTION_ID,
+      },
+    });
+
+    if (geoRes.status === 429) {
+      res.status(429).json({ error: 'RESOURCE_EXHAUSTED', quotaExceeded: true });
+      return;
+    }
+
+    const geoData = (await geoRes.json().catch(() => null)) as {
+      status?: string;
+      results?: Array<{
+        place_id?: string;
+        formatted_address?: string;
+        geometry?: { location?: { lat?: number; lng?: number } };
+      }>;
+    } | null;
+
+    if (geoData?.status === 'OVER_QUERY_LIMIT') {
+      res.status(429).json({ error: 'RESOURCE_EXHAUSTED', quotaExceeded: true });
+      return;
+    }
+
+    const geoPlaces = (geoData?.results ?? [])
+      .filter((r) => Number.isFinite(r.geometry?.location?.lat) && Number.isFinite(r.geometry?.location?.lng))
+      .slice(0, 8)
+      .map((r) => {
+        const lat = Number(Number(r.geometry!.location!.lat).toFixed(4));
+        const lng = Number(Number(r.geometry!.location!.lng).toFixed(4));
+        const addr = (r.formatted_address || rawQuery).slice(0, 160);
+        const commaIdx = addr.indexOf(',');
+        const mainText = commaIdx > 0 ? addr.slice(0, commaIdx) : addr;
+        const secondaryText = commaIdx > 0 ? addr.slice(commaIdx + 1).trim() : '';
+        return {
+          placeId: r.place_id || `${lat},${lng}`,
+          mainText,
+          secondaryText,
+          fullText: addr,
+          latitude: lat,
+          longitude: lng,
+        };
+      });
+
+    res.json({ places: geoPlaces, source: 'google_geocoding' });
+  } catch (error) {
+    console.error('POST /api/location/search error:', error);
+    res.status(502).json({ error: 'TEXT_SEARCH_FAILED' });
+  }
+});
 
 app.get('/api/location/timezone', async (req, res) => {
   const lat = Number(req.query.lat);

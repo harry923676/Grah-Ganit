@@ -148,6 +148,10 @@
           "type": "string",
           "maxLength": 200
         },
+        "doshaRituals": {
+          "type": "object",
+          "description": "Optional map keyed by canonical Dosha IDs tracking performed Shanti rituals, YYYY-MM-DD dates, remarks, and timestamps."
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time"
@@ -310,7 +314,7 @@
         },
         "layoutWidgets": {
           "type": "array",
-          "description": "Bounded list of allowed widget identifiers (max 12)."
+          "description": "Bounded list of allowed Studio worksheet widget identifiers including MARRIAGE_TIMING (max 12)."
         },
         "createdAt": {
           "type": "string",

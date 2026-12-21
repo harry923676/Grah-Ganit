@@ -4,6 +4,7 @@ import { formatDisplayDate, formatDMS, formatHoursHMS, formatUtcToLocalTime } fr
 import { DIVISIONAL_META, RASHIS, SEVEN_PLANETS } from '../engine/constants.ts';
 import type {
   DivisionalCode,
+  DoshaRitualRecord,
   KundaliBundle,
   LanguageCode,
   MangalDoshaSchool,
@@ -33,6 +34,9 @@ interface VedicModuleProps {
   language: LanguageCode;
   view: 'basic' | 'planets' | 'divisionals' | 'strengths' | 'yogas';
   onChangeMangalSchool?: (school: MangalDoshaSchool) => void;
+  onSaveDoshaRitual?: (doshaId: string, record: DoshaRitualRecord) => Promise<void> | void;
+  userEmail?: string | null;
+  isProfileSaved?: boolean;
 }
 
 export const VedicModules: React.FC<VedicModuleProps> = ({
@@ -40,6 +44,9 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
   language,
   view,
   onChangeMangalSchool,
+  onSaveDoshaRitual,
+  userEmail,
+  isProfileSaved,
 }) => {
   const [selectedHouse, setSelectedHouse] = useState<number | null>(null);
   const [selectedDiv, setSelectedDiv] = useState<DivisionalCode>('D9');
@@ -1017,12 +1024,47 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
                   </div>
                 )}
 
-              {/* Authentic Permanent Shastric Remedy for Active Doshas or Bhanga Reassurance */}
+              {y.present && y.transitTiming && (
+                <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-3 rounded-xl border border-amber-600/25 dark:border-amber-400/25 bg-amber-500/[0.06]">
+                  <div>
+                    <div className="text-[11px] font-medium text-zinc-600 dark:text-zinc-400">
+                      {isHi ? y.transitTiming.phaseEndLabelHi : y.transitTiming.phaseEndLabelEn}
+                    </div>
+                    <div className="text-sm font-mono tabular-nums font-semibold text-zinc-950 dark:text-zinc-50 mt-0.5">
+                      {y.transitTiming.phaseEndDateTimeLocal}
+                    </div>
+                  </div>
+                  {y.transitTiming.fullEndDateTimeLocal && (
+                    <div>
+                      <div className="text-[11px] font-medium text-zinc-600 dark:text-zinc-400">
+                        {isHi ? y.transitTiming.fullEndLabelHi : y.transitTiming.fullEndLabelEn}
+                      </div>
+                      <div className="text-sm font-mono tabular-nums font-semibold text-amber-800 dark:text-amber-300 mt-0.5">
+                        {y.transitTiming.fullEndDateTimeLocal}
+                      </div>
+                    </div>
+                  )}
+                  {y.transitTiming.timezoneLabel && (
+                    <div className="sm:col-span-2 text-[11px] text-zinc-500 dark:text-zinc-400">
+                      {isHi
+                        ? `सटीक वक्री-समायोजित शनि राशि निकास समय (${y.transitTiming.timezoneLabel})`
+                        : `Retrograde-adjusted final sidereal Saturn ingress (${y.transitTiming.timezoneLabel})`}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Authentic Permanent Shastric Remedy + Ritual Checkpoint & Outcomes for Active Doshas */}
               {y.category === 'Dosha' && y.present && (
                 <DoshaRemedyCard
+                  dosha={y}
                   remedy={y.remedy}
                   cancelled={Boolean(y.cancelled)}
                   language={language}
+                  ritualRecord={bundle.input.doshaRituals?.[y.id]}
+                  onSaveRitual={onSaveDoshaRitual}
+                  userEmail={userEmail}
+                  isProfileSaved={isProfileSaved}
                 />
               )}
 

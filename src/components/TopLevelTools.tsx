@@ -288,7 +288,7 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
                 compact
                 value={data.placeName}
                 language={language}
-                placeholder={isHi ? `जन्म स्थान (${data.placeName})...` : `Birthplace (${data.placeName})...`}
+                placeholder={isHi ? `गाँव, शहर या पता (${data.placeName})...` : `Search village, city, hospital (${data.placeName})...`}
                 onSelect={(loc) => {
                   setter({
                     ...data,
@@ -558,7 +558,7 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
                 compact
                 value={panLocation.placeName}
                 language={language}
-                placeholder={isHi ? `पंचांग स्थान (${panLocation.placeName})...` : `Panchang city (${panLocation.placeName})...`}
+                placeholder={isHi ? `गाँव, शहर, पता या स्थान (${panLocation.placeName})...` : `Search village, city, address (${panLocation.placeName})...`}
                 onSelect={(loc) => setPanLocation(loc)}
               />
               <div className="text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400 mt-1">
@@ -1042,6 +1042,8 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
               <li><strong className="text-zinc-950 dark:text-white">POST /api/calc/match</strong> — 36-Guna Ashtakoota Milan & Dosha cancellation</li>
               <li><strong className="text-zinc-950 dark:text-white">POST /api/calc/panchang</strong> — Sunrise Panchang, Muhurat & Gochara transits</li>
               <li><strong className="text-zinc-950 dark:text-white">GET /api/calc/validate</strong> — Executes 1,038-case validation suite</li>
+              <li><strong className="text-zinc-950 dark:text-white">POST /api/location/autocomplete</strong> — Server-side Google Maps Places API (New) Autocomplete proxy covering all villages, addresses, landmarks & cities</li>
+              <li><strong className="text-zinc-950 dark:text-white">GET /api/location/place & POST /api/location/search</strong> — Place Details (New), Text Search (New), and Geocoding fallback with IANA Time Zone resolution</li>
               <li><strong className="text-zinc-950 dark:text-white">GET /api/location/reverse</strong> — Server-side Google Maps Geocoding v4 + Time Zone API proxy for live GPS detection</li>
               <li><strong className="text-zinc-950 dark:text-white">GET /api/location/timezone</strong> — Server-side Google Maps Time Zone API proxy for IANA timezone resolution</li>
               <li><strong className="text-zinc-950 dark:text-white">POST /api/predictions/explain</strong> — Optional server-side rule summarizer</li>
@@ -1051,7 +1053,7 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
             <h3 className="font-serif text-lg sm:text-xl font-semibold text-zinc-950 dark:text-zinc-50">
               {isHi ? 'उपयोगकर्ता मार्गदर्शिका' : 'User & Administrator Notes'}
             </h3>
-            <p><strong className="text-zinc-900 dark:text-zinc-100">1. {isHi ? 'जन्म स्थान व लाइव GPS:' : 'Live Birthplace & GPS Lookup:'}</strong> {isHi ? 'नई कुंडली या मिलान/पंचांग में किसी भी शहर/गाँव को खोजें या लाइव GPS से अक्षांश, देशांतर व समय-क्षेत्र स्वतः भरें।' : 'Click New Chart (or open Matchmaking / Panchang) to search any city, town, or village via Google Maps Places API (New) or detect your current location via Live GPS with automatic coordinates and IANA timezone resolution.'}</p>
+            <p><strong className="text-zinc-900 dark:text-zinc-100">1. {isHi ? 'जन्म स्थान व लाइव GPS:' : 'Live Birthplace & GPS Lookup:'}</strong> {isHi ? 'नई कुंडली या मिलान/पंचांग में किसी भी गाँव, शहर, अस्पताल, पते या स्थल को Google Maps से खोजें या लाइव GPS से अक्षांश, देशांतर व समय-क्षेत्र स्वतः भरें।' : 'Click New Chart (or open Matchmaking / Panchang) to search any village, city, hospital, street address, or landmark via Google Maps Places API (New) & Geocoding (India prioritized, worldwide coverage) or detect your current location via Live GPS with automatic coordinates and IANA timezone resolution.'}</p>
             <p><strong className="text-zinc-900 dark:text-zinc-100">2. {isHi ? 'Firebase क्लाउड सिंक:' : 'Firebase Firestore Sync:'}</strong> {isHi ? 'Google से साइन इन करके अपनी कुंडलियाँ, मिलान रिपोर्ट और वर्कशीट सुरक्षित रखें।' : 'Sign in with Google inside the New Chart drawer to sync saved Kundalis, matchmaking reports, custom studio worksheets, and calculation preferences in real time across devices via Firebase Firestore.'}</p>
             <p><strong className="text-zinc-900 dark:text-zinc-100">3. {isHi ? 'भाषा व चार्ट शैली:' : 'Switching Conventions:'}</strong> {isHi ? 'ऊपरी पट्टी से उत्तर/दक्षिण/पूर्व भारतीय चार्ट, अयनांश, हिन्दी/अंग्रेज़ी भाषा और लाइट/डार्क थीम तुरंत बदलें।' : 'Use the workspace utility bar to switch between North, South, and East Indian layouts, Ayanamsas (Lahiri, KP Old/New/Khullar, Raman, Sayana), English/Hindi, and Light/Dark themes in real time.'}</p>
             <p><strong className="text-zinc-900 dark:text-zinc-100">4. {isHi ? 'पीडीएफ जन्म पत्रिका:' : 'Direct PDF Janma Patrika:'}</strong> {isHi ? 'बाईं सूची से "प्रिंट / पीडीएफ रिपोर्ट" चुनें और "पीडीएफ डाउनलोड करें" पर क्लिक कर संपूर्ण जन्म पत्रिका सहेजें।' : 'Navigate to Print / PDF Dossier in the left sidebar and click Download PDF to save a multi-page archival Janma Patrika with charts, Dashas, Doshas, and Shastric remedies.'}</p>

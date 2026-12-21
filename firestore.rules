@@ -75,6 +75,46 @@ service cloud.firestore {
       return val is number && (val == 360 || val == 365.25 || (val >= 365.242 && val <= 365.243));
     }
 
+    function isValidDoshaRitualEntry(rituals, key) {
+      return !(key in rituals) || (
+        rituals[key] is map
+        && rituals[key].keys().hasAll(['performed', 'performedDate', 'remarks', 'updatedAt'])
+        && rituals[key].keys().hasOnly(['performed', 'performedDate', 'remarks', 'updatedAt'])
+        && rituals[key].performed is bool
+        && rituals[key].performedDate is string
+        && rituals[key].performedDate.size() <= 10
+        && (rituals[key].performedDate == '' || isValidDateStr(rituals[key].performedDate))
+        && rituals[key].remarks is string
+        && rituals[key].remarks.size() <= 1000
+        && rituals[key].updatedAt is string
+        && rituals[key].updatedAt.size() <= 40
+      );
+    }
+
+    function isValidDoshaRitualsMap(rituals) {
+      return rituals is map
+        && rituals.keys().hasOnly([
+          'DOSHA-KEMA-12',
+          'DOSHA-MANGAL-13',
+          'DOSHA-KSD-14',
+          'DOSHA-GC-15',
+          'DOSHA-PITRA-16',
+          'DOSHA-SADESATI-17',
+          'DOSHA-GANDMOOL-18',
+          'DOSHA-GRAHAN-19',
+          'DOSHA-SHRAPIT-20'
+        ])
+        && isValidDoshaRitualEntry(rituals, 'DOSHA-KEMA-12')
+        && isValidDoshaRitualEntry(rituals, 'DOSHA-MANGAL-13')
+        && isValidDoshaRitualEntry(rituals, 'DOSHA-KSD-14')
+        && isValidDoshaRitualEntry(rituals, 'DOSHA-GC-15')
+        && isValidDoshaRitualEntry(rituals, 'DOSHA-PITRA-16')
+        && isValidDoshaRitualEntry(rituals, 'DOSHA-SADESATI-17')
+        && isValidDoshaRitualEntry(rituals, 'DOSHA-GANDMOOL-18')
+        && isValidDoshaRitualEntry(rituals, 'DOSHA-GRAHAN-19')
+        && isValidDoshaRitualEntry(rituals, 'DOSHA-SHRAPIT-20');
+    }
+
     // ---------- VALIDATION BLUEPRINTS (ANTI-UPDATE-GAP) ----------
 
     function isValidUserAccount(data) {
@@ -115,7 +155,7 @@ service cloud.firestore {
           'ownerId', 'name', 'gender', 'birthDate', 'birthTime',
           'placeName', 'latitude', 'longitude', 'timezone', 'utcOffsetMinutes',
           'ayanamsa', 'houseSystem', 'nodeMode',
-          'notes', 'tags', 'createdAt', 'updatedAt'
+          'notes', 'tags', 'doshaRituals', 'createdAt', 'updatedAt'
         ])
         && isValidId(data.ownerId)
         && data.ownerId == request.auth.uid
@@ -133,6 +173,7 @@ service cloud.firestore {
         && isValidNodeMode(data.nodeMode)
         && data.notes is string && data.notes.size() <= 2000
         && data.tags is string && data.tags.size() <= 200
+        && (!('doshaRituals' in data) || isValidDoshaRitualsMap(data.doshaRituals))
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -183,7 +224,7 @@ service cloud.firestore {
         && data.layoutWidgets.size() <= 12
         && data.layoutWidgets[0] is string
         && data.layoutWidgets.hasOnly([
-          'D1', 'D9', 'D10', 'CHANDRA', 'BHAVA', 'PLANETS', 'DASHAS', 'KP_CUSPS', 'SAV'
+          'D1', 'D9', 'D10', 'CHANDRA', 'BHAVA', 'PLANETS', 'DASHAS', 'KP_CUSPS', 'SAV', 'MARRIAGE_TIMING'
         ])
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
@@ -246,12 +287,16 @@ service cloud.firestore {
           && incoming().updatedAt == request.time
           && parentUserExists(userId)
           && (
-            // Action: Edit birth chart details & calculation settings
+            // Action: Edit birth chart details, calculation settings & optional rituals
             incoming().diff(existing()).affectedKeys().hasOnly([
               'name', 'gender', 'birthDate', 'birthTime',
               'placeName', 'latitude', 'longitude', 'timezone', 'utcOffsetMinutes',
               'ayanamsa', 'houseSystem', 'nodeMode',
-              'notes', 'tags', 'updatedAt'
+              'notes', 'tags', 'doshaRituals', 'updatedAt'
+            ]) ||
+            // Action: Record performed Dosha Shanti ritual & remarks
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'doshaRituals', 'updatedAt'
             ])
           );
 

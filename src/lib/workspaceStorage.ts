@@ -10,6 +10,7 @@ import type {
   MangalDoshaSchool,
   NodeMode,
 } from '../engine/types.ts';
+import { sanitizeDoshaRituals } from './doshaRitualUtils.ts';
 import type { ResolvedLocation } from '../components/LiveLocationInput.tsx';
 
 export type TopSectionId = 'kundali' | 'matchmaking' | 'panchang' | 'knowledge' | 'validation';
@@ -235,6 +236,7 @@ function sanitizeBirthInput(raw: unknown, fallback: BirthInput): BirthInput {
     notes: typeof obj.notes === 'string' ? obj.notes : undefined,
     tags: typeof obj.tags === 'string' ? obj.tags : undefined,
     isPrimary: typeof obj.isPrimary === 'boolean' ? obj.isPrimary : undefined,
+    doshaRituals: sanitizeDoshaRituals(obj.doshaRituals),
   };
 }
 

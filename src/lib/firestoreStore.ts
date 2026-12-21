@@ -14,7 +14,16 @@ import {
   where,
   type Unsubscribe,
 } from 'firebase/firestore';
-import type { AyanamsaId, BirthInput, CalculationSettings, ChartStyle, HouseSystemId, LanguageCode } from '../engine/types.ts';
+import type {
+  AyanamsaId,
+  BirthInput,
+  CalculationSettings,
+  ChartStyle,
+  DoshaRitualRecord,
+  HouseSystemId,
+  LanguageCode,
+} from '../engine/types.ts';
+import { sanitizeDoshaRituals } from './doshaRitualUtils.ts';
 import { db, handleFirestoreError, OperationType } from './firebase.ts';
 
 // Blueprint-synchronized validation constants (matching firebase-blueprint.json & firestore.rules)
@@ -39,6 +48,7 @@ const VALID_WIDGETS = new Set([
   'DASHAS',
   'KP_CUSPS',
   'SAV',
+  'MARRIAGE_TIMING',
 ]);
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
@@ -122,6 +132,7 @@ function sanitizeBirthFields(input: BirthInput) {
     rawOffset !== null && Number.isFinite(rawOffset) && Math.abs(rawOffset) <= 840 ? rawOffset : null;
   const notes = (input.notes || '').slice(0, 2000);
   const tags = (input.tags || '').slice(0, 200);
+  const doshaRituals = sanitizeDoshaRituals(input.doshaRituals);
 
   return {
     name,
@@ -135,6 +146,7 @@ function sanitizeBirthFields(input: BirthInput) {
     utcOffsetMinutes,
     notes,
     tags,
+    ...(doshaRituals ? { doshaRituals } : {}),
   };
 }
 
@@ -269,6 +281,7 @@ export function subscribeProfiles(
           nodeMode: data.nodeMode === 'mean' ? 'mean' : 'true',
           notes: String(data.notes ?? ''),
           tags: String(data.tags ?? ''),
+          doshaRituals: sanitizeDoshaRituals(data.doshaRituals),
           updatedAt: timestampToIso(data.updatedAt),
         };
       });
@@ -326,6 +339,23 @@ export async function saveKundaliProfile(
     return docRef.id;
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, colPath);
+  }
+}
+
+export async function saveDoshaRitualsToProfile(
+  uid: string,
+  profileId: string,
+  rituals: Record<string, DoshaRitualRecord>,
+): Promise<void> {
+  const path = `users/${uid}/profiles/${profileId}`;
+  const clean = sanitizeDoshaRituals(rituals) ?? {};
+  try {
+    await updateDoc(doc(db, 'users', uid, 'profiles', profileId), {
+      doshaRituals: clean,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
   }
 }
 

@@ -1,3 +1,4 @@
+import { formatDisplayDate } from './astronomy.ts';
 import { NAKSHATRAS, PLANET_META, RASHIS } from './constants.ts';
 import type {
   AshtakavargaResult,
@@ -6,6 +7,7 @@ import type {
   DivisionalChart,
   DivisionalCode,
   KPData,
+  MarriageTimingAnalysis,
   PlanetPosition,
   PredictionRule,
   SevenPlanetId,
@@ -60,8 +62,9 @@ export function runDeterministicPredictions(params: {
   yogas: YogaDoshaItem[];
   dashas: DashaSummary;
   kp: KPData;
+  marriageTiming?: MarriageTimingAnalysis;
 }): PredictionRule[] {
-  const { astro, vedicPlanets, divisionals, shadbala, ashtakavarga, yogas, dashas, kp } = params;
+  const { astro, vedicPlanets, divisionals, shadbala, ashtakavarga, yogas, dashas, kp, marriageTiming } = params;
   const ascSign = Math.floor(astro.ascendantSidereal / 30) % 12;
 
   const getP = (id: VedicPlanetId) => vedicPlanets.find((p) => p.id === id)!;
@@ -179,13 +182,30 @@ export function runDeterministicPredictions(params: {
   const mangal = yogas.find((y) => y.id === 'DOSHA-MANGAL-13')!;
   const marHits = [2, 7, 11].filter((h) => kp7Houses.includes(h));
 
+  const topWin = marriageTiming?.windows
+    ? [...marriageTiming.windows].sort((a, b) => b.score - a.score).slice(0, 3)
+    : [];
+  const topYearsLabel = marriageTiming?.topYears?.length ? marriageTiming.topYears.join(', ') : '';
+  const topWindowsTextEn = topWin.length
+    ? ` Peak supportive Dasha & Gochara windows (age 18–50): ${topWin
+        .map((w) => `${w.mahadasha}–${w.antardasha} (${formatDisplayDate(w.startDate)} to ${formatDisplayDate(w.endDate)})`)
+        .join('; ')}. Standout years: ${topYearsLabel}.`
+    : '';
+  const topWindowsTextHi = topWin.length
+    ? ` आयु 18–50 के बीच सर्वाधिक सहायक विवाह दशा व गोचर अवधि: ${topWin
+        .map((w) => `${pHi(w.mahadasha)}–${pHi(w.antardasha)} (${formatDisplayDate(w.startDate)} से ${formatDisplayDate(w.endDate)})`)
+        .join('; ')}। प्रमुख वर्ष: ${topYearsLabel}।`
+    : '';
+
   rules.push({
     ruleId: 'PRED-MAR-004',
     sourceRef: 'BPHS Ch. 18 (Kalatra Bhava); Phaladeepika Ch. 11; KP Marriage Rules',
     category: 'Marriage & Relationships',
     title: `Partnership Dynamics via 7th Lord ${seventhLord.id}, Venus & Navamsha`,
     priority: 94,
-    timePeriod: `Key milestones during ${seventhLord.id}, Venus, or ${kp7Sub} periods`,
+    timePeriod: topYearsLabel
+      ? `Peak marriage years: ${topYearsLabel} (${seventhLord.id} / Venus / ${kp7Sub})`
+      : `Key milestones during ${seventhLord.id}, Venus, or ${kp7Sub} periods`,
     conditionsSummary: `7th Lord ${seventhLord.id} in House ${seventhLord.houseWholeSign} (${seventhLord.dignity}); Venus in House ${venus.houseWholeSign} (${venus.dignity}); D9 7th Lord in ${d9Seventh}; KP 7th Sub Lord ${kp7Sub} -> [${kp7Houses.join(', ')}].`,
     exceptionsChecked: mangal.present
       ? mangal.cancelled
@@ -197,9 +217,10 @@ export function runDeterministicPredictions(params: {
       `7th House SAV: ${savOfHouse(7)} bindus`,
       `Venus dignity: ${venus.dignity} in ${venus.rashiName}`,
       `KP 7th Sub Lord (${kp7Sub}) marriage hits (2,7,11): ${marHits.join(', ') || 'none direct'}`,
+      ...(topYearsLabel ? [`Top marriage years (Age 18–50): ${topYearsLabel}`] : []),
     ],
-    interpretationEn: `Partnership themes are governed by 7th Lord ${seventhLord.id} in House ${seventhLord.houseWholeSign} (${seventhLord.dignity}) and Venus in ${venus.rashiName}. The D9 Navamsha places ${seventhLord.id} in ${d9Seventh}, clarifying long-term marital maturity. KP 7th Cusp Sub Lord ${kp7Sub} signifies houses [${kp7Houses.join(', ')}]. ${marHits.length >= 2 ? 'Clear linkage with houses 2, 7, and 11 indicates strong commitment potential and enduring partnership.' : 'Thoughtful timing and shared values ensure harmonious companionship.'}`,
-    interpretationHi: `सप्तमेश ${pHi(seventhLord.id)} भाव ${seventhLord.houseWholeSign} (${dHi(seventhLord.dignity)}) तथा शुक्र ${rHi(venus.rashiIndex)} राशि में स्थित होकर दांपत्य और साझेदारी का स्वरूप दर्शाते हैं। नवमांश (D9) में सप्तमेश की ${rHi(d9SeventhIdx)} स्थिति और केपी सप्तम उपस्वामी ${pHi(kp7Sub)} (भाव ${kp7Houses.join(', ')}) दीर्घकालिक सामंजस्य के संकेतक हैं।`,
+    interpretationEn: `Partnership themes are governed by 7th Lord ${seventhLord.id} in House ${seventhLord.houseWholeSign} (${seventhLord.dignity}) and Venus in ${venus.rashiName}. The D9 Navamsha places ${seventhLord.id} in ${d9Seventh}, clarifying long-term marital maturity. KP 7th Cusp Sub Lord ${kp7Sub} signifies houses [${kp7Houses.join(', ')}]. ${marHits.length >= 2 ? 'Clear linkage with houses 2, 7, and 11 indicates strong commitment potential and enduring partnership.' : 'Thoughtful timing and shared values ensure harmonious companionship.'}${topWindowsTextEn}`,
+    interpretationHi: `सप्तमेश ${pHi(seventhLord.id)} भाव ${seventhLord.houseWholeSign} (${dHi(seventhLord.dignity)}) तथा शुक्र ${rHi(venus.rashiIndex)} राशि में स्थित होकर दांपत्य और साझेदारी का स्वरूप दर्शाते हैं। नवमांश (D9) में सप्तमेश की ${rHi(d9SeventhIdx)} स्थिति और केपी सप्तम उपस्वामी ${pHi(kp7Sub)} (भाव ${kp7Houses.join(', ')}) दीर्घकालिक सामंजस्य के संकेतक हैं।${topWindowsTextHi}`,
   });
 
   // 5. Finance & Wealth (BPHS Ch. 13 & 22, Dhana Yoga, 2nd & 11th SAV, D2 Hora)

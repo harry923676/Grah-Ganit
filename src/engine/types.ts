@@ -69,6 +69,13 @@ export type DivisionalCode =
   | 'D45'
   | 'D60';
 
+export interface DoshaRitualRecord {
+  performed: boolean;
+  performedDate: string; // YYYY-MM-DD (visually formatted DD:MMM:YYYY)
+  remarks: string;
+  updatedAt: string; // ISO timestamp
+}
+
 export interface BirthInput {
   id?: string;
   name: string;
@@ -83,6 +90,7 @@ export interface BirthInput {
   notes?: string;
   tags?: string;
   isPrimary?: boolean;
+  doshaRituals?: Record<string, DoshaRitualRecord>;
 }
 
 export interface CalculationSettings {
@@ -248,6 +256,22 @@ export interface DoshaRemedy {
   lifestyleNiyamaHi: string;
   scriptureRefEn: string;
   scriptureRefHi: string;
+  reliefFocusEn?: string;
+  reliefFocusHi?: string;
+  outcomesEn?: string[];
+  outcomesHi?: string[];
+}
+
+export interface YogaDoshaTransitTiming {
+  phaseEndDateIso: string; // YYYY-MM-DD
+  phaseEndDateTimeLocal: string; // DD:MMM:YYYY · HH:MM:SS
+  phaseEndLabelEn: string;
+  phaseEndLabelHi: string;
+  fullEndDateIso: string | null; // YYYY-MM-DD
+  fullEndDateTimeLocal: string | null; // DD:MMM:YYYY · HH:MM:SS
+  fullEndLabelEn?: string;
+  fullEndLabelHi?: string;
+  timezoneLabel?: string;
 }
 
 export interface YogaDoshaItem {
@@ -273,6 +297,7 @@ export interface YogaDoshaItem {
   interpretation: string;
   interpretationHi?: string;
   remedy?: DoshaRemedy;
+  transitTiming?: YogaDoshaTransitTiming;
 }
 
 export interface DashaNode {
@@ -559,6 +584,45 @@ export interface PredictionRule {
   supportingFactors: string[];
 }
 
+export interface MarriageTimingWindow {
+  id: string;
+  mahadasha: VedicPlanetId;
+  antardasha: VedicPlanetId;
+  startDate: string; // YYYY-MM-DD
+  endDate: string; // YYYY-MM-DD
+  ageRangeLabel: string;
+  peakYears: number[];
+  score: number; // 0..100
+  strength: 'Prime' | 'Strong' | 'Supportive';
+  status: 'Active' | 'Upcoming' | 'Past';
+  natalFactorsEn: string[];
+  natalFactorsHi: string[];
+  transitSummaryEn: string;
+  transitSummaryHi: string;
+  dashaRationaleEn: string;
+  dashaRationaleHi: string;
+}
+
+export interface MarriageTimingAnalysis {
+  promiseLevel: 'Strong' | 'Moderate' | 'Delayed / Conditional';
+  promiseSummaryEn: string;
+  promiseSummaryHi: string;
+  keySignificators: {
+    seventhLord: VedicPlanetId;
+    kalatraKaraka: VedicPlanetId;
+    d9AscendantSign: string;
+    d9SeventhLord: VedicPlanetId;
+    darakaraka: SevenPlanetId;
+    upapadaSign: string;
+    kpSeventhCuspSubLord: VedicPlanetId;
+    kpTwoSevenElevenStrong: VedicPlanetId[];
+  };
+  horizonStartDate: string; // age 18 YYYY-MM-DD
+  horizonEndDate: string; // age 50 YYYY-MM-DD
+  topYears: number[];
+  windows: MarriageTimingWindow[];
+}
+
 export interface KundaliBundle {
   input: BirthInput;
   settings: CalculationSettings;
@@ -580,6 +644,7 @@ export interface KundaliBundle {
   lalKitab: LalKitabData;
   jaimini: JaiminiData;
   predictions: PredictionRule[];
+  marriageTiming: MarriageTimingAnalysis;
   btrHelper: {
     pranapadaSign: string;
     pranapadaDeg: number;

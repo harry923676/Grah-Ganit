@@ -12,6 +12,8 @@ import type {
   KundaliBundle,
   LanguageCode,
   MangalDoshaSchool,
+  PlannedRitualRecord,
+  PlannedRitualStatus,
 } from '../engine/types.ts';
 import type { SavedCloudProfile, SavedMatchRecord } from '../lib/firestoreStore.ts';
 import {
@@ -34,6 +36,7 @@ import {
   saveMatchmakingState,
   savePanchangLocation,
 } from '../lib/workspaceStorage.ts';
+import { AuspiciousDayFinder } from './AuspiciousDayFinder.tsx';
 import { DoshaRemedyCard } from './DoshaRemedyCard.tsx';
 import { GoogleLogoSVG } from './GoogleAuthControl.tsx';
 import { LiveLocationInput, type ResolvedLocation } from './LiveLocationInput.tsx';
@@ -49,10 +52,21 @@ interface TopLevelToolsProps {
   language: LanguageCode;
   savedProfiles: SavedCloudProfile[];
   savedMatches: SavedMatchRecord[];
+  plannedRituals: PlannedRitualRecord[];
   userEmail: string | null;
   onSignIn: () => Promise<boolean>;
   onSaveMatch: (title: string, boy: BirthInput, girl: BirthInput, totalScore: number) => Promise<void>;
   onDeleteMatch: (id: string) => Promise<void>;
+  onSavePlannedRitual: (
+    record: Omit<PlannedRitualRecord, 'id' | 'updatedAt'> & { id?: string },
+  ) => Promise<void>;
+  onUpdatePlannedRitualStatus: (
+    ritualId: string,
+    status: PlannedRitualStatus,
+    performedDate: string,
+    notes: string,
+  ) => Promise<void>;
+  onDeletePlannedRitual: (ritualId: string) => Promise<void>;
   onChangeMangalSchool?: (school: MangalDoshaSchool) => void;
 }
 
@@ -63,10 +77,14 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
   language,
   savedProfiles,
   savedMatches,
+  plannedRituals,
   userEmail,
   onSignIn,
   onSaveMatch,
   onDeleteMatch,
+  onSavePlannedRitual,
+  onUpdatePlannedRitualStatus,
+  onDeletePlannedRitual,
   onChangeMangalSchool,
 }) => {
   const isHi = language === 'hi';
@@ -82,6 +100,7 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
     return null;
   });
   const [panLocation, setPanLocation] = useState<ResolvedLocation>(() => loadPanchangLocation());
+  const [panchangTab, setPanchangTab] = useState<'daily' | 'finder' | 'planned'>('daily');
   const [nowTick, setNowTick] = useState<number>(() => Date.now());
 
   const deviceTodayIso = getDeviceLocalDateIso(new Date(nowTick));
@@ -568,7 +587,63 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
           </div>
         </div>
 
-        {/* Five Limbs (Panch-Anga) */}
+        {/* Panchang Segmented Mode Switcher */}
+        <div
+          role="tablist"
+          aria-label={isHi ? 'पंचांग अनुभाग' : 'Panchang tools'}
+          className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-zinc-900/[0.06] dark:bg-white/[0.06] border border-zinc-900/10 dark:border-white/10"
+        >
+          {([
+            ['daily', isHi ? 'दैनिक पंचांग एवं गोचर' : 'Daily Panchang'],
+            ['finder', isHi ? 'शुभ मुहूर्त व होरा खोजक' : 'Auspicious Day Finder'],
+            [
+              'planned',
+              plannedRituals.length > 0
+                ? isHi
+                  ? `सहेजे गए अनुष्ठान (${plannedRituals.length})`
+                  : `Planned Rituals (${plannedRituals.length})`
+                : isHi
+                  ? 'सहेजे गए अनुष्ठान'
+                  : 'Planned Rituals',
+            ],
+          ] as const).map(([tabKey, label]) => (
+            <LiquidButton
+              key={tabKey}
+              type="button"
+              role="tab"
+              aria-selected={panchangTab === tabKey}
+              size="sm"
+              active={panchangTab === tabKey}
+              variant={panchangTab === tabKey ? 'primary' : 'ghost'}
+              onClick={() => setPanchangTab(tabKey)}
+              className="min-h-[40px] px-3.5 text-xs font-semibold whitespace-nowrap shrink-0"
+            >
+              {label}
+            </LiquidButton>
+          ))}
+        </div>
+
+        {panchangTab !== 'daily' ? (
+          <AuspiciousDayFinder
+            mode={panchangTab}
+            startDateIso={panDate}
+            placeName={panLocation.placeName}
+            latitude={panLocation.latitude}
+            longitude={panLocation.longitude}
+            timezone={panLocation.timezone}
+            ayanamsa={settings.ayanamsa}
+            activeBundle={activeBundle}
+            language={language}
+            userEmail={userEmail}
+            plannedRituals={plannedRituals}
+            onSignIn={onSignIn}
+            onSavePlannedRitual={onSavePlannedRitual}
+            onUpdatePlannedRitualStatus={onUpdatePlannedRitualStatus}
+            onDeletePlannedRitual={onDeletePlannedRitual}
+          />
+        ) : (
+          <>
+            {/* Five Limbs (Panch-Anga) */}
         <dl className="grid grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-4 text-xs">
           <div className="p-3 sm:p-4 rounded-[14px] sm:rounded-[16px] gg-glass-card">
             <dt className="text-zinc-500 dark:text-zinc-400">{isHi ? 'वार' : 'Vara (Weekday)'}</dt>
@@ -759,6 +834,8 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
             </div>
           </div>
         </div>
+          </>
+        )}
       </div>
     );
   }

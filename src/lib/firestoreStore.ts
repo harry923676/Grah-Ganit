@@ -15,6 +15,7 @@ import {
   type Unsubscribe,
 } from 'firebase/firestore';
 import type {
+  AuspiciousGoalCategory,
   AyanamsaId,
   BirthInput,
   CalculationSettings,
@@ -22,6 +23,9 @@ import type {
   DoshaRitualRecord,
   HouseSystemId,
   LanguageCode,
+  PlannedRitualRecord,
+  PlannedRitualStatus,
+  SevenPlanetId,
 } from '../engine/types.ts';
 import { sanitizeDoshaRituals } from './doshaRitualUtils.ts';
 import { db, handleFirestoreError, OperationType } from './firebase.ts';
@@ -551,3 +555,185 @@ export async function saveWorksheetLayout(
     handleFirestoreError(error, OperationType.WRITE, path);
   }
 }
+
+// ---------- PLANNED AUSPICIOUS RITUALS ----------
+
+const VALID_RITUAL_CATEGORIES = new Set<AuspiciousGoalCategory>([
+  'debt_relief',
+  'health',
+  'wealth',
+  'career',
+  'wisdom',
+  'spiritual',
+]);
+
+const VALID_TARGET_HORAS = new Set<SevenPlanetId | 'Multiple'>([
+  'Sun',
+  'Moon',
+  'Mars',
+  'Mercury',
+  'Jupiter',
+  'Venus',
+  'Saturn',
+  'Multiple',
+]);
+
+const VALID_ID_RE = /^[a-zA-Z0-9_-]{1,128}$/;
+
+function sanitizePlannedRitualPayload(record: Omit<PlannedRitualRecord, 'id' | 'updatedAt'> & { id?: string }) {
+  const rawKey = (record.ritualKey || 'ritual').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 120);
+  const ritualKey = rawKey.length > 0 ? rawKey : 'ritual';
+  const scheduledDate = DATE_PATTERN.test(record.scheduledDate) ? record.scheduledDate : '2026-12-20';
+  const titleEn = (record.titleEn || 'Auspicious Ritual').trim().slice(0, 180) || 'Auspicious Ritual';
+  const titleHi = (record.titleHi || titleEn).trim().slice(0, 180) || titleEn;
+  const category = VALID_RITUAL_CATEGORIES.has(record.category) ? record.category : 'spiritual';
+  const ritualWindowLocal =
+    (record.ritualWindowLocal || scheduledDate).trim().slice(0, 160) || scheduledDate;
+  const targetHora = VALID_TARGET_HORAS.has(record.targetHora) ? record.targetHora : 'Multiple';
+  const status: PlannedRitualStatus = record.status === 'performed' ? 'performed' : 'planned';
+  const rawPerfDate = (record.performedDate || '').trim();
+  const performedDate = rawPerfDate === '' || !DATE_PATTERN.test(rawPerfDate) ? '' : rawPerfDate;
+  const notes = (record.notes || '').slice(0, 1000);
+  const rawProfileId = (record.profileId || '').trim();
+  const profileId = rawProfileId && VALID_ID_RE.test(rawProfileId) ? rawProfileId : '';
+  const profileName = (record.profileName || '').trim().slice(0, 120);
+
+  return {
+    ritualKey,
+    scheduledDate,
+    titleEn,
+    titleHi,
+    category,
+    ritualWindowLocal,
+    targetHora,
+    status,
+    performedDate,
+    notes,
+    ...(profileId ? { profileId } : {}),
+    ...(profileName ? { profileName } : {}),
+  };
+}
+
+export function subscribePlannedRituals(
+  uid: string,
+  onData: (items: PlannedRitualRecord[]) => void,
+  onError?: (err: Error) => void,
+): Unsubscribe {
+  const path = `users/${uid}/plannedRituals`;
+  const q = query(
+    collection(db, 'users', uid, 'plannedRituals'),
+    where('ownerId', '==', uid),
+    limit(100),
+  );
+  return onSnapshot(
+    q,
+    (snapshot) => {
+      const items: PlannedRitualRecord[] = snapshot.docs.map((d) => {
+        const data = d.data();
+        return {
+          id: d.id,
+          ritualKey: String(data.ritualKey ?? d.id),
+          scheduledDate: String(data.scheduledDate ?? '2026-12-20'),
+          titleEn: String(data.titleEn ?? 'Auspicious Ritual'),
+          titleHi: String(data.titleHi ?? 'शुभ अनुष्ठान'),
+          category: VALID_RITUAL_CATEGORIES.has(data.category as AuspiciousGoalCategory)
+            ? (data.category as AuspiciousGoalCategory)
+            : 'spiritual',
+          ritualWindowLocal: String(data.ritualWindowLocal ?? ''),
+          targetHora: VALID_TARGET_HORAS.has(data.targetHora as SevenPlanetId | 'Multiple')
+            ? (data.targetHora as SevenPlanetId | 'Multiple')
+            : 'Multiple',
+          status: data.status === 'performed' ? 'performed' : 'planned',
+          performedDate: String(data.performedDate ?? ''),
+          notes: String(data.notes ?? ''),
+          profileId: typeof data.profileId === 'string' && data.profileId ? data.profileId : undefined,
+          profileName: typeof data.profileName === 'string' && data.profileName ? data.profileName : undefined,
+          updatedAt: timestampToIso(data.updatedAt),
+        };
+      });
+      items.sort((a, b) => a.scheduledDate.localeCompare(b.scheduledDate));
+      onData(items);
+    },
+    (error) => {
+      try {
+        handleFirestoreError(error, OperationType.LIST, path);
+      } catch (wrapped) {
+        if (onError && wrapped instanceof Error) onError(wrapped);
+      }
+    },
+  );
+}
+
+export async function savePlannedRitual(
+  uid: string,
+  record: Omit<PlannedRitualRecord, 'id' | 'updatedAt'> & { id?: string },
+): Promise<string> {
+  const payload = sanitizePlannedRitualPayload(record);
+  const existingId = record.id && VALID_ID_RE.test(record.id) ? record.id : undefined;
+
+  if (existingId) {
+    const path = `users/${uid}/plannedRituals/${existingId}`;
+    try {
+      await updateDoc(doc(db, 'users', uid, 'plannedRituals', existingId), {
+        scheduledDate: payload.scheduledDate,
+        ritualWindowLocal: payload.ritualWindowLocal,
+        targetHora: payload.targetHora,
+        ...(payload.profileId ? { profileId: payload.profileId } : {}),
+        ...(payload.profileName ? { profileName: payload.profileName } : {}),
+        status: payload.status,
+        performedDate: payload.performedDate,
+        notes: payload.notes,
+        updatedAt: serverTimestamp(),
+      });
+      return existingId;
+    } catch (error) {
+      handleFirestoreError(error, OperationType.UPDATE, path);
+    }
+  }
+
+  const colPath = `users/${uid}/plannedRituals`;
+  try {
+    const docRef = await addDoc(collection(db, 'users', uid, 'plannedRituals'), {
+      ownerId: uid,
+      ...payload,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    return docRef.id;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, colPath);
+  }
+}
+
+export async function updatePlannedRitualStatus(
+  uid: string,
+  ritualId: string,
+  status: PlannedRitualStatus,
+  performedDate: string,
+  notes: string,
+): Promise<void> {
+  const path = `users/${uid}/plannedRituals/${ritualId}`;
+  const safeStatus: PlannedRitualStatus = status === 'performed' ? 'performed' : 'planned';
+  const safePerfDate = DATE_PATTERN.test(performedDate) ? performedDate : '';
+  const safeNotes = (notes || '').slice(0, 1000);
+  try {
+    await updateDoc(doc(db, 'users', uid, 'plannedRituals', ritualId), {
+      status: safeStatus,
+      performedDate: safeStatus === 'performed' ? safePerfDate : '',
+      notes: safeNotes,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function deletePlannedRitual(uid: string, ritualId: string): Promise<void> {
+  const path = `users/${uid}/plannedRituals/${ritualId}`;
+  try {
+    await deleteDoc(doc(db, 'users', uid, 'plannedRituals', ritualId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+

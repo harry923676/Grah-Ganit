@@ -230,6 +230,38 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidPlannedRitual(data) {
+      return data.keys().hasAll([
+          'ownerId', 'ritualKey', 'scheduledDate', 'titleEn', 'titleHi',
+          'category', 'ritualWindowLocal', 'targetHora', 'status',
+          'performedDate', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'ritualKey', 'scheduledDate', 'titleEn', 'titleHi',
+          'category', 'ritualWindowLocal', 'targetHora', 'status',
+          'performedDate', 'notes', 'profileId', 'profileName', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ritualKey)
+        && data.ritualKey.size() <= 120
+        && isValidDateStr(data.scheduledDate)
+        && data.titleEn is string && data.titleEn.size() >= 1 && data.titleEn.size() <= 180
+        && data.titleHi is string && data.titleHi.size() >= 1 && data.titleHi.size() <= 180
+        && data.category in ['debt_relief', 'health', 'wealth', 'career', 'wisdom', 'spiritual']
+        && data.ritualWindowLocal is string && data.ritualWindowLocal.size() >= 1 && data.ritualWindowLocal.size() <= 160
+        && data.targetHora in ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn', 'Multiple']
+        && data.status in ['planned', 'performed']
+        && data.performedDate is string
+        && data.performedDate.size() <= 10
+        && (data.performedDate == '' || isValidDateStr(data.performedDate))
+        && data.notes is string && data.notes.size() <= 1000
+        && (!('profileId' in data) || (data.profileId is string && data.profileId.size() <= 128 && (data.profileId == '' || isValidId(data.profileId))))
+        && (!('profileName' in data) || (data.profileName is string && data.profileName.size() <= 120))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     // ---------- COLLECTION RULES ----------
 
     // Private User Account & Preferences (PII strictly owner-isolated; list forbidden)
@@ -352,6 +384,44 @@ service cloud.firestore {
           );
 
         allow delete: if isValidId(userId) && isValidId(worksheetId) && isVerifiedOwner(userId);
+      }
+
+      // Subcollection: Saved Planned & Performed Auspicious Rituals
+      match /plannedRituals/{ritualId} {
+        allow get: if isValidId(userId) && isValidId(ritualId) && isVerifiedOwner(userId);
+        allow list: if isValidId(userId)
+          && isVerifiedOwner(userId)
+          && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(ritualId)
+          && isVerifiedOwner(userId)
+          && isValidPlannedRitual(incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+
+        allow update: if isValidId(userId)
+          && isValidId(ritualId)
+          && isVerifiedOwner(userId)
+          && isValidPlannedRitual(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId)
+          && (
+            // Action: Update ritual completion status, performedDate, or Sankalpa notes
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'performedDate', 'notes', 'updatedAt'
+            ]) ||
+            // Action: Update scheduled window, Hora target, linked profile, or status
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'scheduledDate', 'ritualWindowLocal', 'targetHora', 'profileId', 'profileName',
+              'status', 'performedDate', 'notes', 'updatedAt'
+            ])
+          );
+
+        allow delete: if isValidId(userId) && isValidId(ritualId) && isVerifiedOwner(userId);
       }
     }
   }

@@ -9,6 +9,7 @@ import type {
   LanguageCode,
   MangalDoshaSchool,
   NodeMode,
+  PlannedRitualRecord,
 } from '../engine/types.ts';
 import { sanitizeDoshaRituals } from './doshaRitualUtils.ts';
 import type { ResolvedLocation } from '../components/LiveLocationInput.tsx';
@@ -75,6 +76,7 @@ const STORAGE_KEYS = {
   panLocation: 'grahaganita.workspace.panchangLocation.v1',
   matchmaking: 'grahaganita.workspace.matchmaking.v1',
   compareInput: 'grahaganita.workspace.compareInput.v1',
+  plannedRituals: 'grahaganita.workspace.plannedRituals.v1',
 } as const;
 
 const VALID_TOP_SECTIONS = new Set<TopSectionId>([
@@ -406,3 +408,41 @@ export function loadCompareInput(): BirthInput {
 export function saveCompareInput(input: BirthInput): void {
   writeRawJson(STORAGE_KEYS.compareInput, input);
 }
+
+export function loadPlannedRitualsLocal(): PlannedRitualRecord[] {
+  const raw = readRawJson(STORAGE_KEYS.plannedRituals);
+  if (!Array.isArray(raw)) return [];
+  const validCategories = new Set(['debt_relief', 'health', 'wealth', 'career', 'wisdom', 'spiritual']);
+  const out: PlannedRitualRecord[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+    if (typeof obj.id !== 'string' || typeof obj.ritualKey !== 'string' || typeof obj.scheduledDate !== 'string') {
+      continue;
+    }
+    out.push({
+      id: obj.id,
+      ritualKey: obj.ritualKey,
+      scheduledDate: obj.scheduledDate,
+      titleEn: typeof obj.titleEn === 'string' ? obj.titleEn : 'Auspicious Ritual',
+      titleHi: typeof obj.titleHi === 'string' ? obj.titleHi : 'शुभ अनुष्ठान',
+      category: validCategories.has(String(obj.category))
+        ? (obj.category as PlannedRitualRecord['category'])
+        : 'spiritual',
+      ritualWindowLocal: typeof obj.ritualWindowLocal === 'string' ? obj.ritualWindowLocal : '',
+      targetHora: typeof obj.targetHora === 'string' ? (obj.targetHora as PlannedRitualRecord['targetHora']) : 'Multiple',
+      status: obj.status === 'performed' ? 'performed' : 'planned',
+      performedDate: typeof obj.performedDate === 'string' ? obj.performedDate : '',
+      notes: typeof obj.notes === 'string' ? obj.notes.slice(0, 1000) : '',
+      profileId: typeof obj.profileId === 'string' && obj.profileId ? obj.profileId : undefined,
+      profileName: typeof obj.profileName === 'string' && obj.profileName ? obj.profileName : undefined,
+      updatedAt: typeof obj.updatedAt === 'string' ? obj.updatedAt : new Date().toISOString(),
+    });
+  }
+  return out.sort((a, b) => a.scheduledDate.localeCompare(b.scheduledDate));
+}
+
+export function savePlannedRitualsLocal(items: PlannedRitualRecord[]): void {
+  writeRawJson(STORAGE_KEYS.plannedRituals, items.slice(0, 100));
+}
+

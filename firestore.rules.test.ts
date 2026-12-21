@@ -154,4 +154,23 @@ export const DIRTY_DOZEN_CASES: AdversarialCase[] = [
     expected: 'PERMISSION_DENIED',
     enforcedBy: 'isValidDoshaRitualEntry enforces remarks.size() <= 1000',
   },
+  {
+    id: 'DD-15',
+    name: 'Planned Ritual Invalid Status Enum & Notes Overflow',
+    path: '/users/userA/plannedRituals/rit1',
+    operation: 'update',
+    auth: { uid: 'userA', emailVerified: true },
+    payload: { status: 'invalid_state', notes: 'n'.repeat(1200) },
+    expected: 'PERMISSION_DENIED',
+    enforcedBy: 'isValidPlannedRitual enforces status in [planned, performed] and notes.size() <= 1000',
+  },
+  {
+    id: 'DD-16',
+    name: 'Planned Ritual Cross-User List Attempt',
+    path: '/users/userA/plannedRituals',
+    operation: 'list',
+    auth: { uid: 'userB', emailVerified: true },
+    expected: 'PERMISSION_DENIED',
+    enforcedBy: 'allow list requires isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid',
+  },
 ];

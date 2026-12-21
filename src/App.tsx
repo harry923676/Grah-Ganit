@@ -36,21 +36,35 @@ import {
 import { formatDisplayDate } from './engine/astronomy.ts';
 import { AYANAMSA_OPTIONS } from './engine/constants.ts';
 import { computeKundali } from './engine/kundali.ts';
-import type { AyanamsaId, BirthInput, CalculationSettings, ChartStyle, DoshaRitualRecord, LanguageCode, MangalDoshaSchool } from './engine/types.ts';
+import type {
+  AyanamsaId,
+  BirthInput,
+  CalculationSettings,
+  ChartStyle,
+  DoshaRitualRecord,
+  LanguageCode,
+  MangalDoshaSchool,
+  PlannedRitualRecord,
+  PlannedRitualStatus,
+} from './engine/types.ts';
 import { auth, googleOAuthClientId, logOut, signInWithGoogle, signInWithGoogleCredential } from './lib/firebase.ts';
 import {
   deleteKundaliProfile,
   deleteMatchReport,
+  deletePlannedRitual,
   ensureUserAccount,
   importKundaliProfiles,
   saveDoshaRitualsToProfile,
   saveKundaliProfile,
   saveMatchReport,
+  savePlannedRitual,
   saveUserPreferences,
   saveWorksheetLayout,
   subscribeDefaultWorksheet,
   subscribeMatches,
+  subscribePlannedRituals,
   subscribeProfiles,
+  updatePlannedRitualStatus,
   type SavedCloudProfile,
   type SavedMatchRecord,
 } from './lib/firestoreStore.ts';
@@ -63,6 +77,7 @@ import {
   loadGlassSettings,
   loadKundaliModule,
   loadLanguage,
+  loadPlannedRitualsLocal,
   loadTheme,
   loadTopSection,
   saveBirthInput,
@@ -71,6 +86,7 @@ import {
   saveGlassSettings,
   saveKundaliModule,
   saveLanguage,
+  savePlannedRitualsLocal,
   saveTheme,
   saveTopSection,
   type GlassSettings,
@@ -162,6 +178,7 @@ function GrahaGanitaWorkspace() {
   const [user, setUser] = useState<User | null>(null);
   const [savedProfiles, setSavedProfiles] = useState<SavedCloudProfile[]>([]);
   const [savedMatches, setSavedMatches] = useState<SavedMatchRecord[]>([]);
+  const [plannedRituals, setPlannedRituals] = useState<PlannedRitualRecord[]>(() => loadPlannedRitualsLocal());
   const [worksheetWidgets, setWorksheetWidgets] = useState<string[]>([
     'D1',
     'D9',
@@ -410,6 +427,7 @@ function GrahaGanitaWorkspace() {
     if (!userUid || !currentUser) {
       setSavedProfiles([]);
       setSavedMatches([]);
+      setPlannedRituals(loadPlannedRitualsLocal());
       setWorksheetWidgets(['D1', 'D9', 'PLANETS', 'DASHAS']);
       setLoadingCloud(false);
       return;
@@ -419,6 +437,7 @@ function GrahaGanitaWorkspace() {
     let unsubProfiles: (() => void) | null = null;
     let unsubMatches: (() => void) | null = null;
     let unsubWorksheet: (() => void) | null = null;
+    let unsubPlannedRituals: (() => void) | null = null;
 
     setLoadingCloud(true);
     setBannerError(null);
@@ -480,6 +499,14 @@ function GrahaGanitaWorkspace() {
           },
           handleSyncError,
         );
+
+        unsubPlannedRituals = subscribePlannedRituals(
+          userUid,
+          (items) => {
+            if (!cancelled) setPlannedRituals(items);
+          },
+          handleSyncError,
+        );
       })
       .catch((err) => {
         console.error('Firestore initialization failed:', err);
@@ -496,6 +523,7 @@ function GrahaGanitaWorkspace() {
       unsubProfiles?.();
       unsubMatches?.();
       unsubWorksheet?.();
+      unsubPlannedRituals?.();
     };
   }, [authReady, userUid]);
 
@@ -699,6 +727,66 @@ function GrahaGanitaWorkspace() {
       const savedId = await saveKundaliProfile(activeUser.uid, nextInput, settings);
       setBirthInput((prev) => ({ ...prev, id: savedId, doshaRituals: nextRituals }));
     }
+  };
+
+  const handleSavePlannedRitual = async (
+    record: Omit<PlannedRitualRecord, 'id' | 'updatedAt'> & { id?: string },
+  ) => {
+    const activeUser = auth.currentUser ?? user;
+    if (activeUser) {
+      await savePlannedRitual(activeUser.uid, record);
+      return;
+    }
+    const existing = loadPlannedRitualsLocal();
+    const id = record.id || record.ritualKey;
+    const nextItem: PlannedRitualRecord = {
+      ...record,
+      id,
+      updatedAt: new Date().toISOString(),
+    };
+    const nextList = [
+      ...existing.filter((x) => x.id !== id && x.ritualKey !== record.ritualKey),
+      nextItem,
+    ].sort((a, b) => a.scheduledDate.localeCompare(b.scheduledDate));
+    savePlannedRitualsLocal(nextList);
+    setPlannedRituals(nextList);
+  };
+
+  const handleUpdatePlannedRitualStatus = async (
+    ritualId: string,
+    status: PlannedRitualStatus,
+    performedDate: string,
+    notes: string,
+  ) => {
+    const activeUser = auth.currentUser ?? user;
+    if (activeUser) {
+      await updatePlannedRitualStatus(activeUser.uid, ritualId, status, performedDate, notes);
+      return;
+    }
+    const nextList = loadPlannedRitualsLocal().map((item) =>
+      item.id === ritualId
+        ? {
+            ...item,
+            status,
+            performedDate: status === 'performed' ? performedDate : '',
+            notes: notes.slice(0, 1000),
+            updatedAt: new Date().toISOString(),
+          }
+        : item,
+    );
+    savePlannedRitualsLocal(nextList);
+    setPlannedRituals(nextList);
+  };
+
+  const handleDeletePlannedRitual = async (ritualId: string) => {
+    const activeUser = auth.currentUser ?? user;
+    if (activeUser) {
+      await deletePlannedRitual(activeUser.uid, ritualId);
+      return;
+    }
+    const nextList = loadPlannedRitualsLocal().filter((item) => item.id !== ritualId);
+    savePlannedRitualsLocal(nextList);
+    setPlannedRituals(nextList);
   };
 
   const persistPreferencePatch = (
@@ -1765,10 +1853,14 @@ function GrahaGanitaWorkspace() {
                   language={language}
                   savedProfiles={savedProfiles}
                   savedMatches={savedMatches}
+                  plannedRituals={plannedRituals}
                   userEmail={user?.email ?? null}
                   onSignIn={handleSignIn}
                   onSaveMatch={handleSaveMatch}
                   onDeleteMatch={handleDeleteMatch}
+                  onSavePlannedRitual={handleSavePlannedRitual}
+                  onUpdatePlannedRitualStatus={handleUpdatePlannedRitualStatus}
+                  onDeletePlannedRitual={handleDeletePlannedRitual}
                   onChangeMangalSchool={(school: MangalDoshaSchool) =>
                     setSettings((prev) => ({ ...prev, mangalDoshaSchool: school }))
                   }

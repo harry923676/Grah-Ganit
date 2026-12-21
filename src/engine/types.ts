@@ -655,3 +655,158 @@ export interface KundaliBundle {
     rectificationHint: string;
   };
 }
+
+export type AuspiciousGoalCategory =
+  | 'debt_relief'
+  | 'health'
+  | 'wealth'
+  | 'career'
+  | 'wisdom'
+  | 'spiritual';
+
+export type AuspiciousYogaBadgeId =
+  | 'amrit_siddhi'
+  | 'sarvartha_siddhi'
+  | 'guru_pushya'
+  | 'ravi_pushya'
+  | 'shiva_yoga'
+  | 'siddha_yoga'
+  | 'ekadashi_hora'
+  | 'pradosh'
+  | 'purnima'
+  | 'amavasya'
+  | 'dvipushkara'
+  | 'tripushkara'
+  | 'chaturthi';
+
+export interface PlanetaryHoraSlot {
+  index: number; // 1..24 (1..12 daytime, 13..24 nighttime)
+  isDay: boolean;
+  planet: SevenPlanetId;
+  startUtcMs: number;
+  endUtcMs: number;
+  startLocal: string; // HH:MM:SS
+  endLocal: string; // HH:MM:SS
+  startDisplay12h: string; // hh:mm AM/PM
+  endDisplay12h: string;
+  overlapsRahuKaal: boolean;
+  cleanStartLocal: string;
+  cleanEndLocal: string;
+  cleanDurationMinutes: number;
+}
+
+export interface RitualTimeWindow {
+  horaPlanet: SevenPlanetId;
+  isDayHora: boolean;
+  startUtcMs: number;
+  endUtcMs: number;
+  dateDisplay: string; // DD:MMM:YYYY
+  startLocal: string; // HH:MM:SS
+  endLocal: string; // HH:MM:SS
+  startDisplay12h: string;
+  endDisplay12h: string;
+  durationMinutes: number;
+  rahuKaalClear: boolean;
+  rahuKaalNoteEn: string;
+  rahuKaalNoteHi: string;
+  overlapRuleEn: string;
+  overlapRuleHi: string;
+}
+
+export interface AuspiciousFactItem {
+  labelEn: string;
+  labelHi: string;
+  detailEn: string;
+  detailHi: string;
+}
+
+export interface AuspiciousRitualGuide {
+  id: string;
+  category: AuspiciousGoalCategory;
+  titleEn: string;
+  titleHi: string;
+  targetHora: SevenPlanetId;
+  timingInstructionEn: string;
+  timingInstructionHi: string;
+  stepsEn: string[];
+  stepsHi: string[];
+}
+
+export interface TaraChandraMatch {
+  taraNumber: number; // 1..9
+  taraNameEn: string;
+  taraNameHi: string;
+  taraFavorable: boolean;
+  chandraHouse: number; // 1..12
+  chandraFavorable: boolean;
+  verdict: 'Highly Favorable' | 'Supportive' | 'Mixed / Remedial' | 'Caution';
+  verdictHi: string;
+  summaryEn: string;
+  summaryHi: string;
+}
+
+export interface AuspiciousDayCandidate {
+  id: string; // e.g. 2026-12-20__ekadashi_amrit_ashwini
+  dateIso: string; // YYYY-MM-DD
+  dateDisplay: string; // DD:MMM:YYYY
+  varaName: string;
+  varaHi: string;
+  varaLord: SevenPlanetId;
+  titleEn: string;
+  titleHi: string;
+  subtitleEn: string;
+  subtitleHi: string;
+  potencyScore: number; // 1..100 for sorting strongest rare alignments first
+  yogaIds: AuspiciousYogaBadgeId[];
+  yogaLabelsEn: string[];
+  yogaLabelsHi: string[];
+  categories: AuspiciousGoalCategory[];
+  keySnap: {
+    tithiName: string;
+    paksha: 'Shukla' | 'Krishna';
+    tithiIndex: number; // 1..30
+    nakshatraIndex: number; // 0..26
+    nakshatraName: string;
+    nakshatraLord: VedicPlanetId;
+    nakshatraDeity: string;
+    yogaIndex: number; // 0..26
+    yogaName: string;
+    moonRashiIndex: number;
+    moonRashiName: string;
+    sunRashiIndex: number;
+    sunRashiName: string;
+    isKharmas: boolean;
+    numerologyRoot: number;
+    numerologyPlanet: SevenPlanetId;
+  };
+  sunriseLocal: string;
+  sunsetLocal: string;
+  rahuKaal: { start: string; end: string };
+  horas: PlanetaryHoraSlot[];
+  bestRitualWindows: RitualTimeWindow[];
+  significanceFacts: AuspiciousFactItem[];
+  rituals: AuspiciousRitualGuide[];
+  outcomesEn: string[];
+  outcomesHi: string[];
+  kundaliMatch: TaraChandraMatch | null;
+}
+
+export type PlannedRitualStatus = 'planned' | 'performed';
+
+export interface PlannedRitualRecord {
+  id: string;
+  ritualKey: string;
+  scheduledDate: string; // YYYY-MM-DD
+  titleEn: string;
+  titleHi: string;
+  category: AuspiciousGoalCategory;
+  ritualWindowLocal: string; // DD:MMM:YYYY · HH:MM AM - HH:MM AM (Mars Hora)
+  targetHora: SevenPlanetId | 'Multiple';
+  status: PlannedRitualStatus;
+  performedDate: string; // '' or YYYY-MM-DD
+  notes: string;
+  profileId?: string;
+  profileName?: string;
+  updatedAt: string;
+}
+

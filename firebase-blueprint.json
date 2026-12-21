@@ -332,6 +332,97 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "PlannedRitual": {
+      "title": "PlannedRitual",
+      "description": "Upcoming auspicious ritual saved and tracked by a single user, optionally linked to a saved Kundali profile.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ritualKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "scheduledDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "titleEn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "titleHi": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "category": {
+          "type": "string",
+          "enum": ["debt_relief", "health", "wealth", "career", "wisdom", "spiritual"]
+        },
+        "ritualWindowLocal": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "targetHora": {
+          "type": "string",
+          "enum": ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Multiple"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["planned", "performed"]
+        },
+        "performedDate": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "profileId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "profileName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "ritualKey",
+        "scheduledDate",
+        "titleEn",
+        "titleHi",
+        "category",
+        "ritualWindowLocal",
+        "targetHora",
+        "status",
+        "performedDate",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -350,6 +441,10 @@
     "/users/{userId}/worksheets/{worksheetId}": {
       "schema": { "$ref": "#/entities/Worksheet" },
       "description": "User's saved custom studio worksheet configurations."
+    },
+    "/users/{userId}/plannedRituals/{ritualId}": {
+      "schema": { "$ref": "#/entities/PlannedRitual" },
+      "description": "User's planned and completed upcoming auspicious rituals."
     }
   }
 }

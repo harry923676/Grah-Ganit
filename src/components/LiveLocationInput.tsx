@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useMapsLibrary } from '@vis.gl/react-google-maps';
 import { ArrowRight, Loader2, LocateFixed, MapPin, RefreshCw, Search } from 'lucide-react';
-import { CITIES } from '../engine/cities.ts';
+import { CITIES, searchBuiltInCities } from '../engine/cities.ts';
 import type { LanguageCode } from '../engine/types.ts';
 import { apiUrl } from '../lib/platform.ts';
 import { LiquidButton } from './ui/button.tsx';
@@ -312,6 +312,7 @@ export const LiveLocationInput: React.FC<LiveLocationInputProps> = ({
         setIsSearching(false);
         const status = (err as { status?: number })?.status ?? 0;
         const code = (err as { code?: string })?.code;
+        const hasCsvMatches = searchBuiltInCities(trimmed, 1).length > 0;
         if (isQuotaError(err) || status === 429) {
           dispatchQuotaEvent();
           setSearchError(
@@ -319,6 +320,8 @@ export const LiveLocationInput: React.FC<LiveLocationInputProps> = ({
               ? 'Google Maps खोज सीमा पूरी हो गई है। नीचे उपलब्ध शहर चुनें या पुनः प्रयास करें।'
               : 'Google Maps search quota reached. Pick from fallback cities below or retry later.',
           );
+        } else if (hasCsvMatches) {
+          setSearchError(null);
         } else if (code === 'MAPS_KEY_MISSING') {
           setSearchError(
             isHi
@@ -353,17 +356,8 @@ export const LiveLocationInput: React.FC<LiveLocationInputProps> = ({
     };
   }, [placesLib, trimmed, langCode, retryTick, fetchProxyAutocomplete, isHi]);
 
-  // Built-in gazetteer matches (always available offline or as quick fallback)
-  const localCities = useMemo(() => {
-    if (!trimmed) return [];
-    const q = trimmed.toLowerCase();
-    return CITIES.filter(
-      (c) =>
-        c.name.toLowerCase().includes(q) ||
-        c.state.toLowerCase().includes(q) ||
-        c.country.toLowerCase().includes(q),
-    ).slice(0, 5);
-  }, [trimmed]);
+  // Built-in CSV gazetteer matches (4,400+ places including all-India towns, ranked India-first)
+  const localCities = useMemo(() => searchBuiltInCities(trimmed, 15), [trimmed]);
 
   const handleSelectSuggestion = useCallback(
     async (item: UnifiedSuggestion) => {
@@ -568,6 +562,28 @@ export const LiveLocationInput: React.FC<LiveLocationInputProps> = ({
           }
         }
 
+        if (localCities.length === 1) {
+          const c = localCities[0];
+          const labelText = `${c.name}, ${c.state}, ${c.country}`;
+          onSelect({
+            placeName: labelText,
+            latitude: c.latitude,
+            longitude: c.longitude,
+            timezone: c.timezone,
+          });
+          setQueryText('');
+          setSearchError(null);
+          setOpen(false);
+          resetSession();
+          setStatusMessage(`${isHi ? 'स्थान चयनित' : 'Location set'}: ${labelText} (${c.timezone})`);
+          return;
+        }
+        if (localCities.length > 1) {
+          setSearchError(null);
+          setOpen(true);
+          return;
+        }
+
         if (data?.error === 'MAPS_KEY_MISSING') {
           setSearchError(
             isHi
@@ -614,6 +630,24 @@ export const LiveLocationInput: React.FC<LiveLocationInputProps> = ({
       if (mapped.length > 0) {
         setSuggestions(mapped);
         setActiveIndex(0);
+      } else if (localCities.length === 1) {
+        const c = localCities[0];
+        const labelText = `${c.name}, ${c.state}, ${c.country}`;
+        onSelect({
+          placeName: labelText,
+          latitude: c.latitude,
+          longitude: c.longitude,
+          timezone: c.timezone,
+        });
+        setQueryText('');
+        setSearchError(null);
+        setOpen(false);
+        resetSession();
+        setStatusMessage(`${isHi ? 'स्थान चयनित' : 'Location set'}: ${labelText} (${c.timezone})`);
+      } else if (localCities.length > 1) {
+        setSuggestions([]);
+        setSearchError(null);
+        setOpen(true);
       } else {
         setSuggestions([]);
         setSearchError(
@@ -623,13 +657,32 @@ export const LiveLocationInput: React.FC<LiveLocationInputProps> = ({
         );
       }
     } catch {
-      setSearchError(
-        isHi ? 'नेटवर्क त्रुटि — कृपया पुनः प्रयास करें।' : 'Network error — please try again.',
-      );
+      if (localCities.length === 1) {
+        const c = localCities[0];
+        const labelText = `${c.name}, ${c.state}, ${c.country}`;
+        onSelect({
+          placeName: labelText,
+          latitude: c.latitude,
+          longitude: c.longitude,
+          timezone: c.timezone,
+        });
+        setQueryText('');
+        setSearchError(null);
+        setOpen(false);
+        resetSession();
+        setStatusMessage(`${isHi ? 'स्थान चयनित' : 'Location set'}: ${labelText} (${c.timezone})`);
+      } else if (localCities.length > 1) {
+        setSearchError(null);
+        setOpen(true);
+      } else {
+        setSearchError(
+          isHi ? 'नेटवर्क त्रुटि — कृपया पुनः प्रयास करें।' : 'Network error — please try again.',
+        );
+      }
     } finally {
       setIsSearching(false);
     }
-  }, [handleSelectSuggestion, isHi, isResolvingPlace, langCode, placesLib, trimmed]);
+  }, [handleSelectSuggestion, isHi, isResolvingPlace, langCode, localCities, onSelect, placesLib, resetSession, trimmed]);
 
   const handleDetectGps = useCallback(() => {
     if (!('geolocation' in navigator)) {
@@ -767,6 +820,7 @@ export const LiveLocationInput: React.FC<LiveLocationInputProps> = ({
             onKeyDown={handleInputKeyDown}
             onChange={(e) => {
               setQueryText(e.target.value);
+              setSearchError(null);
               setOpen(true);
             }}
             placeholder={
@@ -893,15 +947,17 @@ export const LiveLocationInput: React.FC<LiveLocationInputProps> = ({
           {localCities.length > 0 && (
             <div>
               <div className="px-3 py-1.5 text-[11px] font-medium text-zinc-500 dark:text-zinc-400 bg-zinc-100/60 dark:bg-white/[0.04]">
-                {isHi ? 'अंतर्निर्मित शहर निर्देशिका (ऑफ़लाइन)' : 'Built-in City Gazetteer (Offline Ready)'}
+                {isHi
+                  ? `अंतर्निर्मित CSV शहर निर्देशिका (${CITIES.length} स्थान · ऑफ़लाइन)`
+                  : `Built-in CSV City Gazetteer (${CITIES.length} Places · Offline Ready)`}
               </div>
               {localCities.map((c) => (
                 <button
                   type="button"
-                  key={`${c.name}-${c.country}`}
+                  key={`${c.name}-${c.state}-${c.country}`}
                   onClick={() => {
                     onSelect({
-                      placeName: `${c.name}, ${c.country}`,
+                      placeName: `${c.name}, ${c.state}, ${c.country}`,
                       latitude: c.latitude,
                       longitude: c.longitude,
                       timezone: c.timezone,
@@ -909,7 +965,7 @@ export const LiveLocationInput: React.FC<LiveLocationInputProps> = ({
                     setQueryText('');
                     setOpen(false);
                     resetSession();
-                    setStatusMessage(`${isHi ? 'चयनित' : 'Selected'}: ${c.name}, ${c.country} (${c.timezone})`);
+                    setStatusMessage(`${isHi ? 'चयनित' : 'Selected'}: ${c.name}, ${c.state} (${c.timezone})`);
                   }}
                   className="w-full min-h-[44px] px-3 py-2 text-left text-xs hover:bg-zinc-900/[0.05] dark:hover:bg-white/[0.07] flex items-center justify-between gap-2 transition-colors cursor-pointer"
                 >

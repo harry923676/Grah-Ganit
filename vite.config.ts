@@ -6,7 +6,15 @@ import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 
 export default defineConfig(() => {
+  const citiesCsvPath = path.resolve(__dirname, 'src/data/cities.csv');
+  const citiesCsvRaw = fs.existsSync(citiesCsvPath)
+    ? fs.readFileSync(citiesCsvPath, 'utf-8')
+    : '';
+
   return {
+    define: {
+      __CITIES_CSV__: JSON.stringify(citiesCsvRaw),
+    },
     plugins: [
       react(),
       tailwindcss(),
@@ -49,7 +57,7 @@ export default defineConfig(() => {
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
           navigateFallbackDenylist: [/^\/api\//, /^\/__\//],
-          maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+          maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
           runtimeCaching: [
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,

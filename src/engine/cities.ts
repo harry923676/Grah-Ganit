@@ -7,79 +7,212 @@ export interface CityEntry {
   timezone: string;
 }
 
-export const CITIES: CityEntry[] = [
-  // Major Indian Cities
-  { name: 'New Delhi', state: 'Delhi', country: 'India', latitude: 28.6139, longitude: 77.2090, timezone: 'Asia/Kolkata' },
-  { name: 'Mumbai', state: 'Maharashtra', country: 'India', latitude: 19.0760, longitude: 72.8777, timezone: 'Asia/Kolkata' },
-  { name: 'Bengaluru', state: 'Karnataka', country: 'India', latitude: 12.9716, longitude: 77.5946, timezone: 'Asia/Kolkata' },
-  { name: 'Kolkata', state: 'West Bengal', country: 'India', latitude: 22.5726, longitude: 88.3639, timezone: 'Asia/Kolkata' },
-  { name: 'Chennai', state: 'Tamil Nadu', country: 'India', latitude: 13.0827, longitude: 80.2707, timezone: 'Asia/Kolkata' },
-  { name: 'Hyderabad', state: 'Telangana', country: 'India', latitude: 17.3850, longitude: 78.4867, timezone: 'Asia/Kolkata' },
-  { name: 'Pune', state: 'Maharashtra', country: 'India', latitude: 18.5204, longitude: 73.8567, timezone: 'Asia/Kolkata' },
-  { name: 'Ahmedabad', state: 'Gujarat', country: 'India', latitude: 23.0225, longitude: 72.5714, timezone: 'Asia/Kolkata' },
-  { name: 'Jaipur', state: 'Rajasthan', country: 'India', latitude: 26.9124, longitude: 75.7873, timezone: 'Asia/Kolkata' },
-  { name: 'Varanasi', state: 'Uttar Pradesh', country: 'India', latitude: 25.3176, longitude: 82.9739, timezone: 'Asia/Kolkata' },
-  { name: 'Lucknow', state: 'Uttar Pradesh', country: 'India', latitude: 26.8467, longitude: 80.9462, timezone: 'Asia/Kolkata' },
-  { name: 'Prayagraj', state: 'Uttar Pradesh', country: 'India', latitude: 25.4358, longitude: 81.8463, timezone: 'Asia/Kolkata' },
-  { name: 'Ujjain', state: 'Madhya Pradesh', country: 'India', latitude: 23.1765, longitude: 75.7885, timezone: 'Asia/Kolkata' },
-  { name: 'Bhopal', state: 'Madhya Pradesh', country: 'India', latitude: 23.2599, longitude: 77.4126, timezone: 'Asia/Kolkata' },
-  { name: 'Indore', state: 'Madhya Pradesh', country: 'India', latitude: 22.7196, longitude: 75.8577, timezone: 'Asia/Kolkata' },
-  { name: 'Chandigarh', state: 'Chandigarh', country: 'India', latitude: 30.7333, longitude: 76.7794, timezone: 'Asia/Kolkata' },
-  { name: 'Amritsar', state: 'Punjab', country: 'India', latitude: 31.6340, longitude: 74.8723, timezone: 'Asia/Kolkata' },
-  { name: 'Patna', state: 'Bihar', country: 'India', latitude: 25.5941, longitude: 85.1376, timezone: 'Asia/Kolkata' },
-  { name: 'Bhubaneswar', state: 'Odisha', country: 'India', latitude: 20.2961, longitude: 85.8245, timezone: 'Asia/Kolkata' },
-  { name: 'Guwahati', state: 'Assam', country: 'India', latitude: 26.1445, longitude: 91.7362, timezone: 'Asia/Kolkata' },
-  { name: 'Kochi', state: 'Kerala', country: 'India', latitude: 9.9312, longitude: 76.2673, timezone: 'Asia/Kolkata' },
-  { name: 'Thiruvananthapuram', state: 'Kerala', country: 'India', latitude: 8.5241, longitude: 76.9366, timezone: 'Asia/Kolkata' },
-  { name: 'Coimbatore', state: 'Tamil Nadu', country: 'India', latitude: 11.0168, longitude: 76.9558, timezone: 'Asia/Kolkata' },
-  { name: 'Madurai', state: 'Tamil Nadu', country: 'India', latitude: 9.9252, longitude: 78.1198, timezone: 'Asia/Kolkata' },
-  { name: 'Visakhapatnam', state: 'Andhra Pradesh', country: 'India', latitude: 17.6868, longitude: 83.2185, timezone: 'Asia/Kolkata' },
-  { name: 'Nagpur', state: 'Maharashtra', country: 'India', latitude: 21.1458, longitude: 79.0882, timezone: 'Asia/Kolkata' },
-  { name: 'Surat', state: 'Gujarat', country: 'India', latitude: 21.1702, longitude: 72.8311, timezone: 'Asia/Kolkata' },
-  { name: 'Vadodara', state: 'Gujarat', country: 'India', latitude: 22.3072, longitude: 73.1812, timezone: 'Asia/Kolkata' },
-  { name: 'Jodhpur', state: 'Rajasthan', country: 'India', latitude: 26.2389, longitude: 73.0243, timezone: 'Asia/Kolkata' },
-  { name: 'Udaipur', state: 'Rajasthan', country: 'India', latitude: 24.5854, longitude: 73.7125, timezone: 'Asia/Kolkata' },
-  { name: 'Dehradun', state: 'Uttarakhand', country: 'India', latitude: 30.3165, longitude: 78.0322, timezone: 'Asia/Kolkata' },
-  { name: 'Haridwar', state: 'Uttarakhand', country: 'India', latitude: 29.9457, longitude: 78.1642, timezone: 'Asia/Kolkata' },
-  { name: 'Shimla', state: 'Himachal Pradesh', country: 'India', latitude: 31.1048, longitude: 77.1734, timezone: 'Asia/Kolkata' },
-  { name: 'Srinagar', state: 'Jammu & Kashmir', country: 'India', latitude: 34.0837, longitude: 74.7973, timezone: 'Asia/Kolkata' },
-  { name: 'Agra', state: 'Uttar Pradesh', country: 'India', latitude: 27.1767, longitude: 78.0081, timezone: 'Asia/Kolkata' },
-  { name: 'Kanpur', state: 'Uttar Pradesh', country: 'India', latitude: 26.4499, longitude: 80.3319, timezone: 'Asia/Kolkata' },
-  { name: 'Noida', state: 'Uttar Pradesh', country: 'India', latitude: 28.5355, longitude: 77.3910, timezone: 'Asia/Kolkata' },
-  { name: 'Gurugram', state: 'Haryana', country: 'India', latitude: 28.4595, longitude: 77.0266, timezone: 'Asia/Kolkata' },
-  { name: 'Ranchi', state: 'Jharkhand', country: 'India', latitude: 23.3441, longitude: 85.3096, timezone: 'Asia/Kolkata' },
-  { name: 'Raipur', state: 'Chhattisgarh', country: 'India', latitude: 21.2514, longitude: 81.6296, timezone: 'Asia/Kolkata' },
-  { name: 'Panaji', state: 'Goa', country: 'India', latitude: 15.4909, longitude: 73.8278, timezone: 'Asia/Kolkata' },
-  { name: 'Mysuru', state: 'Karnataka', country: 'India', latitude: 12.2958, longitude: 76.6394, timezone: 'Asia/Kolkata' },
-  { name: 'Ayodhya', state: 'Uttar Pradesh', country: 'India', latitude: 26.7922, longitude: 82.1998, timezone: 'Asia/Kolkata' },
-  { name: 'Mathura', state: 'Uttar Pradesh', country: 'India', latitude: 27.4924, longitude: 77.6737, timezone: 'Asia/Kolkata' },
-  // South Asia & Global Cities
-  { name: 'Kathmandu', state: 'Bagmati', country: 'Nepal', latitude: 27.7172, longitude: 85.3240, timezone: 'Asia/Kathmandu' },
-  { name: 'Colombo', state: 'Western', country: 'Sri Lanka', latitude: 6.9271, longitude: 79.8612, timezone: 'Asia/Colombo' },
-  { name: 'Dhaka', state: 'Dhaka', country: 'Bangladesh', latitude: 23.8103, longitude: 90.4125, timezone: 'Asia/Dhaka' },
-  { name: 'Dubai', state: 'Dubai', country: 'UAE', latitude: 25.2048, longitude: 55.2708, timezone: 'Asia/Dubai' },
-  { name: 'Singapore', state: 'Singapore', country: 'Singapore', latitude: 1.3521, longitude: 103.8198, timezone: 'Asia/Singapore' },
-  { name: 'Tokyo', state: 'Tokyo', country: 'Japan', latitude: 35.6762, longitude: 139.6503, timezone: 'Asia/Tokyo' },
-  { name: 'Sydney', state: 'NSW', country: 'Australia', latitude: -33.8688, longitude: 151.2093, timezone: 'Australia/Sydney' },
-  { name: 'Melbourne', state: 'Victoria', country: 'Australia', latitude: -37.8136, longitude: 144.9631, timezone: 'Australia/Melbourne' },
-  { name: 'Auckland', state: 'Auckland', country: 'New Zealand', latitude: -36.8485, longitude: 174.7633, timezone: 'Pacific/Auckland' },
-  { name: 'London', state: 'England', country: 'United Kingdom', latitude: 51.5074, longitude: -0.1278, timezone: 'Europe/London' },
-  { name: 'Paris', state: 'Ile-de-France', country: 'France', latitude: 48.8566, longitude: 2.3522, timezone: 'Europe/Paris' },
-  { name: 'Berlin', state: 'Berlin', country: 'Germany', latitude: 52.5200, longitude: 13.4050, timezone: 'Europe/Berlin' },
-  { name: 'Zurich', state: 'Zurich', country: 'Switzerland', latitude: 47.3769, longitude: 8.5417, timezone: 'Europe/Zurich' },
-  { name: 'Stockholm', state: 'Stockholm', country: 'Sweden', latitude: 59.3293, longitude: 18.0686, timezone: 'Europe/Stockholm' },
-  { name: 'Reykjavik', state: 'Capital', country: 'Iceland', latitude: 64.1466, longitude: -21.9426, timezone: 'Atlantic/Reykjavik' },
-  { name: 'Tromso', state: 'Troms', country: 'Norway', latitude: 69.6492, longitude: 18.9553, timezone: 'Europe/Oslo' },
-  { name: 'New York', state: 'New York', country: 'USA', latitude: 40.7128, longitude: -74.0060, timezone: 'America/New_York' },
-  { name: 'Chicago', state: 'Illinois', country: 'USA', latitude: 41.8781, longitude: -87.6298, timezone: 'America/Chicago' },
-  { name: 'Los Angeles', state: 'California', country: 'USA', latitude: 34.0522, longitude: -118.2437, timezone: 'America/Los_Angeles' },
-  { name: 'San Francisco', state: 'California', country: 'USA', latitude: 37.7749, longitude: -122.4194, timezone: 'America/Los_Angeles' },
-  { name: 'Houston', state: 'Texas', country: 'USA', latitude: 29.7604, longitude: -95.3698, timezone: 'America/Chicago' },
-  { name: 'Toronto', state: 'Ontario', country: 'Canada', latitude: 43.6532, longitude: -79.3832, timezone: 'America/Toronto' },
-  { name: 'Vancouver', state: 'British Columbia', country: 'Canada', latitude: 49.2827, longitude: -123.1207, timezone: 'America/Vancouver' },
-  { name: 'Anchorage', state: 'Alaska', country: 'USA', latitude: 61.2181, longitude: -149.9003, timezone: 'America/Anchorage' },
-  { name: 'Sao Paulo', state: 'SP', country: 'Brazil', latitude: -23.5505, longitude: -46.6333, timezone: 'America/Sao_Paulo' },
-  { name: 'Johannesburg', state: 'Gauteng', country: 'South Africa', latitude: -26.2041, longitude: 28.0473, timezone: 'Africa/Johannesburg' },
-  { name: 'Nairobi', state: 'Nairobi', country: 'Kenya', latitude: -1.2921, longitude: 36.8219, timezone: 'Africa/Nairobi' },
-  { name: 'Port Louis', state: 'Port Louis', country: 'Mauritius', latitude: -20.1609, longitude: 57.5012, timezone: 'Indian/Mauritius' },
-];
+declare const __CITIES_CSV__: string | undefined;
+
+function splitCsvLine(line: string): string[] {
+  const fields: string[] = [];
+  let current = '';
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (inQuotes && line[i + 1] === '"') {
+        current += '"';
+        i++;
+      } else {
+        inQuotes = !inQuotes;
+      }
+    } else if (ch === ',' && !inQuotes) {
+      fields.push(current.trim());
+      current = '';
+    } else {
+      current += ch;
+    }
+  }
+  fields.push(current.trim());
+  return fields;
+}
+
+export function parseCitiesCsv(csvText: string): CityEntry[] {
+  if (!csvText) return [];
+  const lines = csvText.split(/\r?\n/);
+  const entries: CityEntry[] = [];
+
+  for (let i = 0; i < lines.length; i++) {
+    const raw = lines[i].trim();
+    if (!raw) continue;
+    if (i === 0 && raw.toLowerCase().startsWith('name,state,country')) continue;
+
+    const cols = splitCsvLine(raw);
+    if (cols.length < 6) continue;
+    const [name, state, country, latStr, lngStr, timezone] = cols;
+    const latitude = Number(latStr);
+    const longitude = Number(lngStr);
+    if (!name || !country || !timezone || !Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+      continue;
+    }
+    entries.push({
+      name,
+      state,
+      country,
+      latitude,
+      longitude,
+      timezone,
+    });
+  }
+
+  return entries;
+}
+
+function loadRawCitiesCsv(): string {
+  if (typeof __CITIES_CSV__ === 'string' && __CITIES_CSV__.length > 0) {
+    return __CITIES_CSV__;
+  }
+
+  // Node / tsx runtime fallback without static fs import so browser bundlers stay clean
+  try {
+    const proc = (globalThis as {
+      process?: {
+        cwd?: () => string;
+        getBuiltinModule?: (id: string) => Record<string, unknown> | undefined;
+      };
+    }).process;
+    const fsMod = proc?.getBuiltinModule?.('node:fs') as
+      | { existsSync?: (p: string) => boolean; readFileSync?: (p: string, enc: string) => string }
+      | undefined;
+    const pathMod = proc?.getBuiltinModule?.('node:path') as
+      | { resolve?: (...parts: string[]) => string }
+      | undefined;
+    if (fsMod?.existsSync && fsMod?.readFileSync && pathMod?.resolve && proc?.cwd) {
+      const candidates = [
+        pathMod.resolve(proc.cwd(), 'src/data/cities.csv'),
+        pathMod.resolve(import.meta.dirname ?? proc.cwd(), '../data/cities.csv'),
+      ];
+      for (const candidate of candidates) {
+        if (fsMod.existsSync(candidate)) {
+          return fsMod.readFileSync(candidate, 'utf-8');
+        }
+      }
+    }
+  } catch {
+    // Ignore when running outside Node
+  }
+  return '';
+}
+
+const FALLBACK_CORE_CITY: CityEntry = {
+  name: 'New Delhi',
+  state: 'Delhi',
+  country: 'India',
+  latitude: 28.6139,
+  longitude: 77.209,
+  timezone: 'Asia/Kolkata',
+};
+
+const PARSED_CITIES = parseCitiesCsv(loadRawCitiesCsv());
+
+export const CITIES: CityEntry[] = PARSED_CITIES.length > 0 ? PARSED_CITIES : [FALLBACK_CORE_CITY];
+
+const INDIA_STATE_ABBR: Record<string, string> = {
+  up: 'uttar pradesh',
+  mp: 'madhya pradesh',
+  mh: 'maharashtra',
+  rj: 'rajasthan',
+  gj: 'gujarat',
+  tn: 'tamil nadu',
+  kl: 'kerala',
+  ka: 'karnataka',
+  ap: 'andhra pradesh',
+  ts: 'telangana',
+  tg: 'telangana',
+  wb: 'west bengal',
+  br: 'bihar',
+  jh: 'jharkhand',
+  od: 'odisha',
+  or: 'odisha',
+  pb: 'punjab',
+  hr: 'haryana',
+  hp: 'himachal pradesh',
+  uk: 'uttarakhand',
+  ut: 'uttarakhand',
+  jk: 'jammu and kashmir',
+  ga: 'goa',
+  as: 'assam',
+  dl: 'delhi',
+  cg: 'chhattisgarh',
+  ct: 'chhattisgarh',
+  sk: 'sikkim',
+  tr: 'tripura',
+  mn: 'manipur',
+  ml: 'meghalaya',
+  mz: 'mizoram',
+  nl: 'nagaland',
+  ar: 'arunachal pradesh',
+  py: 'puducherry',
+  ch: 'chandigarh',
+  la: 'ladakh',
+  ld: 'lakshadweep',
+  an: 'andaman and nicobar islands',
+};
+
+interface IndexedCity {
+  city: CityEntry;
+  nameL: string;
+  stateL: string;
+  combinedL: string;
+  isIndia: boolean;
+}
+
+const INDEXED_CITIES: IndexedCity[] = CITIES.map((city) => {
+  const nameL = city.name.toLowerCase();
+  const stateL = city.state.toLowerCase();
+  const countryL = city.country.toLowerCase();
+  return {
+    city,
+    nameL,
+    stateL,
+    combinedL: `${nameL} ${stateL} ${countryL}`,
+    isIndia: countryL === 'india',
+  };
+});
+
+export function searchBuiltInCities(query: string, limit = 15): CityEntry[] {
+  const trimmed = query.trim().toLowerCase();
+  if (!trimmed) return [];
+
+  const rawTokens = trimmed.split(/[\s,]+/).filter(Boolean);
+  if (rawTokens.length === 0) return [];
+
+  const tokens = rawTokens.map((t, idx) =>
+    idx > 0 && INDIA_STATE_ABBR[t] ? INDIA_STATE_ABBR[t] : t,
+  );
+
+  const scored: Array<{ city: CityEntry; score: number }> = [];
+  for (let i = 0; i < INDEXED_CITIES.length; i++) {
+    const entry = INDEXED_CITIES[i];
+    let matchedAll = true;
+    for (let t = 0; t < tokens.length; t++) {
+      if (!entry.combinedL.includes(tokens[t])) {
+        matchedAll = false;
+        break;
+      }
+    }
+    if (!matchedAll) continue;
+
+    let score = 0;
+    if (entry.nameL === trimmed) score += 120;
+    else if (entry.nameL.startsWith(trimmed)) score += 75;
+    else if (entry.nameL.includes(trimmed)) score += 45;
+    else if (entry.nameL.startsWith(tokens[0])) score += 35;
+    else if (tokens.every((t) => entry.nameL.includes(t))) score += 25;
+    else if (entry.stateL.startsWith(tokens[0])) score += 12;
+    else score += 5;
+
+    if (entry.isIndia) score += 10;
+    scored.push({ city: entry.city, score });
+  }
+
+  scored.sort((a, b) => b.score - a.score || a.city.name.localeCompare(b.city.name));
+  return scored.slice(0, limit).map((s) => s.city);
+}
+

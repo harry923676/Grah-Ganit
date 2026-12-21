@@ -70,7 +70,8 @@ const aiLimiter = createRateLimiter(20, 60_000);
 app.use('/api', apiLimiter);
 
 app.get('/api/health', (_req, res) => {
-  res.json({ ok: true, service: 'grahaganita', authBridge: true });
+  const mapsConfigured = Boolean(process.env.GOOGLE_MAPS_API_KEY || process.env.VITE_GOOGLE_MAPS_API_KEY);
+  res.json({ ok: true, service: 'grahaganita', authBridge: true, mapsConfigured });
 });
 
 app.use((_req, res, next) => {
@@ -723,7 +724,11 @@ app.post('/api/location/autocomplete', async (req, res) => {
 
   const mapsKey = process.env.GOOGLE_MAPS_API_KEY || process.env.VITE_GOOGLE_MAPS_API_KEY;
   if (!mapsKey) {
-    res.json({ suggestions: [], source: 'fallback' });
+    res.status(503).json({
+      error: 'MAPS_KEY_MISSING',
+      suggestions: [],
+      message: 'Google Maps API key is not configured on this server.',
+    });
     return;
   }
 
@@ -897,7 +902,11 @@ app.post('/api/location/search', async (req, res) => {
   const lang = req.body?.languageCode === 'hi' ? 'hi' : 'en';
   const mapsKey = process.env.GOOGLE_MAPS_API_KEY || process.env.VITE_GOOGLE_MAPS_API_KEY;
   if (!mapsKey) {
-    res.json({ places: [], source: 'fallback' });
+    res.status(503).json({
+      error: 'MAPS_KEY_MISSING',
+      places: [],
+      message: 'Google Maps API key is not configured on this server.',
+    });
     return;
   }
 

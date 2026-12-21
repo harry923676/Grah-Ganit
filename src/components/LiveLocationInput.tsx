@@ -59,7 +59,8 @@ function isNonRetryableClientError(status: number, code?: string): boolean {
     status === 400 ||
     code === 'RESOURCE_EXHAUSTED' ||
     code === 'PERMISSION_DENIED' ||
-    code === 'INVALID_ARGUMENT'
+    code === 'INVALID_ARGUMENT' ||
+    code === 'MAPS_KEY_MISSING'
   );
 }
 
@@ -318,6 +319,12 @@ export const LiveLocationInput: React.FC<LiveLocationInputProps> = ({
               ? 'Google Maps खोज सीमा पूरी हो गई है। नीचे उपलब्ध शहर चुनें या पुनः प्रयास करें।'
               : 'Google Maps search quota reached. Pick from fallback cities below or retry later.',
           );
+        } else if (code === 'MAPS_KEY_MISSING') {
+          setSearchError(
+            isHi
+              ? 'इस होस्ट पर Google Maps कुंजी सेट नहीं है। Vercel Environment Variables में GOOGLE_MAPS_API_KEY जोड़ें, या नीचे शहर चुनें।'
+              : 'Google Maps API key is not configured on this deployment. Add GOOGLE_MAPS_API_KEY in Vercel Environment Variables, or pick from built-in cities.',
+          );
         } else if (isNonRetryableClientError(status, code)) {
           setSearchError(
             isHi
@@ -513,6 +520,62 @@ export const LiveLocationInput: React.FC<LiveLocationInputProps> = ({
       }
 
       if (!res.ok) {
+        if (placesLib) {
+          try {
+            const sdkRes = await placesLib.Place.searchByText({
+              textQuery: trimmed,
+              fields: ['id', 'displayName', 'formattedAddress', 'location'],
+              language: langCode,
+              region: 'in',
+              maxResultCount: 8,
+            });
+            const sdkMapped: UnifiedSuggestion[] = (sdkRes.places ?? [])
+              .filter((p) => Boolean(p.location))
+              .map((p) => {
+                const lat = Number(p.location!.lat().toFixed(4));
+                const lng = Number(p.location!.lng().toFixed(4));
+                const mainText = p.displayName || p.formattedAddress || trimmed;
+                const secondaryText =
+                  p.formattedAddress && p.formattedAddress !== mainText ? p.formattedAddress : '';
+                return {
+                  id: p.id || `${lat},${lng}`,
+                  source: 'text' as const,
+                  mainText,
+                  secondaryText,
+                  fullText: formatResolvedPlaceLabel(p.displayName, p.formattedAddress, trimmed),
+                  latitude: lat,
+                  longitude: lng,
+                  timezone: null,
+                };
+              });
+            if (sdkMapped.length === 1) {
+              await handleSelectSuggestion(sdkMapped[0]);
+              return;
+            }
+            if (sdkMapped.length > 0) {
+              setSuggestions(sdkMapped);
+              setActiveIndex(0);
+              return;
+            }
+          } catch (sdkErr) {
+            if (isQuotaError(sdkErr)) {
+              dispatchQuotaEvent();
+              setSearchError(
+                isHi ? 'Google Maps खोज सीमा पूरी हो गई है।' : 'Google Maps search quota reached.',
+              );
+              return;
+            }
+          }
+        }
+
+        if (data?.error === 'MAPS_KEY_MISSING') {
+          setSearchError(
+            isHi
+              ? 'इस होस्ट पर Google Maps कुंजी सेट नहीं है। Vercel Environment Variables में GOOGLE_MAPS_API_KEY जोड़ें, या नीचे शहर चुनें।'
+              : 'Google Maps API key is not configured on this deployment. Add GOOGLE_MAPS_API_KEY in Vercel Environment Variables, or pick from built-in cities.',
+          );
+          return;
+        }
         setSearchError(
           isHi
             ? 'खोज पूर्ण नहीं हो सकी। कृपया नीचे उपलब्ध शहर देखें।'
@@ -566,7 +629,7 @@ export const LiveLocationInput: React.FC<LiveLocationInputProps> = ({
     } finally {
       setIsSearching(false);
     }
-  }, [handleSelectSuggestion, isHi, isResolvingPlace, langCode, trimmed]);
+  }, [handleSelectSuggestion, isHi, isResolvingPlace, langCode, placesLib, trimmed]);
 
   const handleDetectGps = useCallback(() => {
     if (!('geolocation' in navigator)) {

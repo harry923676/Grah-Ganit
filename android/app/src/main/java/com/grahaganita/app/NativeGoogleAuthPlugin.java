@@ -25,7 +25,6 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
-import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException;
 import java.security.MessageDigest;
 import java.util.concurrent.Executor;
 
@@ -131,29 +130,20 @@ public class NativeGoogleAuthPlugin extends Plugin {
                             if (credential instanceof CustomCredential) {
                                 CustomCredential custom = (CustomCredential) credential;
                                 if (GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(custom.getType())) {
-                                    try {
-                                        GoogleIdTokenCredential tokenCred =
-                                            GoogleIdTokenCredential.createFrom(custom.getData());
-                                        JSObject ret = new JSObject();
-                                        ret.put("ok", true);
-                                        ret.put("idToken", tokenCred.getIdToken());
-                                        ret.put("email", tokenCred.getId());
-                                        if (tokenCred.getDisplayName() != null) {
-                                            ret.put("displayName", tokenCred.getDisplayName());
-                                        }
-                                        if (tokenCred.getProfilePictureUri() != null) {
-                                            ret.put("photoUrl", tokenCred.getProfilePictureUri().toString());
-                                        }
-                                        call.resolve(ret);
-                                        return;
-                                    } catch (GoogleIdTokenParsingException ex) {
-                                        call.resolve(buildErrorResult(
-                                            activity,
-                                            "CREDENTIAL_ERROR",
-                                            "Received an invalid Google ID token."
-                                        ));
-                                        return;
+                                    GoogleIdTokenCredential tokenCred =
+                                        GoogleIdTokenCredential.createFrom(custom.getData());
+                                    JSObject ret = new JSObject();
+                                    ret.put("ok", true);
+                                    ret.put("idToken", tokenCred.getIdToken());
+                                    ret.put("email", tokenCred.getId());
+                                    if (tokenCred.getDisplayName() != null) {
+                                        ret.put("displayName", tokenCred.getDisplayName());
                                     }
+                                    if (tokenCred.getProfilePictureUri() != null) {
+                                        ret.put("photoUrl", tokenCred.getProfilePictureUri().toString());
+                                    }
+                                    call.resolve(ret);
+                                    return;
                                 }
                             }
                             call.resolve(buildErrorResult(

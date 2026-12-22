@@ -724,10 +724,10 @@ app.post('/api/location/autocomplete', async (req, res) => {
 
   const mapsKey = process.env.GOOGLE_MAPS_API_KEY || process.env.VITE_GOOGLE_MAPS_API_KEY;
   if (!mapsKey) {
-    res.status(503).json({
-      error: 'MAPS_KEY_MISSING',
+    res.json({
       suggestions: [],
-      message: 'Google Maps API key is not configured on this server.',
+      source: 'offline_csv',
+      mapsConfigured: false,
     });
     return;
   }
@@ -902,10 +902,10 @@ app.post('/api/location/search', async (req, res) => {
   const lang = req.body?.languageCode === 'hi' ? 'hi' : 'en';
   const mapsKey = process.env.GOOGLE_MAPS_API_KEY || process.env.VITE_GOOGLE_MAPS_API_KEY;
   if (!mapsKey) {
-    res.status(503).json({
-      error: 'MAPS_KEY_MISSING',
+    res.json({
       places: [],
-      message: 'Google Maps API key is not configured on this server.',
+      source: 'offline_csv',
+      mapsConfigured: false,
     });
     return;
   }

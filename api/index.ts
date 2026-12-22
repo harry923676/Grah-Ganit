@@ -306,10 +306,10 @@ async function handleAutocomplete(req: ApiRequest, res: ServerResponse): Promise
 
   const mapsKey = getMapsApiKey();
   if (!mapsKey) {
-    sendJson(res, 503, {
-      error: 'MAPS_KEY_MISSING',
+    sendJson(res, 200, {
       suggestions: [],
-      message: 'Google Maps API key is not configured on this server.',
+      source: 'offline_csv',
+      mapsConfigured: false,
     });
     return;
   }
@@ -486,10 +486,10 @@ async function handleTextSearch(req: ApiRequest, res: ServerResponse): Promise<v
   const lang = body.languageCode === 'hi' ? 'hi' : 'en';
   const mapsKey = getMapsApiKey();
   if (!mapsKey) {
-    sendJson(res, 503, {
-      error: 'MAPS_KEY_MISSING',
+    sendJson(res, 200, {
       places: [],
-      message: 'Google Maps API key is not configured on this server.',
+      source: 'offline_csv',
+      mapsConfigured: false,
     });
     return;
   }

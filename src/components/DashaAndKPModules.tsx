@@ -320,7 +320,7 @@ export const DashaAndKPModules: React.FC<DashaAndKPProps> = ({ bundle, language,
       </div>
 
       {kpTab === 'cusps' && (
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 xl:grid-cols-3 2xl:grid-cols-[minmax(0,1.05fr)_minmax(0,2fr)] gap-6">
           <div>
             <KundaliChartSVG
               title={isHi ? 'केपी भाव चलित (प्लैसिडस)' : 'KP Bhava Chalit (Placidus)'}
@@ -524,7 +524,7 @@ export const DashaAndKPModules: React.FC<DashaAndKPProps> = ({ bundle, language,
             </div>
           </div>
 
-          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 xl:grid-cols-3 2xl:grid-cols-[minmax(0,1.05fr)_minmax(0,2fr)] gap-6">
             <div>
               <KundaliChartSVG
                 title={isHi ? `केपी प्रश्न कुंडली #${horaryResult.horaryNumber}` : `KP Horary #${horaryResult.horaryNumber}`}

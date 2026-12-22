@@ -160,7 +160,7 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
 
         {/* Primary Quad Chart Grid */}
         <section className="gg-glass-panel rounded-[16px] sm:rounded-[22px] p-3.5 sm:p-5 lg:p-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-6 2xl:gap-7">
             <KundaliChartSVG
               title={isHi ? 'लग्न कुंडली (D1)' : 'Lagna Chart (D1)'}
               subtitle={trRashi(ascSign, language)}
@@ -230,7 +230,7 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
         </section>
 
         {/* Surya Kundali + Birth Time Rectification Helper */}
-        <section className="gg-glass-panel rounded-[16px] sm:rounded-[22px] p-3.5 sm:p-5 lg:p-6 grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
+        <section className="gg-glass-panel rounded-[16px] sm:rounded-[22px] p-3.5 sm:p-5 lg:p-6 grid grid-cols-1 lg:grid-cols-3 2xl:grid-cols-[minmax(0,1.05fr)_minmax(0,2fr)] gap-4 sm:gap-6">
           <div>
             <KundaliChartSVG
               title={isHi ? 'सूर्य कुंडली' : 'Surya Kundali'}
@@ -490,7 +490,7 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
           </div>
 
           {/* Focused Selected Divisional Inspector */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 pt-4 sm:pt-5 border-t border-zinc-900/10 dark:border-white/10">
+          <div className="grid grid-cols-1 lg:grid-cols-3 2xl:grid-cols-[minmax(0,1.05fr)_minmax(0,2fr)] gap-4 sm:gap-6 pt-4 sm:pt-5 border-t border-zinc-900/10 dark:border-white/10">
             <div>
               <KundaliChartSVG
                 title={`${activeChart.code} — ${isHi ? activeChart.hindiName : activeChart.name}`}
@@ -564,7 +564,7 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
         </div>
 
         {/* Full 16-Chart Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5 2xl:gap-6">
           {codes.map((code) => {
             const c = bundle.divisionals[code];
             return (
@@ -942,7 +942,7 @@ export const VedicModules: React.FC<VedicModuleProps> = ({
         </div>
       </div>
 
-      <div className="space-y-3">
+      <div className="grid grid-cols-1 2xl:grid-cols-2 gap-3 sm:gap-4">
         {filteredYogas.map((y) => {
           const titleText = isHi && y.nameHi ? y.nameHi : y.name;
           const subtypeText = isHi && y.subtypeHi ? y.subtypeHi : y.subtype;

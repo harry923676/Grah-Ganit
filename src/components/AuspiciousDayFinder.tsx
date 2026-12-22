@@ -583,7 +583,7 @@ export const AuspiciousDayFinder: React.FC<AuspiciousDayFinderProps> = ({
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-[360px_minmax(0,1fr)] gap-4 sm:gap-5 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-[360px_minmax(0,1fr)] 2xl:grid-cols-[400px_minmax(0,1fr)] gap-4 sm:gap-5 2xl:gap-6 items-start">
           {/* Left Master List */}
           <div className="gg-data-well rounded-[16px] overflow-hidden divide-y divide-zinc-200/75 dark:divide-white/[0.08] lg:max-h-[820px] lg:overflow-y-auto">
             <div className="px-4 py-2.5 bg-zinc-100/80 dark:bg-white/[0.04] text-[11px] font-mono tabular-nums text-zinc-600 dark:text-zinc-400 flex items-center justify-between">
@@ -748,7 +748,7 @@ export const AuspiciousDayFinder: React.FC<AuspiciousDayFinderProps> = ({
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-3">
                   {activeCandidate.bestRitualWindows.map((win, idx) => (
                     <div key={`${win.horaPlanet}_${idx}`} className="p-3.5 rounded-xl gg-data-well space-y-1.5 text-xs">
                       <div className="flex items-center justify-between gap-2">
@@ -791,7 +791,7 @@ export const AuspiciousDayFinder: React.FC<AuspiciousDayFinderProps> = ({
                   </button>
 
                   {showFullHoraGrid && (
-                    <div className="mt-2 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 text-[11px]">
+                    <div className="mt-2 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 2xl:grid-cols-8 gap-2 sm:gap-2.5 text-[11px]">
                       {activeCandidate.horas.map((h) => (
                         <div key={h.index} className="p-2 rounded-lg gg-data-well space-y-0.5 font-mono tabular-nums">
                           <div className="flex items-center justify-between text-zinc-800 dark:text-zinc-200 font-semibold">

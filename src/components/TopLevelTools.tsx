@@ -258,7 +258,7 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
         {matchSavedMsg && <div className="text-xs font-medium text-zinc-700 dark:text-zinc-300">{matchSavedMsg}</div>}
 
         {/* Dual Partner Inputs */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 2xl:gap-6">
           {[
             { label: isHi ? 'पक्ष अ (वर / पुरुष)' : 'Partner A (Groom / Boy)', data: boy, setter: setBoy },
             { label: isHi ? 'पक्ष ब (वधू / स्त्री)' : 'Partner B (Bride / Girl)', data: girl, setter: setGirl },
@@ -319,7 +319,7 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
                 }}
               />
               <div className="text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400 flex flex-wrap items-center gap-2">
-                <span className="truncate max-w-[220px]">{data.placeName}</span>
+                <span className="truncate max-w-[220px] xl:max-w-[340px]">{data.placeName}</span>
                 <span aria-hidden="true">·</span>
                 <span>{data.latitude.toFixed(4)}°, {data.longitude.toFixed(4)}°</span>
                 <span aria-hidden="true">·</span>
@@ -644,7 +644,7 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
         ) : (
           <>
             {/* Five Limbs (Panch-Anga) */}
-        <dl className="grid grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-4 text-xs">
+        <dl className="grid grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-4 2xl:gap-5 text-xs">
           <div className="p-3 sm:p-4 rounded-[14px] sm:rounded-[16px] gg-glass-card">
             <dt className="text-zinc-500 dark:text-zinc-400">{isHi ? 'वार' : 'Vara (Weekday)'}</dt>
             <dd className="font-serif text-base sm:text-xl font-semibold mt-1 text-zinc-950 dark:text-zinc-50">{isHi ? panchang.vara.hindiName : panchang.vara.name}</dd>
@@ -755,7 +755,7 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
         </dl>
 
         {/* Muhurat & Inauspicious Windows */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 2xl:gap-6">
           <div className="p-4 sm:p-5 rounded-[16px] gg-glass-card space-y-3 text-xs">
             <h3 className="font-serif text-xl font-semibold text-zinc-950 dark:text-zinc-50">
               {isHi ? 'सूर्य/चंद्र समय एवं मुहूर्त चक्र' : 'Solar/Lunar Timings & Muhurat Windows'}
@@ -895,7 +895,7 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
           </div>
         </div>
 
-        <div className="space-y-3">
+        <div className="grid grid-cols-1 2xl:grid-cols-2 gap-3.5 sm:gap-4">
           {filtered.map((art) => (
             <article key={art.id} className="p-5 rounded-[16px] gg-glass-card space-y-2.5">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -1009,7 +1009,7 @@ export const TopLevelTools: React.FC<TopLevelToolsProps> = ({
                 </div>
               </dl>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 text-xs">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 2xl:gap-4 text-xs">
                 {valReport.categorySummary.map((cat) => (
                   <div key={cat.category} className="p-3 rounded-[14px] gg-glass-card">
                     <div className="font-medium truncate text-zinc-900 dark:text-zinc-100" title={cat.category}>{cat.category}</div>

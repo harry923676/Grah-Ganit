@@ -1127,8 +1127,8 @@ function GrahaGanitaWorkspace() {
         }}
       />
       <div className="relative z-10 flex-1 flex flex-col min-w-0 w-full">
-      <div className="sticky top-0 z-40 w-full pt-safe px-0 lg:px-3 lg:pt-2 no-print">
-        <div ref={headerShellRef} className="relative max-w-[1440px] mx-auto">
+      <div className="sticky top-0 z-40 w-full pt-safe px-0 lg:px-4 lg:pt-2 no-print">
+        <div ref={headerShellRef} className="relative w-full">
         <div className="gg-glass-shell rounded-none lg:rounded-[24px] border-x-0 border-t-0 lg:border overflow-hidden">
           {mapsQuotaExceeded && (
             <div className="bg-amber-50/90 dark:bg-amber-950/60 border-b border-amber-200/80 dark:border-amber-800/60 text-amber-900 dark:text-amber-200 px-3 py-1.5 text-[11px] sm:text-xs text-center">
@@ -1390,11 +1390,11 @@ function GrahaGanitaWorkspace() {
                 <Menu className="w-4 h-4" />
               </LiquidButton>
               <div className="flex items-center gap-2 text-zinc-600 dark:text-zinc-400 min-w-0 overflow-hidden">
-                <span className="font-semibold text-zinc-900 dark:text-zinc-100 truncate max-w-[190px]">{birthInput.name}</span>
+                <span className="font-semibold text-zinc-900 dark:text-zinc-100 truncate max-w-[190px] 2xl:max-w-[280px]">{birthInput.name}</span>
                 <span aria-hidden="true">·</span>
                 <span className="font-mono tabular-nums whitespace-nowrap">{formatDisplayDate(birthInput.birthDate)} {birthInput.birthTime}</span>
                 <span aria-hidden="true" className="hidden xl:inline">·</span>
-                <span className="hidden xl:inline truncate max-w-[150px]">{birthInput.placeName}</span>
+                <span className="hidden xl:inline truncate max-w-[150px] 2xl:max-w-[300px]">{birthInput.placeName}</span>
                 <span aria-hidden="true">·</span>
                 <LiquidButton
                   type="button"
@@ -1543,7 +1543,7 @@ function GrahaGanitaWorkspace() {
       </div>
 
       {bannerError && (
-        <div className="max-w-[1440px] w-full mx-auto px-2 sm:px-3 pt-2 no-print">
+        <div className="w-full px-2 sm:px-3 lg:px-4 pt-2 no-print">
           <div className="px-4 py-2.5 text-xs rounded-2xl border border-red-500/30 bg-red-500/10 backdrop-blur-md text-red-700 dark:text-red-300 flex flex-wrap items-center justify-between gap-2">
           <span className="flex-1 min-w-[220px]">{bannerError}</span>
           <div className="flex items-center gap-3 shrink-0">
@@ -1573,7 +1573,7 @@ function GrahaGanitaWorkspace() {
       )}
 
       {/* Main Content Shell */}
-      <div className="flex-1 flex max-w-[1440px] w-full mx-auto px-2 sm:px-3 pt-2.5 sm:pt-3 pb-mobile-nav-safe gap-2.5 lg:gap-3.5">
+      <div className="flex-1 flex w-full px-2 sm:px-3 lg:px-4 pt-2.5 sm:pt-3 pb-mobile-nav-safe gap-2.5 lg:gap-4">
         {mobileNavOpen && (
           <>
             <div
@@ -1645,7 +1645,7 @@ function GrahaGanitaWorkspace() {
         )}
 
         <main className="flex-1 min-w-0 w-full">
-          <div className="gw-glass-main min-h-[calc(100dvh-130px)] lg:min-h-[calc(100dvh-160px)] p-3 sm:p-5 lg:p-7 flex flex-col overflow-x-clip">
+          <div className="gw-glass-main min-h-[calc(100dvh-130px)] lg:min-h-[calc(100dvh-160px)] p-3 sm:p-5 lg:p-6 2xl:p-7 flex flex-col overflow-x-clip">
             {/* macOS Window Chrome Strip (Desktop only) */}
             <div className="hidden lg:flex items-center justify-between gap-3 mb-4 pb-3 border-b border-zinc-900/8 dark:border-white/10 no-print">
               <div className="flex items-center gap-2 shrink-0 group">

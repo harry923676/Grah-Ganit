@@ -256,7 +256,7 @@ export const AstrologyOverview: React.FC<AstrologyOverviewProps> = ({
   return (
     <div className="space-y-3 sm:space-y-4">
       {/* Top Overview Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-[1.04fr_1.26fr] gap-3 sm:gap-4 items-stretch">
+      <div className="grid grid-cols-1 lg:grid-cols-[1.04fr_1.26fr] 2xl:grid-cols-[1fr_1.18fr] gap-3 sm:gap-4 2xl:gap-5 items-stretch">
         {/* Left Focal Card: Side-by-Side Ascendant & Yogakaraka + Active Profile */}
         <section className="gw-panel gw-reveal p-3.5 sm:p-5 lg:p-6 flex flex-col">
           <div className="flex items-center justify-between gap-2 text-xs text-zinc-600 dark:text-zinc-400 mb-2.5 sm:mb-3.5">
@@ -564,7 +564,7 @@ export const AstrologyOverview: React.FC<AstrologyOverviewProps> = ({
 
           {(visualMode === 'd1' || visualMode === 'd9') && (
             <div className="flex-1 flex flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-4">
-              <div className="gg-data-well p-2.5 sm:p-3 w-full max-w-[340px] sm:max-w-[290px]">
+              <div className="gg-data-well p-2.5 sm:p-3 w-full max-w-[340px] sm:max-w-[300px] xl:max-w-[350px] 2xl:max-w-[390px]">
                 <KundaliChartSVG
                   title={visualMode === 'd1' ? (isHi ? 'लग्न कुंडली (D1)' : 'Lagna (D1)') : (isHi ? 'नवमांश (D9)' : 'Navamsha (D9)')}
                   style={chartStyle}
@@ -613,7 +613,7 @@ export const AstrologyOverview: React.FC<AstrologyOverviewProps> = ({
       </div>
 
       {/* Lower Overview Grid (mirrors GlassWorkspace 1.3fr / 1fr) */}
-      <div className="grid grid-cols-1 lg:grid-cols-[1.32fr_1fr] gap-3 sm:gap-4 items-stretch">
+      <div className="grid grid-cols-1 lg:grid-cols-[1.32fr_1fr] 2xl:grid-cols-[1.35fr_1fr] gap-3 sm:gap-4 2xl:gap-5 items-stretch">
         {/* Left Card: Active Yogas & Doshas (mirrors gw-transactions) */}
         <section className="gw-panel gw-reveal p-3.5 sm:p-5 lg:p-6 flex flex-col">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">

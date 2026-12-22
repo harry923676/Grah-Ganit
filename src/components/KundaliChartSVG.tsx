@@ -240,7 +240,13 @@ export const KundaliChartSVG: React.FC<KundaliChartSVGProps> = ({
   forceLight = false,
 }) => {
   const isHi = language === 'hi';
-  const maxWidthClass = size <= 260 ? 'max-w-[340px] sm:max-w-[290px]' : 'max-w-[390px]';
+  const maxWidthClass = forceLight
+    ? size <= 260
+      ? 'max-w-[340px] sm:max-w-[290px]'
+      : 'max-w-[390px]'
+    : size <= 260
+      ? 'max-w-[340px] sm:max-w-[310px] xl:max-w-[350px] 2xl:max-w-[390px]'
+      : 'max-w-[440px] xl:max-w-[480px] 2xl:max-w-[540px]';
   const containerRef = useRef<HTMLDivElement>(null);
   const [tooltip, setTooltip] = useState<TooltipState | null>(null);
 

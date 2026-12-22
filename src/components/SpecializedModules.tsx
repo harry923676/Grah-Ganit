@@ -252,7 +252,7 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 2xl:gap-8">
           <KundaliChartSVG
             title={isHi ? 'लाल किताब जन्म कुंडली' : 'Lal Kitab Natal Kundali'}
             subtitle={isHi ? 'कालपुरुष (भाव 1 = मेष)' : 'Kalapurusha (H1=Ar)'}
@@ -415,7 +415,7 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
 
         <div>
           <h3 className="font-serif text-xl font-semibold mb-2 text-zinc-950 dark:text-zinc-50">{isHi ? 'जैमिनी राशि दृष्टि' : 'Jaimini Rashi Drishti (Sign-to-Sign Aspects)'}</h3>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 text-xs">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6 gap-2.5 sm:gap-3 text-xs">
             {j.rashiAspects.map((ra) => (
               <div key={ra.signIndex} className="p-2.5 rounded-[14px] gg-glass-card">
                 <span className="font-semibold text-zinc-950 dark:text-zinc-50">{trRashi(ra.signName, language)}</span>
@@ -470,7 +470,7 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 2xl:grid-cols-[minmax(0,1.05fr)_minmax(0,2fr)] gap-6">
           <div>
             <KundaliChartSVG
               title={isHi ? `वर्ष कुंडली (${varshData.targetYear})` : `Varsha Kundali (${varshData.targetYear})`}
@@ -810,7 +810,7 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
           ))}
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-5">
           {widgets.includes('D1') && (
             <div className="p-3 sm:p-4 rounded-[14px] sm:rounded-[18px] gg-glass-card">
               <KundaliChartSVG title={t.lagnaChart} style={bundle.settings.chartStyle} ascendantSign={ascSign} planets={lagnaTokens} language={language} />
@@ -997,7 +997,7 @@ export const SpecializedModules: React.FC<SpecializedProps> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 2xl:gap-8">
           <KundaliChartSVG
             title={isHi ? `कुंडली अ: ${bundle.input.name}` : `Chart A: ${bundle.input.name}`}
             subtitle={`${formatDisplayDate(bundle.input.birthDate)} · ${trRashi(ascSign, language)}`}

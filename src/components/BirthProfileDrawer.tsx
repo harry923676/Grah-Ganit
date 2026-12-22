@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Download, Search, Trash2, Upload, X } from 'lucide-react';
+import { Download, RotateCcw, Search, Trash2, Upload, X } from 'lucide-react';
 import { formatDisplayDate } from '../engine/astronomy.ts';
 import { AYANAMSA_OPTIONS } from '../engine/constants.ts';
 import type {
@@ -11,6 +11,7 @@ import type {
   MangalDoshaSchool,
 } from '../engine/types.ts';
 import type { SavedCloudProfile } from '../lib/firestoreStore.ts';
+import type { DeletedCloudProfile } from '../lib/workspaceStorage.ts';
 import { trAyanamsaName } from '../lib/i18n.ts';
 import { GoogleLogoSVG } from './GoogleAuthControl.tsx';
 import { LiveLocationInput } from './LiveLocationInput.tsx';
@@ -31,9 +32,11 @@ interface BirthProfileDrawerProps {
   onSignIn: () => Promise<boolean>;
   onSignOut: () => void;
   savedProfiles: SavedCloudProfile[];
+  deletedProfiles?: DeletedCloudProfile[];
   loadingProfiles: boolean;
   onSaveProfile: (input: BirthInput, existingId?: string) => Promise<void>;
   onDeleteProfile: (id: string) => Promise<void>;
+  onRestoreDeletedProfile?: (profile: DeletedCloudProfile) => Promise<void>;
   onImportProfiles: (items: BirthInput[]) => Promise<void>;
   language: LanguageCode;
 }
@@ -49,9 +52,11 @@ export const BirthProfileDrawer: React.FC<BirthProfileDrawerProps> = ({
   onSignIn,
   onSignOut,
   savedProfiles,
+  deletedProfiles = [],
   loadingProfiles,
   onSaveProfile,
   onDeleteProfile,
+  onRestoreDeletedProfile,
   onImportProfiles,
   language,
 }) => {
@@ -61,6 +66,9 @@ export const BirthProfileDrawer: React.FC<BirthProfileDrawerProps> = ({
   const [profileSearch, setProfileSearch] = useState('');
   const [useManualOffset, setUseManualOffset] = useState(activeInput.utcOffsetMinutes != null);
   const [saving, setSaving] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [restoringId, setRestoringId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [tab, setTab] = useState<'form' | 'cloud'>(initialTab);
 
@@ -70,6 +78,7 @@ export const BirthProfileDrawer: React.FC<BirthProfileDrawerProps> = ({
       setLocalSettings(settings);
       setUseManualOffset(activeInput.utcOffsetMinutes != null);
       setTab(initialTab);
+      setConfirmDeleteId(null);
       setFeedback(null);
     }
   }, [open, activeInput, settings, initialTab]);
@@ -654,18 +663,129 @@ export const BirthProfileDrawer: React.FC<BirthProfileDrawerProps> = ({
                           </div>
                         )}
                       </button>
-                      <LiquidButton
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => onDeleteProfile(p.id)}
-                        aria-label={`Delete ${p.name}`}
-                        className="h-9 w-9 text-zinc-500 hover:text-red-700 dark:text-zinc-400 dark:hover:text-red-400 shrink-0"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </LiquidButton>
+                      {confirmDeleteId === p.id ? (
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <LiquidButton
+                            type="button"
+                            variant="destructive"
+                            size="sm"
+                            disabled={deletingId === p.id}
+                            onClick={async () => {
+                              setDeletingId(p.id);
+                              try {
+                                await onDeleteProfile(p.id);
+                                setConfirmDeleteId(null);
+                                setFeedback(
+                                  isHi
+                                    ? `"${p.name}" हटाई गई (नीचे हाल ही में हटाई गई सूची से पुनर्स्थापित करें)।`
+                                    : `Deleted "${p.name}". You can restore it from Recently Deleted below.`,
+                                );
+                              } catch (err) {
+                                setFeedback(err instanceof Error ? err.message : 'Unable to delete profile.');
+                              } finally {
+                                setDeletingId(null);
+                              }
+                            }}
+                            className="min-h-[34px] px-2.5 text-xs"
+                          >
+                            {deletingId === p.id
+                              ? isHi
+                                ? 'हटा रहे...'
+                                : 'Deleting...'
+                              : isHi
+                              ? 'हटाएँ'
+                              : 'Confirm'}
+                          </LiquidButton>
+                          <LiquidButton
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setConfirmDeleteId(null)}
+                            className="min-h-[34px] px-2 text-xs"
+                          >
+                            {isHi ? 'रद्द करें' : 'Cancel'}
+                          </LiquidButton>
+                        </div>
+                      ) : (
+                        <LiquidButton
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => setConfirmDeleteId(p.id)}
+                          aria-label={`Delete ${p.name}`}
+                          className="h-9 w-9 text-zinc-500 hover:text-red-700 dark:text-zinc-400 dark:hover:text-red-400 shrink-0"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </LiquidButton>
+                      )}
                     </div>
                   ))}
+                </div>
+              )}
+
+              {userEmail && deletedProfiles.length > 0 && onRestoreDeletedProfile && (
+                <div className="pt-3 border-t border-zinc-900/10 dark:border-white/10 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                      {isHi
+                        ? `हाल ही में हटाई गई कुंडलियाँ (${deletedProfiles.length})`
+                        : `Recently Deleted (${deletedProfiles.length})`}
+                    </span>
+                    <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                      {isHi ? 'ब्राउज़र पुनर्प्राप्ति' : 'Device recovery'}
+                    </span>
+                  </div>
+                  <div className="space-y-1.5">
+                    {deletedProfiles.map((dp) => (
+                      <div
+                        key={`deleted-${dp.id}-${dp.deletedAt}`}
+                        className="p-3 rounded-[14px] gg-glass-card flex items-center justify-between gap-2.5"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 truncate">
+                            {dp.name}
+                          </div>
+                          <div className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono tabular-nums truncate">
+                            {formatDisplayDate(dp.birthDate)} {dp.birthTime} · {dp.placeName}
+                          </div>
+                        </div>
+                        <LiquidButton
+                          type="button"
+                          variant="default"
+                          size="sm"
+                          disabled={restoringId === dp.id}
+                          onClick={async () => {
+                            setRestoringId(dp.id);
+                            setFeedback(null);
+                            try {
+                              await onRestoreDeletedProfile(dp);
+                              setFeedback(
+                                isHi
+                                  ? `"${dp.name}" क्लाउड में पुनर्स्थापित की गई।`
+                                  : `Restored "${dp.name}" to Firebase Firestore.`,
+                              );
+                            } catch (err) {
+                              setFeedback(err instanceof Error ? err.message : 'Unable to restore profile.');
+                            } finally {
+                              setRestoringId(null);
+                            }
+                          }}
+                          className="min-h-[36px] px-2.5 text-xs shrink-0"
+                        >
+                          <RotateCcw className="w-3.5 h-3.5" />
+                          <span>
+                            {restoringId === dp.id
+                              ? isHi
+                                ? 'पुनर्स्थापना...'
+                                : 'Restoring...'
+                              : isHi
+                              ? 'पुनर्स्थापित करें'
+                              : 'Restore'}
+                          </span>
+                        </LiquidButton>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>

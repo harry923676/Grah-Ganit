@@ -72,7 +72,9 @@ import { UI_STRINGS, trAyanamsaName } from './lib/i18n.ts';
 import {
   DEFAULT_GLASS_SETTINGS,
   loadBirthInput,
+  loadCachedCloudProfiles,
   loadCalcSettings,
+  loadDeletedCloudProfiles,
   loadDesktopSidebarOpen,
   loadGlassSettings,
   loadKundaliModule,
@@ -80,7 +82,10 @@ import {
   loadPlannedRitualsLocal,
   loadTheme,
   loadTopSection,
+  pushDeletedCloudProfile,
+  removeDeletedCloudProfile,
   saveBirthInput,
+  saveCachedCloudProfiles,
   saveCalcSettings,
   saveDesktopSidebarOpen,
   saveGlassSettings,
@@ -89,6 +94,7 @@ import {
   savePlannedRitualsLocal,
   saveTheme,
   saveTopSection,
+  type DeletedCloudProfile,
   type GlassSettings,
   type KundaliModuleId,
   type TopSectionId,
@@ -177,6 +183,7 @@ function GrahaGanitaWorkspace() {
   const [signingIn, setSigningIn] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [savedProfiles, setSavedProfiles] = useState<SavedCloudProfile[]>([]);
+  const [deletedProfiles, setDeletedProfiles] = useState<DeletedCloudProfile[]>([]);
   const [savedMatches, setSavedMatches] = useState<SavedMatchRecord[]>([]);
   const [plannedRituals, setPlannedRituals] = useState<PlannedRitualRecord[]>(() => loadPlannedRitualsLocal());
   const [worksheetWidgets, setWorksheetWidgets] = useState<string[]>([
@@ -419,16 +426,28 @@ function GrahaGanitaWorkspace() {
     };
   }, []);
 
-  // Step 2: Hydrate user account & attach bounded Firestore real-time listeners once authReady
+  // Step 2: Hydrate user account & attach bounded Firestore real-time listeners once authReady & online
   const userUid = user?.uid ?? null;
   useEffect(() => {
     if (!authReady) return;
     const currentUser = auth.currentUser ?? user;
     if (!userUid || !currentUser) {
       setSavedProfiles([]);
+      setDeletedProfiles([]);
       setSavedMatches([]);
       setPlannedRituals(loadPlannedRitualsLocal());
       setWorksheetWidgets(['D1', 'D9', 'PLANETS', 'DASHAS']);
+      setLoadingCloud(false);
+      return;
+    }
+
+    const cachedProfiles = loadCachedCloudProfiles(userUid);
+    if (cachedProfiles.length > 0) {
+      setSavedProfiles(cachedProfiles);
+    }
+    setDeletedProfiles(loadDeletedCloudProfiles(userUid));
+
+    if (!isOnline) {
       setLoadingCloud(false);
       return;
     }
@@ -439,84 +458,113 @@ function GrahaGanitaWorkspace() {
     let unsubWorksheet: (() => void) | null = null;
     let unsubPlannedRituals: (() => void) | null = null;
 
-    setLoadingCloud(true);
+    setLoadingCloud(cachedProfiles.length === 0);
     setBannerError(null);
 
     const { settings: curSettings, language: curLang, theme: curTheme } = defaultsRef.current;
 
-    ensureUserAccount(currentUser, {
-      defaultChartStyle: curSettings.chartStyle,
-      defaultAyanamsa: curSettings.ayanamsa,
-      defaultLanguage: curLang,
-      defaultTheme: curTheme,
-      nodeMode: curSettings.nodeMode,
-      dashaYearDays: curSettings.dashaYearDays,
-    })
-      .then((prefs) => {
-        if (cancelled) return;
-        setSettings((prev) => ({
-          ...prev,
-          chartStyle: prefs.defaultChartStyle,
-          ayanamsa: prefs.defaultAyanamsa,
-          nodeMode: prefs.nodeMode,
-          dashaYearDays: prefs.dashaYearDays,
-        }));
-        setLanguage(prefs.defaultLanguage);
-        setTheme(prefs.defaultTheme);
-
-        const handleSyncError = () => {
-          if (!cancelled) {
-            setBannerError(
-              'Firestore sync encountered a permissions or network issue. Local astronomical calculations remain fully functional.',
-            );
-            setLoadingCloud(false);
-          }
-        };
-
-        unsubProfiles = subscribeProfiles(
-          userUid,
-          (items) => {
-            if (!cancelled) {
-              setSavedProfiles(items);
-              setLoadingCloud(false);
-            }
-          },
-          handleSyncError,
-        );
-
-        unsubMatches = subscribeMatches(
-          userUid,
-          (items) => {
-            if (!cancelled) setSavedMatches(items);
-          },
-          handleSyncError,
-        );
-
-        unsubWorksheet = subscribeDefaultWorksheet(
-          userUid,
-          (widgets) => {
-            if (!cancelled && widgets.length > 0) setWorksheetWidgets(widgets);
-          },
-          handleSyncError,
-        );
-
-        unsubPlannedRituals = subscribePlannedRituals(
-          userUid,
-          (items) => {
-            if (!cancelled) setPlannedRituals(items);
-          },
-          handleSyncError,
-        );
-      })
-      .catch((err) => {
-        console.error('Firestore initialization failed:', err);
+    void (async () => {
+      try {
+        await currentUser.getIdToken(false);
+      } catch (tokenErr) {
         if (!cancelled) {
-          setBannerError(
-            'Firestore sync temporarily unavailable. Local astronomical calculations remain fully functional.',
-          );
+          const code = (tokenErr as { code?: string })?.code ?? '';
+          if (code === 'auth/network-request-failed') {
+            setBannerError(
+              curLang === 'hi'
+                ? 'नेटवर्क अस्थायी रूप से अनुपलब्ध है; सहेजे गए चार्ट ऑफ़लाइन कैश से दिखाए जा रहे हैं।'
+                : 'Network connection interrupted; showing locally cached Kundalis until connection resumes.',
+            );
+          }
           setLoadingCloud(false);
         }
-      });
+        return;
+      }
+
+      if (cancelled) return;
+
+      ensureUserAccount(currentUser, {
+        defaultChartStyle: curSettings.chartStyle,
+        defaultAyanamsa: curSettings.ayanamsa,
+        defaultLanguage: curLang,
+        defaultTheme: curTheme,
+        nodeMode: curSettings.nodeMode,
+        dashaYearDays: curSettings.dashaYearDays,
+      })
+        .then((prefs) => {
+          if (cancelled) return;
+          setSettings((prev) => ({
+            ...prev,
+            chartStyle: prefs.defaultChartStyle,
+            ayanamsa: prefs.defaultAyanamsa,
+            nodeMode: prefs.nodeMode,
+            dashaYearDays: prefs.dashaYearDays,
+          }));
+          setLanguage(prefs.defaultLanguage);
+          setTheme(prefs.defaultTheme);
+
+          const handleSyncError = () => {
+            if (!cancelled) {
+              setBannerError(
+                'Firestore sync paused due to a network or permissions interruption. Local calculations and cached charts remain available.',
+              );
+              setLoadingCloud(false);
+            }
+          };
+
+          unsubProfiles = subscribeProfiles(
+            userUid,
+            (items) => {
+              if (!cancelled) {
+                setSavedProfiles(items);
+                saveCachedCloudProfiles(userUid, items);
+                setLoadingCloud(false);
+              }
+            },
+            handleSyncError,
+          );
+
+          unsubMatches = subscribeMatches(
+            userUid,
+            (items) => {
+              if (!cancelled) setSavedMatches(items);
+            },
+            handleSyncError,
+          );
+
+          unsubWorksheet = subscribeDefaultWorksheet(
+            userUid,
+            (widgets) => {
+              if (!cancelled && widgets.length > 0) setWorksheetWidgets(widgets);
+            },
+            handleSyncError,
+          );
+
+          unsubPlannedRituals = subscribePlannedRituals(
+            userUid,
+            (items) => {
+              if (!cancelled) setPlannedRituals(items);
+            },
+            handleSyncError,
+          );
+        })
+        .catch((err) => {
+          if (!cancelled) {
+            const msg = err instanceof Error ? err.message : String(err ?? '');
+            if (msg.includes('auth/network-request-failed') || msg.includes('unavailable')) {
+              setBannerError(
+                'Network connection interrupted; showing locally cached Kundalis until connection resumes.',
+              );
+            } else {
+              console.error('Firestore initialization failed:', err);
+              setBannerError(
+                'Firestore sync temporarily unavailable. Local astronomical calculations remain fully functional.',
+              );
+            }
+            setLoadingCloud(false);
+          }
+        });
+    })();
 
     return () => {
       cancelled = true;
@@ -525,7 +573,7 @@ function GrahaGanitaWorkspace() {
       unsubWorksheet?.();
       unsubPlannedRituals?.();
     };
-  }, [authReady, userUid]);
+  }, [authReady, userUid, isOnline]);
 
   const bundle = useMemo(() => computeKundali(birthInput, settings), [birthInput, settings]);
   const t = UI_STRINGS[language];
@@ -676,10 +724,27 @@ function GrahaGanitaWorkspace() {
   const handleDeleteProfile = async (id: string) => {
     const activeUser = auth.currentUser ?? user;
     if (!activeUser) return;
+    const target = savedProfiles.find((p) => p.id === id);
+    if (target) {
+      setDeletedProfiles(pushDeletedCloudProfile(activeUser.uid, target));
+    }
     await deleteKundaliProfile(activeUser.uid, id);
     if (birthInput.id === id) {
       setBirthInput((prev) => ({ ...prev, id: undefined }));
     }
+  };
+
+  const handleRestoreDeletedProfile = async (deleted: DeletedCloudProfile) => {
+    const activeUser = auth.currentUser ?? user;
+    if (!activeUser) throw new Error('Sign in with Google to restore charts to Firestore.');
+    const restoredId = await saveKundaliProfile(activeUser.uid, deleted, {
+      ...settings,
+      ayanamsa: deleted.ayanamsa || settings.ayanamsa,
+      houseSystem: deleted.houseSystem || settings.houseSystem,
+      nodeMode: deleted.nodeMode || settings.nodeMode,
+    });
+    setDeletedProfiles(removeDeletedCloudProfile(activeUser.uid, deleted.id));
+    setBirthInput({ ...deleted, id: restoredId });
   };
 
   const handleImportProfiles = async (items: BirthInput[]) => {
@@ -2010,9 +2075,11 @@ function GrahaGanitaWorkspace() {
         onSignIn={handleSignIn}
         onSignOut={handleSignOut}
         savedProfiles={savedProfiles}
+        deletedProfiles={deletedProfiles}
         loadingProfiles={loadingCloud}
         onSaveProfile={handleSaveProfile}
         onDeleteProfile={handleDeleteProfile}
+        onRestoreDeletedProfile={handleRestoreDeletedProfile}
         onImportProfiles={handleImportProfiles}
         language={language}
       />

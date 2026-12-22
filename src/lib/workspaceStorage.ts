@@ -12,6 +12,7 @@ import type {
   PlannedRitualRecord,
 } from '../engine/types.ts';
 import { sanitizeDoshaRituals } from './doshaRitualUtils.ts';
+import type { SavedCloudProfile } from './firestoreStore.ts';
 import type { ResolvedLocation } from '../components/LiveLocationInput.tsx';
 
 export type TopSectionId = 'kundali' | 'matchmaking' | 'panchang' | 'knowledge' | 'validation';
@@ -445,4 +446,81 @@ export function loadPlannedRitualsLocal(): PlannedRitualRecord[] {
 export function savePlannedRitualsLocal(items: PlannedRitualRecord[]): void {
   writeRawJson(STORAGE_KEYS.plannedRituals, items.slice(0, 100));
 }
+
+export interface DeletedCloudProfile extends SavedCloudProfile {
+  deletedAt: string;
+}
+
+const CLOUD_CACHE_PREFIX = 'grahaganita.cloudCache.profiles.v1.';
+const DELETED_TRASH_PREFIX = 'grahaganita.deletedProfiles.trash.v1.';
+
+function sanitizeCachedCloudProfile(raw: unknown): SavedCloudProfile | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const obj = raw as Record<string, unknown>;
+  if (typeof obj.id !== 'string' || !obj.id) return null;
+  const base = sanitizeBirthInput(obj, DEFAULT_BIRTH_INPUT);
+  return {
+    ...base,
+    id: obj.id,
+    ayanamsa: VALID_AYANAMSAS.has(obj.ayanamsa as AyanamsaId)
+      ? (obj.ayanamsa as AyanamsaId)
+      : 'lahiri',
+    houseSystem: VALID_HOUSE_SYSTEMS.has(obj.houseSystem as HouseSystemId)
+      ? (obj.houseSystem as HouseSystemId)
+      : 'placidus',
+    nodeMode: obj.nodeMode === 'mean' ? 'mean' : 'true',
+    updatedAt: typeof obj.updatedAt === 'string' ? obj.updatedAt : new Date().toISOString(),
+  };
+}
+
+export function loadCachedCloudProfiles(uid: string): SavedCloudProfile[] {
+  if (!uid) return [];
+  const raw = readRawJson(`${CLOUD_CACHE_PREFIX}${uid}`);
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map(sanitizeCachedCloudProfile)
+    .filter((item): item is SavedCloudProfile => item !== null)
+    .slice(0, 50);
+}
+
+export function saveCachedCloudProfiles(uid: string, items: SavedCloudProfile[]): void {
+  if (!uid) return;
+  writeRawJson(`${CLOUD_CACHE_PREFIX}${uid}`, items.slice(0, 50));
+}
+
+export function loadDeletedCloudProfiles(uid: string): DeletedCloudProfile[] {
+  if (!uid) return [];
+  const raw = readRawJson(`${DELETED_TRASH_PREFIX}${uid}`);
+  if (!Array.isArray(raw)) return [];
+  const out: DeletedCloudProfile[] = [];
+  for (const entry of raw) {
+    const base = sanitizeCachedCloudProfile(entry);
+    if (!base) continue;
+    const deletedAt =
+      typeof (entry as Record<string, unknown>)?.deletedAt === 'string'
+        ? String((entry as Record<string, unknown>).deletedAt)
+        : new Date().toISOString();
+    out.push({ ...base, deletedAt });
+  }
+  return out.slice(0, 25);
+}
+
+export function pushDeletedCloudProfile(uid: string, item: SavedCloudProfile): DeletedCloudProfile[] {
+  if (!uid) return [];
+  const existing = loadDeletedCloudProfiles(uid).filter((d) => d.id !== item.id);
+  const next: DeletedCloudProfile[] = [
+    { ...item, deletedAt: new Date().toISOString() },
+    ...existing,
+  ].slice(0, 25);
+  writeRawJson(`${DELETED_TRASH_PREFIX}${uid}`, next);
+  return next;
+}
+
+export function removeDeletedCloudProfile(uid: string, id: string): DeletedCloudProfile[] {
+  if (!uid) return [];
+  const next = loadDeletedCloudProfiles(uid).filter((d) => d.id !== id);
+  writeRawJson(`${DELETED_TRASH_PREFIX}${uid}`, next);
+  return next;
+}
+
 
